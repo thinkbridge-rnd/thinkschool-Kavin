@@ -32,6 +32,9 @@ public class ExceptionMiddleware
         {
             var (status, title, detail) = ex switch
             {
+                BadHttpRequestException badRequest => (
+                    badRequest.StatusCode, "Invalid request",
+                    "The request could not be processed."),
                 CollectionDomainException => (
                     StatusCodes.Status400BadRequest, "Collection rule violated", ex.Message),
                 DbUpdateConcurrencyException => (

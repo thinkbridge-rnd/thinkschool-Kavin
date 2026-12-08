@@ -1,9 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using QuotesApi.Data;
+using QuotesApi.Middleware;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using Xunit;
@@ -229,6 +234,38 @@ public sealed class CollectionApiTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
         using var missing = await Client.GetAsync($"/api/quotes/{quote.Id}", Ct);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [Fact]
+    public async Task MalformedRequests_InDevelopment_ReturnBadRequest()
+    {
+        using var developmentFactory = _factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
+        using var client = developmentFactory.CreateClient();
+        using var invalidPage = await client.GetAsync("/api/quotes?page=abc", Ct);
+        using var invalidJson = await client.PostAsync(
+            "/api/quotes", new StringContent("{", Encoding.UTF8, "application/json"), Ct);
+
+        await AssertProblemAsync(invalidPage, HttpStatusCode.BadRequest);
+        await AssertProblemAsync(invalidJson, HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task BadHttpRequestException_PreservesStatusCode()
+    {
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+        var middleware = new ExceptionMiddleware(
+            _ => throw new BadHttpRequestException("Request too large", StatusCodes.Status413PayloadTooLarge),
+            NullLogger<ExceptionMiddleware>.Instance);
+
+        await middleware.InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status413PayloadTooLarge, context.Response.StatusCode);
+        Assert.Equal("application/problem+json", context.Response.ContentType);
+        context.Response.Body.Position = 0;
+        var problem = await System.Text.Json.JsonSerializer.DeserializeAsync<ProblemDetails>(
+            context.Response.Body, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web), Ct);
+        Assert.Equal(StatusCodes.Status413PayloadTooLarge, problem?.Status);
     }
 
     private async Task<CollectionResponse> CreateCollectionAsync()
