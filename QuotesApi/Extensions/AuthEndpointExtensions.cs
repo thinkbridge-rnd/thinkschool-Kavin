@@ -14,6 +14,7 @@ public static class AuthEndpointExtensions
             LoginRequest request,
             IUserRepository users,
             TokenService tokens,
+            RefreshTokenService refreshTokens,
             CancellationToken ct) =>
         {
             // These checks do not depend on any account, so they reveal nothing about which emails exist.
@@ -42,15 +43,67 @@ public static class AuthEndpointExtensions
             if (!PasswordHasher.Verify(password, user.PasswordHash))
                 return InvalidCredentials();
 
+            // Each login starts a new token family, so every device has its own session.
+            var refreshToken = await refreshTokens.IssueAsync(user, ct);
+
             return Results.Ok(new LoginResponse(
                 tokens.CreateAccessToken(user),
-                tokens.CreateRefreshToken(),
+                refreshToken,
                 tokens.AccessTokenLifetimeSeconds));
+        })
+        .AllowAnonymous();
+
+        // The refresh token is the credential, so no access token is needed. An
+        // expired access token is the normal reason to call this.
+        group.MapPost("/refresh", async (
+            RefreshTokenRequest request,
+            RefreshTokenService refreshTokens,
+            TokenService tokens,
+            CancellationToken ct) =>
+        {
+            if (string.IsNullOrWhiteSpace(request.RefreshToken))
+                return MissingRefreshToken();
+
+            // Rotates on success. Unknown, expired, revoked and reused tokens all
+            // return null; a reused token has also had its whole family revoked.
+            var rotation = await refreshTokens.RotateAsync(request.RefreshToken, ct);
+            if (rotation is null)
+                return InvalidRefreshToken();
+
+            return Results.Ok(new LoginResponse(
+                tokens.CreateAccessToken(rotation.User),
+                rotation.RefreshToken,
+                tokens.AccessTokenLifetimeSeconds));
+        })
+        .AllowAnonymous();
+
+        // Always 204 for a well-formed request, so logout can be repeated and does
+        // not reveal whether a token exists. Access tokens already issued stay valid
+        // until they expire.
+        group.MapPost("/logout", async (
+            RefreshTokenRequest request,
+            RefreshTokenService refreshTokens,
+            CancellationToken ct) =>
+        {
+            if (string.IsNullOrWhiteSpace(request.RefreshToken))
+                return MissingRefreshToken();
+
+            await refreshTokens.RevokeAsync(request.RefreshToken, ct);
+            return Results.NoContent();
         })
         .AllowAnonymous();
 
         return app;
     }
+
+    private static IResult MissingRefreshToken() => Results.ValidationProblem(
+        new Dictionary<string, string[]> { ["refresh_token"] = ["Refresh token is required."] });
+
+    // One answer for every refresh failure, so a caller cannot tell the reasons apart.
+    private static IResult InvalidRefreshToken() => Results.Problem(
+        statusCode: StatusCodes.Status401Unauthorized,
+        title: "Unauthorized",
+        detail: "Invalid refresh token.");
 
     // Unknown email and wrong password both return this, so a caller cannot tell them apart.
     private static IResult InvalidCredentials() => Results.Problem(

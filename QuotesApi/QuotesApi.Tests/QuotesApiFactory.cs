@@ -31,6 +31,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"QuotesApi.Tests-{Guid.NewGuid():N}.db");
     private readonly ConcurrentSaveGate _saveGate = new();
     private readonly CommandCancellationInterceptor _commandCancellation = new();
+    private readonly ConcurrencyConflictSimulator _concurrencyConflict = new();
     private readonly SemaphoreSlim _testUserLock = new(1, 1);
     private string? _signingKeySetting;
     private bool _testUserCreated;
@@ -89,11 +90,18 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
             };
 
             services.AddDbContext<QuoteDbContext>(options =>
-                options.UseSqlite(connection.ToString()).AddInterceptors(_saveGate, _commandCancellation));
+                options.UseSqlite(connection.ToString())
+                    .AddInterceptors(_saveGate, _commandCancellation, _concurrencyConflict));
         });
     }
 
     public void CoordinateNextTwoSaves() => _saveGate.Arm();
+
+    // The next SaveChanges fails with DbUpdateConcurrencyException. After the
+    // failed transaction rolls back (releasing the write lock), competingWrite runs,
+    // standing in for another request that changed the data in between.
+    public void SimulateConcurrencyConflictOnNextSave(Func<Task>? competingWrite = null) =>
+        _concurrencyConflict.Arm(competingWrite);
 
     // Starts the server, creates the test user, logs in through the real
     // POST /api/auth/login, and sends the access token on every request. Each
@@ -173,6 +181,38 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
 
             return result;
         }
+    }
+}
+
+internal sealed class ConcurrencyConflictSimulator : ISaveChangesInterceptor, IDbTransactionInterceptor
+{
+    private int _armed;
+    private Func<Task>? _competingWrite;
+    private Func<Task>? _pendingWrite;
+
+    public void Arm(Func<Task>? competingWrite)
+    {
+        _competingWrite = competingWrite;
+        Volatile.Write(ref _armed, 1);
+    }
+
+    public ValueTask<InterceptionResult<int>> SavingChangesAsync(
+        DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    {
+        if (Interlocked.Exchange(ref _armed, 0) == 1)
+        {
+            _pendingWrite = _competingWrite ?? (() => Task.CompletedTask);
+            throw new DbUpdateConcurrencyException("Simulated concurrency conflict.");
+        }
+
+        return ValueTask.FromResult(result);
+    }
+
+    public async Task TransactionRolledBackAsync(
+        DbTransaction transaction, TransactionEndEventData eventData, CancellationToken cancellationToken = default)
+    {
+        if (Interlocked.Exchange(ref _pendingWrite, null) is { } write)
+            await write();
     }
 }
 
