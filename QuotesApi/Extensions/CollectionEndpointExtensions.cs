@@ -49,9 +49,11 @@ public static class CollectionEndpointExtensions
             if (collection is null)
                 return Results.NotFound();
 
-            if (!collection.RemoveItem(quoteId))
+            // Check first so a missing item keeps returning 404 (not the domain 400).
+            if (!collection.ContainsItem(quoteId))
                 return Results.NotFound();
 
+            collection.RemoveItem(quoteId);
             await collections.UpdateAsync(collection, ct);
             return Results.NoContent();
         });

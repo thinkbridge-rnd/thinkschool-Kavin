@@ -11,7 +11,7 @@ An ASP.NET Core Minimal API for storing quotes and grouping them into collection
 | `POST /api/collections/{id}/items` | `{"quoteId":2}` | `200 OK` with the updated collection |
 | `DELETE /api/collections/{id}/items/{quoteId}` | None | `204 No Content` |
 
-A collection name must contain 3 to 80 characters and cannot be blank. Each collection holds at most 50 distinct quote IDs. The quote must exist when it is added. The collection controls additions and removals, and each item stores the quote ID and the UTC time it was added.
+A collection name must contain 3 to 80 characters and cannot be blank. Each collection holds at most 50 distinct quote IDs. The quote must exist when it is added. Removing a quote that is not in the collection is a domain error; the DELETE endpoint checks first, so that case returns `404`. The collection controls additions and removals, and each item stores the quote ID and the UTC time it was added.
 
 The creation response includes a `Location` header that points to the collection's GET route. A missing collection, quote, or item returns `404` where required.
 
@@ -86,12 +86,37 @@ The manual verification used quote ID `2` and collection ID `1`. The duplicate r
 
 ## Tests
 
+There are two test projects. `QuotesApi.slnx` in the repository root contains the API and both test projects.
+
+| Project | What it tests | Uses |
+| --- | --- | --- |
+| `Tests.Domain` | `Collection` aggregate rules only, in memory | xUnit v3, Fluent Assertions 7.2.2 |
+| `QuotesApi.Tests` | Domain rules, API responses, concurrent updates, dependency lifetimes, existing quote routes | xUnit v3, `WebApplicationFactory`, fixed clock, isolated SQLite database |
+
+Run every test from the repository root:
+
+```powershell
+dotnet build .\QuotesApi.slnx -c Release
+dotnet test .\QuotesApi.slnx -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
+```
+
+Run only the domain tests from this directory:
+
+```powershell
+dotnet build .\Tests.Domain\Tests.Domain.csproj -c Release
+dotnet test .\Tests.Domain\Tests.Domain.csproj -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
+```
+
+The domain tests use no database, HTTP client, mocks, fixtures, or setup methods. Each test builds its own `Collection` and uses the fixed timestamp `DateTimeOffset.UnixEpoch`. To see per-test timings, run the test executable directly with `.\Tests.Domain\bin\Release\net10.0\Tests.Domain.exe -xml result.xml`.
+
+Run only the API and integration tests from this directory:
+
 ```powershell
 dotnet build .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release
 dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
 ```
 
-The xUnit tests cover domain rules, API responses, concurrent updates, dependency lifetimes, and the existing quote routes. Integration tests use a fixed clock and an isolated SQLite database.
+`QuotesApi.csproj` lists both test folders in `DefaultItemExcludes`. Without that, the API project would compile the test files. A new test project inside this directory must be added there too.
 
 ## Known limitations
 
