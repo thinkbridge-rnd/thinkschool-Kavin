@@ -13,12 +13,15 @@ public static class QuoteEndpointExtensions
         // GET all quotes with pagination
         group.MapGet("/", async (
             IQuoteRepository repository,
-            CancellationToken ct,
-            int page = 1,
-            int size = 10) =>
+            int? page,
+            int? size,
+            CancellationToken ct) =>
         {
-            if (page < 1 || size < 1 || size > 100 ||
-                (long)(page - 1) * size > int.MaxValue)
+            var requestedPage = page ?? 1;
+            var requestedSize = size ?? 10;
+
+            if (requestedPage < 1 || requestedSize < 1 || requestedSize > 100 ||
+                (long)(requestedPage - 1) * requestedSize > int.MaxValue)
             {
                 return Results.ValidationProblem(
                     new Dictionary<string, string[]>
@@ -31,7 +34,7 @@ public static class QuoteEndpointExtensions
             }
 
             var quotes = await repository
-                .GetAllAsync(page, size, ct);
+                .GetAllAsync(requestedPage, requestedSize, ct);
 
             return Results.Ok(quotes);
         });

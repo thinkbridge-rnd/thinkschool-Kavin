@@ -17,7 +17,10 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider
         .GetRequiredService<QuoteDbContext>();
 
-    await db.Database.MigrateAsync();
+    // ApplicationStopping is only signalled by StopApplication(). The host
+    // wires Ctrl+C/SIGTERM to it inside app.Run(), which has not started yet,
+    // so during this call Ctrl+C still ends the process the default way.
+    await db.Database.MigrateAsync(app.Lifetime.ApplicationStopping);
 }
 
 app.MapQuoteEndpoints();

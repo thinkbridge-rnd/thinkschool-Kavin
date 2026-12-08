@@ -17,6 +17,32 @@ The creation response includes a `Location` header that points to the collection
 
 Domain rule violations, including adding a quote already present in the collection, return `400` with `application/problem+json`. Concurrent writes return `409` with `application/problem+json` when a request saves against an older collection version or two requests try to insert the same quote at once.
 
+## Cancellation
+
+Every endpoint takes a `CancellationToken`. ASP.NET Core binds it to `HttpContext.RequestAborted`, which is cancelled when the client disconnects. The token is passed through every layer.
+
+```
+HTTP request (RequestAborted)
+  → endpoint lambda (CancellationToken ct)
+  → AddCollectionItemEndpoint.HandleAsync(..., ct)   (add-item route only)
+  → IQuoteRepository / ICollectionRepository (..., ct)
+  → EF Core ToListAsync / FirstOrDefaultAsync / SingleOrDefaultAsync / SaveChangesAsync(ct)
+```
+
+Repository methods require the token. They have no `= default` value, so a caller cannot leave it out by accident.
+
+When the client cancels a request, `ExceptionMiddleware` logs it at `Information` level. If the response has not started, it sets status `499 Client Closed Request` and writes no body, because the client is gone. An `OperationCanceledException` that the client did not cause, such as an internal timeout, still returns `500` with `application/problem+json`.
+
+The startup migration receives `ApplicationStopping`. The host connects Ctrl+C and SIGTERM to that token only once `app.Run()` starts, so the token is not signalled while migrations run. Pressing Ctrl+C during startup ends the process the default way.
+
+### Database commit behaviour
+
+`SaveChangesAsync` uses a transaction for its database changes. If cancellation is observed before the transaction commits, EF Core rolls the transaction back. A command that has already completed or a transaction that has already committed cannot be undone by cancellation; this matters with SQLite because an in-progress native command may continue. If the client disconnects after the commit, the change is saved but the client never receives the response. A client that retries should check the current state first. Adding a duplicate quote, for example, returns `400`.
+
+### SQLite limitations
+
+Microsoft.Data.Sqlite does not do truly asynchronous I/O. Its async methods run synchronously. EF Core and the provider check the token before each database operation starts, but an SQLite command that is already running is not reliably interrupted. With SQLite, cancellation stops the *next* database step. A server database such as SQL Server or PostgreSQL can also cancel a query while it runs.
+
 ## Run locally with a temporary database
 
 In PowerShell, run these commands from the directory that contains `QuotesApi.csproj`.
