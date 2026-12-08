@@ -36,7 +36,7 @@ public static class QuoteEndpointExtensions
             var quotes = await repository
                 .GetAllAsync(requestedPage, requestedSize, ct);
 
-            return Results.Ok(quotes);
+            return Results.Ok(quotes.Select(QuoteResponse.From).ToList());
         });
 
         // GET quote by ID
@@ -50,7 +50,7 @@ public static class QuoteEndpointExtensions
             if (quote == null)
                 return Results.NotFound();
 
-            return Results.Ok(quote);
+            return Results.Ok(QuoteResponse.From(quote));
         });
 
         // POST create a quote
@@ -59,27 +59,25 @@ public static class QuoteEndpointExtensions
             IQuoteRepository repository,
             CancellationToken ct) =>
         {
-            var errors = new Dictionary<string, string[]>();
+            var result = Quote.Create(request.Author, request.Text);
 
-            if (string.IsNullOrWhiteSpace(request.Author))
-                errors["author"] = new[] { "Author is required." };
-
-            if (string.IsNullOrWhiteSpace(request.Text))
-                errors["text"] = new[] { "Text is required." };
-
-            if (errors.Count > 0)
-                return Results.ValidationProblem(errors);
-
-            var quote = new Quote
+            if (!result.IsSuccess)
             {
-                Author = request.Author!.Trim(),
-                Text = request.Text!.Trim()
-            };
+                // Same ValidationProblem shape as before: { "author": [...], "text": [...] }
+                var errors = result.Errors
+                    .GroupBy(error => error.Field)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group.Select(error => error.Message).ToArray());
 
+                return Results.ValidationProblem(errors);
+            }
+
+            var quote = result.Value;
             await repository.CreateAsync(quote, ct);
 
             return Results.Created(
-                $"/api/quotes/{quote.Id}", quote);
+                $"/api/quotes/{quote.Id}", QuoteResponse.From(quote));
         });
 
         // DELETE quote by ID

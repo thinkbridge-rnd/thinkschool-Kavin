@@ -20,6 +20,11 @@ public class QuoteDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        // Every Quote query skips soft-deleted quotes unless it calls IgnoreQueryFilters().
+        // No HasMaxLength: SQLite does not enforce it. Quote.Create checks the lengths of new
+        // quotes only; rows already in the database are not re-validated.
+        modelBuilder.Entity<Quote>().HasQueryFilter(q => !q.IsDeleted);
+
         var collection = modelBuilder.Entity<Collection>();
         collection.Property(c => c.Name).HasMaxLength(80);
         collection.Property<Guid>(CollectionVersion).IsConcurrencyToken();

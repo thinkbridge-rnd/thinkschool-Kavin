@@ -175,14 +175,14 @@ public sealed class CancellationTests : IAsyncDisposable
             await response.Content.ReadFromJsonAsync<CollectionResponse>(Ct));
     }
 
-    private async Task<Quote> CreateQuoteAsync()
+    private async Task<QuoteResponse> CreateQuoteAsync()
     {
         using var response = await Client.PostAsJsonAsync(
             "/api/quotes",
             new CreateQuoteRequest("Ada", "A quote for cancellation testing."),
             Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return Assert.IsType<Quote>(await response.Content.ReadFromJsonAsync<Quote>(Ct));
+        return Assert.IsType<QuoteResponse>(await response.Content.ReadFromJsonAsync<QuoteResponse>(Ct));
     }
 
     private async Task<Collection> LoadCollectionAsync(int id)
