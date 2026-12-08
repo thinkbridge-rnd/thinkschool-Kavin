@@ -1,4 +1,8 @@
 using System.Data.Common;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -7,8 +11,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using QuotesApi.Data;
+using QuotesApi.Models;
+using QuotesApi.Repositories;
 using QuotesApi.Services;
 
 namespace QuotesApi.Tests;
@@ -16,15 +24,58 @@ namespace QuotesApi.Tests;
 // QuoteDbContext is a public type in the same assembly as the API's entry point.
 internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
 {
+    public const string Issuer = "quotes-api-tests";
+    public const string Audience = "quotes-api-tests-clients";
+    public const string TestUserEmail = "tester@example.test";
+
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"QuotesApi.Tests-{Guid.NewGuid():N}.db");
     private readonly ConcurrentSaveGate _saveGate = new();
     private readonly CommandCancellationInterceptor _commandCancellation = new();
+    private readonly SemaphoreSlim _testUserLock = new(1, 1);
+    private string? _signingKeySetting;
+    private bool _testUserCreated;
+
+    // Every factory gets its own random signing key and test password, created at
+    // runtime. Nothing secret is stored in the repository.
+    public QuotesApiFactory(int signingKeyBytes = 32)
+    {
+        SigningKey = RandomNumberGenerator.GetBytes(signingKeyBytes);
+        _signingKeySetting = Convert.ToBase64String(SigningKey);
+    }
+
+    // For startup-validation tests: the exact Jwt:SigningKey value, or null for a missing key.
+    public static QuotesApiFactory WithSigningKeySetting(string? value) => new() { _signingKeySetting = value };
 
     public FakeClock Clock { get; } = new(new DateTimeOffset(2026, 4, 5, 6, 7, 8, TimeSpan.Zero));
     public CommandCancellationInterceptor CommandCancellation => _commandCancellation;
+    public byte[] SigningKey { get; }
+    public string TestUserPassword { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
+    public CapturingLoggerProvider Logs { get; } = new();
+
+    // Sends every log message, at every level, to Logs.
+    public bool CaptureAllLogs { get; init; }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // Not Development: the developer's User Secrets and the development user
+        // seed must never affect tests.
+        builder.UseEnvironment("Testing");
+
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Jwt:Issuer"] = Issuer,
+            ["Jwt:Audience"] = Audience,
+            ["Jwt:AccessTokenMinutes"] = "15",
+            ["Jwt:SigningKey"] = _signingKeySetting
+        }));
+
+        if (CaptureAllLogs)
+        {
+            builder.ConfigureLogging(logging => logging
+                .AddProvider(Logs)
+                .AddFilter<CapturingLoggerProvider>(category: null, LogLevel.Trace));
+        }
+
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IClock>();
@@ -44,9 +95,59 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
 
     public void CoordinateNextTwoSaves() => _saveGate.Arm();
 
+    // Starts the server, creates the test user, logs in through the real
+    // POST /api/auth/login, and sends the access token on every request. Each
+    // request is still checked by the real JwtBearer handler and RequireAuthorization().
+    public Task<HttpClient> CreateAuthenticatedClientAsync(CancellationToken ct) =>
+        AuthenticateAsync(CreateClient(), ct);
+
+    // For a client whose settings (such as Timeout) must be set before its first request.
+    public async Task<HttpClient> AuthenticateAsync(HttpClient client, CancellationToken ct)
+    {
+        var login = await LoginAsync(client, ct);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
+        return client;
+    }
+
+    public async Task<LoginResponse> LoginAsync(HttpClient client, CancellationToken ct)
+    {
+        await EnsureTestUserAsync(ct);
+
+        using var response = await client.PostAsJsonAsync(
+            "/api/auth/login", new LoginRequest(TestUserEmail, TestUserPassword), ct);
+        if (response.StatusCode != HttpStatusCode.OK)
+            throw new InvalidOperationException($"Test login failed with {(int)response.StatusCode}.");
+
+        return await response.Content.ReadFromJsonAsync<LoginResponse>(ct)
+            ?? throw new InvalidOperationException("Test login returned no body.");
+    }
+
+    public async Task EnsureTestUserAsync(CancellationToken ct)
+    {
+        await _testUserLock.WaitAsync(ct);
+        try
+        {
+            if (_testUserCreated)
+                return;
+
+            await using var scope = Services.CreateAsyncScope();
+            var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+
+            // Work factor 4 keeps the tests fast. BCrypt stores the work factor in
+            // the hash, so the production login code is the same.
+            await users.AddAsync(new User(TestUserEmail, BCrypt.Net.BCrypt.HashPassword(TestUserPassword, 4)), ct);
+            _testUserCreated = true;
+        }
+        finally
+        {
+            _testUserLock.Release();
+        }
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
+        _testUserLock.Dispose();
         File.Delete(_databasePath);
     }
 

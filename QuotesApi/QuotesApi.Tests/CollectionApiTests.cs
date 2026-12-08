@@ -10,13 +10,18 @@ using Xunit;
 
 namespace QuotesApi.Tests;
 
-public sealed class CollectionApiTests : IAsyncDisposable
+public sealed class CollectionApiTests : IAsyncLifetime
 {
     private readonly QuotesApiFactory _factory = new();
     private HttpClient? _client;
 
-    private HttpClient Client => _client ??= _factory.CreateClient();
+    private HttpClient Client => _client ?? throw new InvalidOperationException("InitializeAsync has not run.");
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    // Logs in through the real POST /api/auth/login before each test. Requests
+    // still pass through the real JwtBearer handler and RequireAuthorization().
+    public async ValueTask InitializeAsync() =>
+        _client = await _factory.CreateAuthenticatedClientAsync(Ct);
 
     [Fact]
     public async Task CreateCollection_ReturnsLocationThatCanBeRead()
