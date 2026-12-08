@@ -1,0 +1,70 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using QuotesApi.Data;
+using QuotesApi.Models;
+
+namespace QuotesApi.Repositories;
+
+public sealed class CollectionRepository : ICollectionRepository
+{
+    private const int SqlitePrimaryKeyConstraint = 1555;
+
+    private readonly QuoteDbContext _context;
+    private readonly ILogger<CollectionRepository> _logger;
+
+    public CollectionRepository(QuoteDbContext context, ILogger<CollectionRepository> logger)
+    {
+        _context = context;
+        _logger = logger;
+    }
+
+    public async Task<Collection?> GetByIdAsync(int id, CancellationToken ct)
+    {
+        var collection = await _context.Collections.SingleOrDefaultAsync(c => c.Id == id, ct);
+        _logger.LogDebug("Looked up collection {CollectionId}. Found: {Found}", id, collection is not null);
+        return collection;
+    }
+
+    public async Task AddAsync(Collection collection, CancellationToken ct)
+    {
+        var entry = _context.Collections.Add(collection);
+        entry.Property<Guid>(QuoteDbContext.CollectionVersion).CurrentValue = Guid.NewGuid();
+        await _context.SaveChangesAsync(ct);
+        _logger.LogInformation("Created collection {CollectionId}", collection.Id);
+    }
+
+    public async Task UpdateAsync(Collection collection, CancellationToken ct)
+    {
+        var entry = _context.Entry(collection);
+        if (entry.State == EntityState.Detached)
+            throw new InvalidOperationException("Load the collection in this repository scope before updating it.");
+
+        // Change the root's version even when only its items changed.
+        entry.Property<Guid>(QuoteDbContext.CollectionVersion).CurrentValue = Guid.NewGuid();
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqlitePrimaryKeyConstraint }
+            && ex.Entries.Any(failedEntry => failedEntry.Entity is CollectionItem && failedEntry.State == EntityState.Added))
+        {
+            // SQLite can check the item key before EF Core checks the root version.
+            throw new DbUpdateConcurrencyException("Another request added the same quote to the collection.", ex);
+        }
+
+        _logger.LogInformation("Updated collection {CollectionId}", collection.Id);
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct)
+    {
+        var collection = await GetByIdAsync(id, ct);
+        if (collection is null)
+            return false;
+
+        _context.Collections.Remove(collection);
+        await _context.SaveChangesAsync(ct);
+        _logger.LogInformation("Deleted collection {CollectionId}", id);
+        return true;
+    }
+}

@@ -1,0 +1,42 @@
+using Microsoft.EntityFrameworkCore;
+using QuotesApi.Models;
+
+namespace QuotesApi.Data;
+
+public class QuoteDbContext : DbContext
+{
+    internal const string CollectionVersion = "Version";
+
+    public QuoteDbContext(
+        DbContextOptions<QuoteDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<Quote> Quotes => Set<Quote>();
+    public DbSet<Collection> Collections => Set<Collection>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        var collection = modelBuilder.Entity<Collection>();
+        collection.Property(c => c.Name).HasMaxLength(80);
+        collection.Property<Guid>(CollectionVersion).IsConcurrencyToken();
+
+        collection.OwnsMany(c => c.Items, items =>
+        {
+            items.ToTable("CollectionItems");
+            items.WithOwner().HasForeignKey("CollectionId");
+
+            // A quote can be deleted without deleting its collection item.
+            items.Property(item => item.QuoteId).ValueGeneratedNever();
+            items.Property(item => item.AddedAt);
+            items.HasKey("CollectionId", nameof(CollectionItem.QuoteId));
+        });
+
+        collection.Navigation(c => c.Items)
+            .HasField("_items")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
