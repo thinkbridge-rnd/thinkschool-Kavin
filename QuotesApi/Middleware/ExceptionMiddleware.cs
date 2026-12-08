@@ -26,7 +26,13 @@ public class ExceptionMiddleware
         catch (OperationCanceledException)
             when (context.RequestAborted.IsCancellationRequested)
         {
-            throw;
+            // The client disconnected, so nobody will read a response body.
+            // This is normal client behaviour, not a server error.
+            _logger.LogInformation("Request {Method} {Path} was cancelled by the client.",
+                context.Request.Method, context.Request.Path);
+
+            if (!context.Response.HasStarted)
+                context.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
         }
         catch (Exception ex)
         {

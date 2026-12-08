@@ -51,17 +51,20 @@ public class QuoteRepository : IQuoteRepository
     public async Task<bool> DeleteAsync(
         int id, CancellationToken ct)
     {
+        // The global query filter hides deleted quotes, so a quote that is
+        // already deleted is not found here and the caller returns 404.
         var quote = await _context.Quotes
             .FirstOrDefaultAsync(q => q.Id == id, ct);
 
         if (quote == null)
             return false;
 
-        _context.Quotes.Remove(quote);
+        // Soft delete: the row stays in the database with IsDeleted = true.
+        quote.Delete();
         await _context.SaveChangesAsync(ct);
 
         _logger.LogInformation(
-            "Deleted quote {QuoteId}", id);
+            "Soft-deleted quote {QuoteId}", id);
 
         return true;
     }

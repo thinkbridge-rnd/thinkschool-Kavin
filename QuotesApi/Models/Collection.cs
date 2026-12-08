@@ -39,13 +39,15 @@ public sealed class Collection
         _items.Add(new CollectionItem(quoteId, addedAt.ToUniversalTime()));
     }
 
-    public bool RemoveItem(int quoteId)
+    public bool ContainsItem(int quoteId) =>
+        _items.Exists(item => item.QuoteId == quoteId);
+
+    public void RemoveItem(int quoteId)
     {
         int index = _items.FindIndex(item => item.QuoteId == quoteId);
         if (index < 0)
-            return false;
+            throw new CollectionDomainException("This quote is not in the collection.");
 
         _items.RemoveAt(index);
-        return true;
     }
 }

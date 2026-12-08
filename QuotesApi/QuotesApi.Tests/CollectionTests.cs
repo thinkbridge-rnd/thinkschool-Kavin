@@ -110,17 +110,21 @@ public sealed class CollectionTests
         collection.AddItem(7, SampleTimestamp);
         collection.AddItem(8, SampleTimestamp);
 
-        Assert.True(collection.RemoveItem(7));
+        collection.RemoveItem(7);
+
+        Assert.False(collection.ContainsItem(7));
         Assert.Equal(8, Assert.Single(collection.Items).QuoteId);
     }
 
     [Fact]
-    public void RemoveItem_ReturnsFalseForMissingItem()
+    public void RemoveItem_ThrowsForMissingItem()
     {
         var collection = new Collection("Favorite quotes", 42);
         collection.AddItem(7, SampleTimestamp);
 
-        Assert.False(collection.RemoveItem(8));
+        var ex = Assert.Throws<CollectionDomainException>(() => collection.RemoveItem(8));
+
+        Assert.Equal("This quote is not in the collection.", ex.Message);
         Assert.Equal(7, Assert.Single(collection.Items).QuoteId);
     }
 

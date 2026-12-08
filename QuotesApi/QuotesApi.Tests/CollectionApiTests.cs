@@ -226,10 +226,10 @@ public sealed class CollectionApiTests : IAsyncDisposable
 
         using var list = await Client.GetAsync("/api/quotes", Ct);
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
-        Assert.Contains(await ReadJsonAsync<List<Quote>>(list), item => item.Id == quote.Id);
+        Assert.Contains(await ReadJsonAsync<List<QuoteResponse>>(list), item => item.Id == quote.Id);
         using var get = await Client.GetAsync($"/api/quotes/{quote.Id}", Ct);
         Assert.Equal(HttpStatusCode.OK, get.StatusCode);
-        Assert.Equal(quote.Text, (await ReadJsonAsync<Quote>(get)).Text);
+        Assert.Equal(quote.Text, (await ReadJsonAsync<QuoteResponse>(get)).Text);
         using var delete = await Client.DeleteAsync($"/api/quotes/{quote.Id}", Ct);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
         using var missing = await Client.GetAsync($"/api/quotes/{quote.Id}", Ct);
@@ -276,12 +276,12 @@ public sealed class CollectionApiTests : IAsyncDisposable
         return await ReadJsonAsync<CollectionResponse>(response);
     }
 
-    private async Task<Quote> CreateQuoteAsync()
+    private async Task<QuoteResponse> CreateQuoteAsync()
     {
         using var response = await Client.PostAsJsonAsync(
             "/api/quotes", new CreateQuoteRequest("Ada", "A quote for testing."), Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return await ReadJsonAsync<Quote>(response);
+        return await ReadJsonAsync<QuoteResponse>(response);
     }
 
     private Task<HttpResponseMessage> AddQuoteAsync(int collectionId, int quoteId) =>
@@ -299,7 +299,7 @@ public sealed class CollectionApiTests : IAsyncDisposable
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
         var quotes = Enumerable.Range(1, 51)
-            .Select(number => new Quote { Author = "Ada", Text = $"Quote {number}" })
+            .Select(number => Quote.Create("Ada", $"Quote {number}").Value)
             .ToArray();
         db.Quotes.AddRange(quotes);
         await db.SaveChangesAsync(Ct);

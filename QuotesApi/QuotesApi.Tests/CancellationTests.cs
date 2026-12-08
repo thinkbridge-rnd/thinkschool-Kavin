@@ -1,0 +1,200 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using QuotesApi.Middleware;
+using QuotesApi.Models;
+using QuotesApi.Repositories;
+using Xunit;
+
+namespace QuotesApi.Tests;
+
+public sealed class CancellationTests : IAsyncDisposable
+{
+    private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(10);
+    private readonly QuotesApiFactory _factory = new();
+    private HttpClient? _client;
+
+    private HttpClient Client
+    {
+        get
+        {
+            if (_client is null)
+            {
+                _client = _factory.CreateClient();
+                _client.Timeout = TimeSpan.FromSeconds(15);
+            }
+
+            return _client;
+        }
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task GetCollection_CancellationReachesEfCore()
+    {
+        var collection = await CreateCollectionAsync();
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/collections/{collection.Id}");
+
+        await CancelRequestAtNextDatabaseReadAsync(request);
+    }
+
+    [Fact]
+    public async Task AddCollectionItem_CancellationReachesEfCoreBeforeWrite()
+    {
+        var collection = await CreateCollectionAsync();
+        var quote = await CreateQuoteAsync();
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"/api/collections/{collection.Id}/items")
+        {
+            Content = JsonContent.Create(new AddCollectionItemRequest(quote.Id))
+        };
+
+        await CancelRequestAtNextDatabaseReadAsync(request);
+
+        var saved = await LoadCollectionAsync(collection.Id);
+        Assert.Empty(saved.Items);
+    }
+
+    [Fact]
+    public async Task GetQuotes_CancellationReachesEfCore()
+    {
+        await CreateQuoteAsync();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/quotes");
+
+        await CancelRequestAtNextDatabaseReadAsync(request);
+    }
+
+    [Fact]
+    public async Task ExceptionMiddleware_Returns499AndNoBodyForClientCancellation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var context = new DefaultHttpContext();
+        await using var body = new MemoryStream();
+        context.RequestAborted = cancellation.Token;
+        context.Response.Body = body;
+
+        var middleware = new ExceptionMiddleware(
+            _ => Task.FromException(new OperationCanceledException()),
+            NullLogger<ExceptionMiddleware>.Instance);
+
+        cancellation.Cancel();
+        await middleware.InvokeAsync(context);
+
+        Assert.Equal(499, context.Response.StatusCode);
+        Assert.Equal(0, body.Length);
+    }
+
+    [Fact]
+    public async Task ExceptionMiddleware_Returns500ForUnrelatedOperationCanceledException()
+    {
+        var context = new DefaultHttpContext();
+        await using var body = new MemoryStream();
+        context.Response.Body = body;
+
+        var middleware = new ExceptionMiddleware(
+            _ => Task.FromException(new OperationCanceledException("Internal operation timed out.")),
+            NullLogger<ExceptionMiddleware>.Instance);
+
+        await middleware.InvokeAsync(context);
+
+        Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
+        Assert.Equal("application/problem+json", context.Response.ContentType);
+
+        body.Position = 0;
+        using var problem = await JsonDocument.ParseAsync(body, cancellationToken: Ct);
+        Assert.Equal(StatusCodes.Status500InternalServerError, problem.RootElement.GetProperty("status").GetInt32());
+    }
+
+    [Fact]
+    public async Task Repositories_HonourAnAlreadyCancelledToken()
+    {
+        _ = Client;
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var collections = scope.ServiceProvider.GetRequiredService<ICollectionRepository>();
+        var quotes = scope.ServiceProvider.GetRequiredService<IQuoteRepository>();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => collections.GetByIdAsync(1, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => quotes.GetAllAsync(1, 10, cancellation.Token));
+    }
+
+    private async Task CancelRequestAtNextDatabaseReadAsync(HttpRequestMessage request)
+    {
+        var interceptor = _factory.CommandCancellation;
+        interceptor.Arm();
+        using var cancellation = new CancellationTokenSource(TestTimeout + TestTimeout);
+        var responseTask = Client.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellation.Token);
+
+        try
+        {
+            await interceptor.Started.WaitAsync(TestTimeout, Ct);
+            Assert.True(interceptor.ObservedToken.CanBeCanceled);
+
+            cancellation.Cancel();
+            await interceptor.CancellationObserved.WaitAsync(TestTimeout, Ct);
+
+            Assert.True(interceptor.ObservedToken.IsCancellationRequested);
+            Assert.False(interceptor.Completed.IsCompleted);
+        }
+        finally
+        {
+            cancellation.Cancel();
+            interceptor.Disarm();
+            // If the token never reached EF Core, the interceptor is still waiting.
+            // Release it so the server request ends and the SQLite file can be deleted.
+            interceptor.Continue();
+            try
+            {
+                using var response = await responseTask.WaitAsync(TestTimeout);
+            }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+            {
+            }
+        }
+    }
+
+    private async Task<CollectionResponse> CreateCollectionAsync()
+    {
+        using var response = await Client.PostAsJsonAsync(
+            "/api/collections",
+            new CreateCollectionRequest("Favorite quotes", 42),
+            Ct);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return Assert.IsType<CollectionResponse>(
+            await response.Content.ReadFromJsonAsync<CollectionResponse>(Ct));
+    }
+
+    private async Task<QuoteResponse> CreateQuoteAsync()
+    {
+        using var response = await Client.PostAsJsonAsync(
+            "/api/quotes",
+            new CreateQuoteRequest("Ada", "A quote for cancellation testing."),
+            Ct);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return Assert.IsType<QuoteResponse>(await response.Content.ReadFromJsonAsync<QuoteResponse>(Ct));
+    }
+
+    private async Task<Collection> LoadCollectionAsync(int id)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var repository = scope.ServiceProvider.GetRequiredService<ICollectionRepository>();
+        return Assert.IsType<Collection>(await repository.GetByIdAsync(id, Ct));
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _client?.Dispose();
+        await _factory.DisposeAsync();
+    }
+}
