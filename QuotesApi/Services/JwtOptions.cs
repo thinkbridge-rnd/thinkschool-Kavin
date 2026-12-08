@@ -16,6 +16,9 @@ public sealed class JwtOptions
 
     public int AccessTokenMinutes { get; set; } = 15;
 
+    // Each refresh token, including every replacement, lives this long from when it is issued.
+    public int RefreshTokenDays { get; set; } = 7;
+
     // Decodes the key. Returns null when it is missing or not valid Base64.
     public byte[]? GetSigningKeyBytes()
     {

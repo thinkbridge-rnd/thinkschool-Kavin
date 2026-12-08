@@ -11,6 +11,9 @@ public sealed class UserMigrationTests : IDisposable
 {
     private const string MigrationBeforeUsers = "20261208064556_AddQuoteSoftDelete";
 
+    // Migrate to exactly this migration, so later migrations do not change what this test checks.
+    private const string AddUsersMigration = "20261208090711_AddUsers";
+
     private readonly string _databasePath =
         Path.Combine(Path.GetTempPath(), $"QuotesApi.UserMigrationTests-{Guid.NewGuid():N}.db");
 
@@ -38,7 +41,7 @@ public sealed class UserMigrationTests : IDisposable
 
         await using (var db = CreateContext())
         {
-            await db.Database.MigrateAsync(Ct);
+            await db.GetService<IMigrator>().MigrateAsync(AddUsersMigration, Ct);
             Assert.Contains("AddUsers", (await db.Database.GetAppliedMigrationsAsync(Ct)).Last());
         }
 

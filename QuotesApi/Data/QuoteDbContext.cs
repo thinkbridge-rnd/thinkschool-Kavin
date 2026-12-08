@@ -16,6 +16,7 @@ public class QuoteDbContext : DbContext
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<Collection> Collections => Set<Collection>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -51,5 +52,19 @@ public class QuoteDbContext : DbContext
         user.Property(u => u.Email).IsRequired();
         user.Property(u => u.PasswordHash).IsRequired();
         user.HasIndex(u => u.Email).IsUnique();
+
+        // Token and ReplacedByToken store SHA-256 hashes, never raw tokens.
+        var refreshToken = modelBuilder.Entity<RefreshToken>();
+        refreshToken.Property(t => t.Token).IsRequired();
+        refreshToken.HasIndex(t => t.Token).IsUnique();
+        refreshToken.HasIndex(t => t.FamilyId);
+        // Second line of defence behind the write transaction: EF adds
+        // "AND RevokedAt IS NULL" to the UPDATE, so a token cannot be revoked
+        // (or replaced) twice even if two writes ever overlapped.
+        refreshToken.Property(t => t.RevokedAt).IsConcurrencyToken();
+        refreshToken.HasOne(t => t.User)
+            .WithMany()
+            .HasForeignKey(t => t.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

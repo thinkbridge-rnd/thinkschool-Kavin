@@ -1,6 +1,7 @@
 using System.Buffers.Text;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -50,7 +51,14 @@ public sealed class TokenService
         });
     }
 
-    // PLACEHOLDER: 32 random bytes, Base64Url-encoded. The token is not stored,
-    // has no expiry, and no endpoint accepts it yet. See README "Refresh tokens".
+    public TimeSpan RefreshTokenLifetime => TimeSpan.FromDays(_options.RefreshTokenDays);
+
+    // 32 cryptographically random bytes (256 bits), Base64Url-encoded. Only the
+    // hash is stored; the raw token is returned to the client and then forgotten.
     public string CreateRefreshToken() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
+
+    // SHA-256 as 64 uppercase hex characters. A fast hash is enough here, unlike
+    // passwords: the token has 256 bits of randomness, so it cannot be guessed.
+    public static string HashRefreshToken(string refreshToken) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken)));
 }

@@ -45,8 +45,10 @@ Domain rule violations, including adding a quote already present in the collecti
 | Request | JSON body | Success |
 | --- | --- | --- |
 | `POST /api/auth/login` | `{"email":"you@example.com","password":"..."}` | `200 OK` with `{"access_token":"...","refresh_token":"...","expires_in":900}` |
+| `POST /api/auth/refresh` | `{"refresh_token":"..."}` | `200 OK` with a new `access_token`, `refresh_token` and `expires_in` |
+| `POST /api/auth/logout` | `{"refresh_token":"..."}` | `204 No Content` |
 
-The login endpoint is public.
+All three endpoints are public: login uses the password; refresh and logout use the refresh token itself.
 
 - **Wrong password or unknown email:** both return the same `401` problem response, `"Invalid email or password."`. When the email does not exist, the endpoint still checks the password against a dummy BCrypt hash with the same work factor, so both cases take about the same time.
 - **Missing email or password:** returns `400`.
@@ -83,16 +85,46 @@ A rejected token returns `401` with `WWW-Authenticate: Bearer error="invalid_tok
 
 Middleware order in `Program.cs`: `ExceptionMiddleware`, then `UseAuthentication`, then `UseAuthorization`, then the endpoints.
 
-### Refresh tokens (placeholder only)
+### Refresh tokens
 
-`refresh_token` is 32 cryptographically random bytes, Base64Url-encoded. **It is a placeholder.** It is not stored, it has no expiry, and no endpoint accepts it. There is no `/api/auth/refresh` endpoint, no rotation and no revocation. A seven-day refresh-token lifetime is **not** implemented. It is not a JWT, so it can never be used as an access token; a test checks this.
+A refresh token is 32 cryptographically random bytes, Base64Url-encoded. It is not a JWT, so it can never be used as an access token; a test checks this.
 
-A full implementation would need all of these:
+**Storage.** Only the SHA-256 hash (64 uppercase hex characters) is stored, in the `RefreshTokens` table. The `Token` and `ReplacedByToken` columns hold hashes, never raw tokens. A fast hash is enough: unlike a password, the token has 256 random bits and cannot be guessed. A leaked database therefore contains no usable token.
 
-- a `RefreshTokens` table storing a SHA-256 hash of each token with `UserId`, `ExpiresAt` (7 days) and `RevokedAt`;
-- a refresh endpoint that rotates the token: every use revokes the old token and issues a new one;
-- reuse detection: if a revoked token is presented again, revoke all of that user's tokens;
-- logout revocation and cleanup of expired rows.
+| Column | Meaning |
+| --- | --- |
+| `Id` | Primary key |
+| `Token` | SHA-256 hash of the token. Unique index |
+| `UserId` | Owner. Foreign key to `Users`, cascade delete |
+| `FamilyId` | Shared by every token rotated from one login. Indexed |
+| `ExpiresAt` | Issue time + `Jwt:RefreshTokenDays` (7) |
+| `RevokedAt` | When it was rotated, logged out, or revoked by reuse detection |
+| `ReplacedByToken` | Hash of the token that replaced it. Set only by rotation |
+
+**Why `FamilyId`.** Each login starts a new family, so each device or session has its own chain. When reuse is detected the whole chain must be revoked, because the server cannot tell whether the attacker or the real client holds the stale copy. `FamilyId` makes that one indexed query and leaves the user's other sessions alone. Revoking by `UserId` would log out every device; following `ReplacedByToken` links one by one would be slow.
+
+**Refresh (`POST /api/auth/refresh`).** In one write transaction:
+
+1. Unknown token: `401`.
+2. Token was already replaced: **reuse detected**. Every unrevoked token in its family is revoked, a security warning is logged, and the response is `401`. This is checked *before* expiry, so an old, expired token that was replaced still revokes its active descendants. Tokens that were already revoked keep their `RevokedAt` and `ReplacedByToken`.
+3. Expired, or revoked by logout or an earlier reuse detection: `401`.
+4. Otherwise the token is **rotated**: `RevokedAt` is set, `ReplacedByToken` gets the new token's hash, and the new token is inserted in the same family. The response contains a new access token and the new refresh token.
+
+Every `401` has the same body, `"Invalid refresh token."`, so a caller cannot tell the cases apart. A missing or blank `refresh_token` returns `400`.
+
+**Sliding expiry.** Every replacement gets a full new 7 days from the moment it is issued. A client that refreshes at least once a week stays logged in indefinitely; one that is idle for 7 days must log in again. There is no absolute maximum session length.
+
+**Logout (`POST /api/auth/logout`).** Revokes the supplied token if it is still active. Only the newest token of a family is active, so this ends that session. The response is always `204`, also for unknown or already revoked tokens, so logout can be repeated and reveals nothing.
+
+**Access tokens already issued stay valid until they expire.** Logout and reuse detection stop *new* access tokens from being issued. Access tokens already issued are stateless JWTs that are never checked against the database, so they keep working for up to 15 minutes. A test checks this.
+
+**Reuse logging.** Reuse detection logs a warning (event `RefreshTokenReuseDetected`) with the user id, the family id and the number of tokens revoked. It never logs a token, a token hash, a password or the signing key; a test checks this.
+
+**Concurrency.** Rotation, logout and family revocation each run in one transaction that commits all of its changes or none of them.
+
+- `Database.BeginTransactionAsync()` on Microsoft.Data.Sqlite issues `BEGIN IMMEDIATE`, which takes SQLite's single write lock *before* the token is read. A second request with the same token waits (busy timeout, 30 seconds by default) until the first commits, then reads the updated row. A test proves that another connection cannot start writing while the transaction is open, even before anything has been read.
+- So when two requests send the same token at the same time, one rotates it and the other then finds an already replaced token. That is reuse: it revokes the family, including the token the first request just issued. Result: one `200`, one `401`, no active token left in that family, and never two replacements. This is deliberately strict: a client that sends the same refresh twice is logged out and must log in again.
+- Second line of defence: `RevokedAt` is an EF Core concurrency token, so the update is `... WHERE Id = @id AND RevokedAt IS NULL`. If that ever matched no row, EF throws `DbUpdateConcurrencyException`. The service rolls back, forgets its tracked entities and reads the token again from the database. If it was replaced in the meantime, reuse detection runs and revokes the family. Tests simulate this conflict.
 
 ### Configuration and secrets
 
@@ -166,7 +198,7 @@ dotnet run --no-build --no-launch-profile -- --urls http://127.0.0.1:5080
 
 Set up the User Secrets first (see [Configuration and secrets](#configuration-and-secrets)), or startup stops with `Jwt:SigningKey is missing`.
 
-The app applies pending migrations at startup. `AddCollections` creates the `Collections` and `CollectionItems` tables and preserves existing quotes. `AddQuoteSoftDelete` adds `Quotes.IsDeleted` and sets it to `false` for existing quotes. `AddUsers` creates the `Users` table and leaves existing data unchanged. To apply migrations explicitly, run `dotnet ef database update --connection "$env:ConnectionStrings__DefaultConnection"` after setting the temporary connection string and before starting the server.
+The app applies pending migrations at startup. `AddCollections` creates the `Collections` and `CollectionItems` tables and preserves existing quotes. `AddQuoteSoftDelete` adds `Quotes.IsDeleted` and sets it to `false` for existing quotes. `AddUsers` creates the `Users` table and leaves existing data unchanged. `AddRefreshTokens` creates the `RefreshTokens` table and its indexes and leaves existing data unchanged. To apply migrations explicitly, run `dotnet ef database update --connection "$env:ConnectionStrings__DefaultConnection"` after setting the temporary connection string and before starting the server.
 
 ## Try it with curl.exe
 
@@ -181,6 +213,15 @@ $secure = Read-Host "Password" -AsSecureString
 $login = @{ email = 'you@example.com'; password = [System.Net.NetworkCredential]::new('', $secure).Password } |
     ConvertTo-Json -Compress | curl.exe -fsS @json "$base/api/auth/login" | ConvertFrom-Json
 $auth = @('-H', "Authorization: Bearer $($login.access_token)")
+
+# Exchange the refresh token for a new pair. The old refresh token is now revoked.
+$refreshed = @{ refresh_token = $login.refresh_token } | ConvertTo-Json -Compress |
+    curl.exe -fsS @json "$base/api/auth/refresh" | ConvertFrom-Json
+$auth = @('-H', "Authorization: Bearer $($refreshed.access_token)")
+# Log out of this session: 204. The access token in $auth still works until it expires.
+@{ refresh_token = $refreshed.refresh_token } | ConvertTo-Json -Compress | curl.exe -sSi @json "$base/api/auth/logout"
+# Sending the first refresh token again is reuse: 401, and a warning is logged.
+@{ refresh_token = $login.refresh_token } | ConvertTo-Json -Compress | curl.exe -sSi @json "$base/api/auth/refresh"
 
 $quoteId = ('{"author":"Thinkschool","text":"Small steps count."}' |
     curl.exe -fsS @json @auth "$base/api/quotes" | ConvertFrom-Json).id
@@ -284,18 +325,19 @@ For this run, the token lifetime was temporarily set to 60 seconds and the reque
 ## Tests
 
 There are two test projects. `QuotesApi.slnx` in the repository root contains the API and both test projects.
-The Release suite has 119 passing tests: all 83 original tests and 36 new tests.
+The Release suite has 147 passing tests: the 119 tests from the JWT step and 28 refresh-token tests (20 integration tests in `RefreshTokenApiTests`, 1 migration test in `RefreshTokenMigrationTests` and 7 domain tests in `Tests.Domain/RefreshTokenTests`).
 
 | Project | What it tests | Uses |
 | --- | --- | --- |
-| `Tests.Domain` | `Collection`, `Quote`, `Result<T>` and `User` rules, and `PasswordHasher`, in memory | xUnit v3, Fluent Assertions 7.2.2 |
-| `QuotesApi.Tests` | Domain rules, API responses, soft deletion, the `AddQuoteSoftDelete` and `AddUsers` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation | xUnit v3, `WebApplicationFactory`, controllable clock, isolated SQLite database |
+| `Tests.Domain` | `Collection`, `Quote`, `Result<T>`, `User` and `RefreshToken` rules, and `PasswordHasher`, in memory | xUnit v3, Fluent Assertions 7.2.2 |
+| `QuotesApi.Tests` | Domain rules, API responses, soft deletion, the `AddQuoteSoftDelete`, `AddUsers` and `AddRefreshTokens` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation, refresh-token rotation, logout, reuse detection and concurrent refresh | xUnit v3, `WebApplicationFactory`, controllable clock, isolated SQLite database |
 
 How the integration tests authenticate:
 
 - Tests that create or delete quotes log in through the real `POST /api/auth/login` before each test, and send the returned token on every request. The real JwtBearer handler and `RequireAuthorization()` check each request; there is no test-only bypass in the application.
 - The test user is inserted with a BCrypt work factor of 4 to keep the tests fast. BCrypt stores the work factor inside the hash, so the login code is the same as in production.
 - Login happens before any test arms the cancellation interceptor or the concurrent-save gate, so it does not affect those tests.
+- Each migration test migrates to an exact migration name, so a later migration does not change what an older test checks.
 
 Run every test from the repository root:
 
@@ -328,7 +370,13 @@ dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-
 
 ### Authentication limitations
 
-- **Refresh tokens are placeholders.** They are not stored, have no seven-day expiry, and cannot be exchanged for a new access token. There is no rotation, no reuse detection and no logout.
+- **Access tokens survive logout and reuse detection.** Revoking refresh tokens does not revoke access tokens already issued; they work until they expire (at most 15 minutes). Stopping them sooner would need a deny-list checked on every request.
+- **Strict concurrent refresh.** Two simultaneous refreshes with the same token count as reuse and end that session. There is no grace period for clients that retry.
+- **Sliding refresh expiry, no absolute limit.** A session refreshed at least weekly never has to log in again.
+- **Old refresh-token rows are never deleted.** Expired and revoked rows stay in `RefreshTokens`; production would need a periodic cleanup.
+- **Logout does not run reuse detection.** Logging out with an already replaced token returns `204` and changes nothing; only `/refresh` detects reuse.
+- **No "log out everywhere".** Logout ends one session (family). There is no endpoint to revoke all of a user's sessions.
+- **SQLite serializes writers.** Every refresh holds the database's single write lock for a few milliseconds. This is correct but limits throughput; a server database would lock rows instead.
 - **Access tokens cannot be revoked.** A stolen access token works until it expires (at most 15 minutes). Deleting a user does not invalidate tokens already issued.
 - **No brute-force protection.** Login has no rate limiting or account lockout. ASP.NET Core's rate-limiting middleware could add this.
 - **Timing is only roughly equal.** The dummy hash makes unknown-email and wrong-password logins take about the same time, but this is not a guarantee against every timing measurement.
@@ -338,7 +386,7 @@ dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-
 - **Empty 401 body for token failures.** A 401 caused by a missing or invalid token has an empty body, which is JwtBearer's default. Only failed logins return a problem-details body.
 - **HTTP in local runs.** Tokens and passwords must only travel over HTTPS outside local development.
 - **User Secrets are not encrypted.** They are for development only.
-- **Startup order.** Migrations run before options validation stops a misconfigured app, so a missing key still lets the `AddUsers` migration run first.
+- **Startup order.** Migrations run before options validation stops a misconfigured app, so a missing key still lets pending migrations (such as `AddRefreshTokens`) run first.
 - **Custom lifetime check.** `JwtLifetimeValidator` repeats the library's lifetime rules so it can use `IClock`. If a future IdentityModel version makes `TimeProvider` public, the built-in validator could be used again.
 - Deleting a quote can leave its ID in a collection. The item can still be removed using the collection endpoint.
 - Soft-deleted quotes cannot be restored through the API.
