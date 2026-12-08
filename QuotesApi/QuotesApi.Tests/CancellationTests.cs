@@ -11,27 +11,25 @@ using Xunit;
 
 namespace QuotesApi.Tests;
 
-public sealed class CancellationTests : IAsyncDisposable
+public sealed class CancellationTests : IAsyncLifetime
 {
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(10);
     private readonly QuotesApiFactory _factory = new();
     private HttpClient? _client;
 
-    private HttpClient Client
-    {
-        get
-        {
-            if (_client is null)
-            {
-                _client = _factory.CreateClient();
-                _client.Timeout = TimeSpan.FromSeconds(15);
-            }
-
-            return _client;
-        }
-    }
+    private HttpClient Client => _client ?? throw new InvalidOperationException("InitializeAsync has not run.");
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    // Logs in through the real POST /api/auth/login before each test. This runs
+    // before any test arms the command interceptor, so the login's database
+    // read can never be mistaken for the read a test is waiting for.
+    public async ValueTask InitializeAsync()
+    {
+        var client = _factory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(15);
+        _client = await _factory.AuthenticateAsync(client, Ct);
+    }
 
     [Fact]
     public async Task GetCollection_CancellationReachesEfCore()

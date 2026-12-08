@@ -62,6 +62,28 @@ namespace QuotesApi.Migrations
                     b.ToTable("Quotes");
                 });
 
+            modelBuilder.Entity("QuotesApi.Models.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("QuotesApi.Models.Collection", b =>
                 {
                     b.OwnsMany("QuotesApi.Models.CollectionItem", "Items", b1 =>

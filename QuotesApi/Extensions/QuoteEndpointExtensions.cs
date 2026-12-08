@@ -53,7 +53,7 @@ public static class QuoteEndpointExtensions
             return Results.Ok(QuoteResponse.From(quote));
         });
 
-        // POST create a quote
+        // POST create a quote (requires a valid access token)
         group.MapPost("/", async (
             CreateQuoteRequest request,
             IQuoteRepository repository,
@@ -78,9 +78,10 @@ public static class QuoteEndpointExtensions
 
             return Results.Created(
                 $"/api/quotes/{quote.Id}", QuoteResponse.From(quote));
-        });
+        })
+        .RequireAuthorization();
 
-        // DELETE quote by ID
+        // DELETE quote by ID (requires a valid access token)
         group.MapDelete("/{id:int}", async (
             int id,
             IQuoteRepository repository,
@@ -92,7 +93,8 @@ public static class QuoteEndpointExtensions
                 return Results.NotFound();
 
             return Results.NoContent();
-        });
+        })
+        .RequireAuthorization();
 
         return app;
     }

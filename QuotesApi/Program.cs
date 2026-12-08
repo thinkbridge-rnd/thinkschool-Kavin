@@ -6,10 +6,16 @@ using QuotesApi.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddJwtAuthentication(builder.Configuration);
 
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionMiddleware>();
+
+// Authentication reads the token and sets the user; authorization then checks
+// endpoint rules such as RequireAuthorization(). Both must run before the endpoints.
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Apply database migrations at startup
 using (var scope = app.Services.CreateScope())
@@ -23,7 +29,10 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync(app.Lifetime.ApplicationStopping);
 }
 
+await app.SeedDevelopmentUserAsync(app.Lifetime.ApplicationStopping);
+
 app.MapQuoteEndpoints();
 app.MapCollectionEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();
