@@ -1,0 +1,62 @@
+# .NET build and test output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+*.nupkg
+*.snupkg
+
+# Node.js and Angular generated output
+node_modules/
+dist/
+out-tsc/
+.angular/
+.npm/
+*.tsbuildinfo
+
+# Local IDE state and temporary files
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+*~
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment files and local secret configuration
+.env
+.env.*
+!.env.example
+!.env.sample
+appsettings.local.json
+appsettings.*.local.json
+secrets.json
+credentials.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.publishsettings
+*.pubxml
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+
+# Keep package lockfiles and non-secret shared configuration tracked.
+# Example environment files must contain placeholders only.
