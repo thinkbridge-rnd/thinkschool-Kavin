@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuotesApi.Data;
@@ -11,9 +12,10 @@ using Xunit;
 namespace Quotes.Tests.Integration;
 
 // Proves the isolation every other integration test relies on: each QuotesApiFactory
-// is its own in-memory host with its own SQLite file, FakeClock, signing key and test
-// user, and nothing leaks between hosts. Each test creates its hosts itself; there is
-// no shared fixture.
+// is its own in-memory host with its own SQLite database (a named shared-cache
+// in-memory database by default, a temporary file when UseFileDatabase is set),
+// FakeClock, signing key and test user, and nothing leaks between hosts. Each test
+// creates its hosts itself; there is no shared fixture.
 public sealed class HostIsolationTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -113,11 +115,194 @@ public sealed class HostIsolationTests
     }
 
     [Fact]
-    public async Task SqliteDatabase_EachHost_UsesItsOwnFileAndDeletesItOnDispose()
+    public async Task InMemoryDatabase_DefaultFactory_UsesANamedSharedCacheMemoryDatabase()
     {
         // Arrange
-        var first = new QuotesApiFactory();
-        var second = new QuotesApiFactory();
+        await using var factory = new QuotesApiFactory();
+        using var client = factory.CreateClient();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
+
+        // Act
+        var settings = new SqliteConnectionStringBuilder(db.Database.GetConnectionString());
+        await db.Database.OpenConnectionAsync(Ct);
+        var file = await db.Database
+            .SqlQueryRaw<string>("SELECT file AS Value FROM pragma_database_list WHERE name = 'main'")
+            .SingleAsync(Ct);
+
+        // Assert
+        factory.UseFileDatabase.Should().BeFalse();
+        settings.Mode.Should().Be(SqliteOpenMode.Memory);
+        settings.Cache.Should().Be(SqliteCacheMode.Shared);
+        settings.Pooling.Should().BeFalse();
+        settings.DataSource.Should().MatchRegex("^quotes-[0-9a-f]{32}$");
+        file.Should().BeEmpty("SQLite reports no file for an in-memory database");
+        File.Exists(settings.DataSource).Should().BeFalse();
+        File.Exists(Path.Combine(Path.GetTempPath(), settings.DataSource)).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task InMemoryDatabase_TwoFactories_HaveDifferentDatabaseNames()
+    {
+        // Arrange
+        await using var first = new QuotesApiFactory();
+        await using var second = new QuotesApiFactory();
+        using var firstClient = first.CreateClient();
+        using var secondClient = second.CreateClient();
+
+        // Act
+        var firstName = DatabasePath(first);
+        var secondName = DatabasePath(second);
+
+        // Assert
+        firstName.Should().StartWith("quotes-");
+        secondName.Should().StartWith("quotes-");
+        firstName.Should().NotBe(secondName);
+    }
+
+    [Fact]
+    public async Task InMemoryDatabase_DataWrittenByOneRequest_IsReadByLaterRequests()
+    {
+        // Arrange
+        await using var factory = new QuotesApiFactory();
+        using var client = await factory.CreateAuthenticatedClientAsync(Ct);
+        using var created = await client.PostAsJsonAsync(
+            "/api/quotes", new CreateQuoteRequest("Ada", "Kept between requests."), Ct);
+        var quote = await created.Content.ReadFromJsonAsync<QuoteResponse>(Ct);
+
+        // Act
+        using var byId = await client.GetAsync($"/api/quotes/{quote!.Id}", Ct);
+        using var list = await client.GetAsync("/api/quotes", Ct);
+
+        // Assert
+        byId.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await byId.Content.ReadFromJsonAsync<QuoteResponse>(Ct))!.Text.Should().Be("Kept between requests.");
+        (await list.Content.ReadFromJsonAsync<List<QuoteResponse>>(Ct)).Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task InMemoryDatabase_SeparateDbContextsInOneHost_UseOwnConnectionsToTheSameDatabase()
+    {
+        // Arrange
+        await using var factory = new QuotesApiFactory();
+        using var client = factory.CreateClient();
+        await using var writerScope = factory.Services.CreateAsyncScope();
+        await using var readerScope = factory.Services.CreateAsyncScope();
+        var writer = writerScope.ServiceProvider.GetRequiredService<QuoteDbContext>();
+        var reader = readerScope.ServiceProvider.GetRequiredService<QuoteDbContext>();
+
+        // Act
+        writer.Quotes.Add(Quote.Create("Ada", "Written by one context.", "internal:1").Value);
+        await writer.SaveChangesAsync(Ct);
+        var seenByReader = await reader.Quotes.Select(quote => quote.Text).ToListAsync(Ct);
+
+        // Assert
+        writer.Database.GetDbConnection().Should().NotBeSameAs(reader.Database.GetDbConnection());
+        seenByReader.Should().Equal("Written by one context.");
+    }
+
+    [Fact]
+    public async Task InMemoryDatabase_AfterTheHostAndAllConnectionsAreDisposed_NoLongerExists()
+    {
+        // Arrange
+        var factory = new QuotesApiFactory();
+        using (var client = await factory.CreateAuthenticatedClientAsync(Ct))
+        {
+            using var created = await client.PostAsJsonAsync(
+                "/api/quotes", new CreateQuoteRequest("Ada", "Gone after dispose."), Ct);
+            created.StatusCode.Should().Be(HttpStatusCode.Created);
+        }
+
+        var connectionString = factory.DatabaseConnectionString;
+
+        // Act
+        await factory.DisposeAsync();
+        await using var probe = new SqliteConnection(connectionString);
+        await probe.OpenAsync(Ct);
+        await using var command = probe.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM sqlite_master";
+        var objects = (long)(await command.ExecuteScalarAsync(Ct))!;
+
+        // Assert: opening the same name again creates a new, empty database
+        objects.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task InMemoryDatabase_HostDerivedWithWebHostBuilder_SharesTheFactorysDatabase()
+    {
+        // Arrange
+        await using var factory = new QuotesApiFactory();
+        using var client = await factory.CreateAuthenticatedClientAsync(Ct);
+        using var created = await client.PostAsJsonAsync(
+            "/api/quotes", new CreateQuoteRequest("Ada", "Seen by the derived host."), Ct);
+        using var derived = factory.WithWebHostBuilder(_ => { });
+        using var derivedClient = derived.CreateClient();
+
+        // Act
+        using var list = await derivedClient.GetAsync("/api/quotes", Ct);
+
+        // Assert
+        (await list.Content.ReadFromJsonAsync<List<QuoteResponse>>(Ct))
+            .Should().ContainSingle().Which.Text.Should().Be("Seen by the derived host.");
+    }
+
+    [Fact]
+    public async Task InMemoryDatabase_StartupFails_KeepAliveConnectionIsClosedOnDispose()
+    {
+        // Arrange: a missing signing key makes startup throw (after the startup migration)
+        var factory = QuotesApiFactory.WithSigningKeySetting(null);
+        var startup = () => factory.CreateClient();
+        startup.Should().Throw<Exception>();
+        var connectionString = factory.DatabaseConnectionString;
+        await CreateMarkerTableAsync(connectionString);
+        var markerKeptAlive = await CountTablesAsync(connectionString, "Marker");
+
+        // Act
+        await factory.DisposeAsync();
+        var tablesAfterDispose = await CountTablesAsync(connectionString);
+
+        // Assert
+        markerKeptAlive.Should().Be(1, "the keep-alive connection held the database open");
+        tablesAfterDispose.Should().Be(0, "disposing the factory closed the last connection");
+    }
+
+    [Fact]
+    [FileDatabase("Verifies that ForCurrentTest honours this attribute.")]
+    public async Task ForCurrentTest_TestWithFileDatabaseAttribute_CreatesAFileBackedFactory()
+    {
+        // Arrange
+        await using var factory = QuotesApiFactory.ForCurrentTest();
+
+        // Act
+        using var client = factory.CreateClient();
+        var path = DatabasePath(factory);
+
+        // Assert
+        factory.UseFileDatabase.Should().BeTrue();
+        File.Exists(path).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ForCurrentTest_TestWithoutFileDatabaseAttribute_CreatesAnInMemoryFactory()
+    {
+        // Arrange
+        await using var factory = QuotesApiFactory.ForCurrentTest();
+
+        // Act
+        using var client = factory.CreateClient();
+        var settings = new SqliteConnectionStringBuilder(factory.DatabaseConnectionString);
+
+        // Assert
+        factory.UseFileDatabase.Should().BeFalse();
+        settings.Mode.Should().Be(SqliteOpenMode.Memory);
+    }
+
+    [Fact]
+    public async Task FileDatabase_EachHost_UsesItsOwnFileAndDeletesItOnDispose()
+    {
+        // Arrange
+        var first = new QuotesApiFactory { UseFileDatabase = true };
+        var second = new QuotesApiFactory { UseFileDatabase = true };
         using var firstClient = first.CreateClient();
         using var secondClient = second.CreateClient();
 
@@ -172,6 +357,25 @@ public sealed class HostIsolationTests
             foreach (var factory in factories)
                 await factory.DisposeAsync();
         }
+    }
+
+    private static async Task CreateMarkerTableAsync(string connectionString)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        await connection.OpenAsync(Ct);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "CREATE TABLE Marker (Id INTEGER)";
+        await command.ExecuteNonQueryAsync(Ct);
+    }
+
+    private static async Task<long> CountTablesAsync(string connectionString, string? name = null)
+    {
+        await using var connection = new SqliteConnection(connectionString);
+        await connection.OpenAsync(Ct);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND ($name IS NULL OR name = $name)";
+        command.Parameters.AddWithValue("$name", (object?)name ?? DBNull.Value);
+        return (long)(await command.ExecuteScalarAsync(Ct))!;
     }
 
     private static string DatabasePath(QuotesApiFactory factory)

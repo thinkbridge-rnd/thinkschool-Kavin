@@ -7,7 +7,7 @@ using Xunit;
 namespace Quotes.Tests.Integration;
 
 // The test host runs the API's real startup, which calls Database.MigrateAsync on the
-// isolated SQLite database (no EnsureCreated). These tests check the result through the
+// isolated SQLite database (in-memory by default; no EnsureCreated). These tests check the result through the
 // host's own DbContext. The per-migration data tests (QuoteMigrationTests and others)
 // cover what each migration does to existing rows.
 public sealed class DatabaseMigrationTests
@@ -28,8 +28,9 @@ public sealed class DatabaseMigrationTests
         var pending = await db.Database.GetPendingMigrationsAsync(Ct);
 
         // Assert
-        applied.Should().Equal(db.Database.GetMigrations());
-        applied.Should().HaveCount(7).And.EndWith("20261209072326_SecureCollectionOwner");
+        // No hard-coded count or name: a new migration must not require editing this test.
+        applied.Should().NotBeEmpty();
+        applied.Should().Equal(db.Database.GetMigrations(), "every migration in the assembly is applied, in order");
         pending.Should().BeEmpty();
     }
 

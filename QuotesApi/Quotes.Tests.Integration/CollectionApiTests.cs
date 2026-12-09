@@ -17,7 +17,7 @@ namespace Quotes.Tests.Integration;
 
 public sealed class CollectionApiTests : IAsyncLifetime
 {
-    private readonly QuotesApiFactory _factory = new();
+    private readonly QuotesApiFactory _factory = QuotesApiFactory.ForCurrentTest();
     private HttpClient? _client;
 
     private HttpClient Client => _client ?? throw new InvalidOperationException("InitializeAsync has not run.");
@@ -110,6 +110,7 @@ public sealed class CollectionApiTests : IAsyncLifetime
     }
 
     [Fact]
+    [FileDatabase("Concurrent requests write on separate connections; the result must reflect SQLite's database write lock, as in production, not shared-cache table locking.")]
     public async Task SimultaneousAddsOfSameQuote_ReturnConflictAndSaveOneItem()
     {
         var collection = await CreateCollectionAsync();
@@ -201,6 +202,7 @@ public sealed class CollectionApiTests : IAsyncLifetime
     }
 
     [Fact]
+    [FileDatabase("Concurrent requests write on separate connections; the result must reflect SQLite's database write lock, as in production, not shared-cache table locking.")]
     public async Task ConcurrentRequests_CannotAddMoreThanFiftyItems()
     {
         var (collectionId, firstQuoteId, secondQuoteId) = await SeedCollectionWithOneFreeSlotAsync();
