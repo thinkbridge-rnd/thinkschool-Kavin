@@ -9,7 +9,7 @@ Run the API's integration tests against a **real SQL Server 2022**, not only SQL
 - give every test its own data and database, and remove the container afterwards;
 - run these tests in GitHub Actions.
 
-Docker is not installed on my Windows laptop (a deliberate decision for now). So the SQL Server tests are **compiled locally and executed only in CI**. This README keeps the two kinds of evidence apart: local results are in section 11, and CI results are in section 12. The first CI run found one real defect, fixed in section 17; the fix still awaits its own CI run.
+Docker is not installed on my Windows laptop (a deliberate decision for now). So the SQL Server tests are **compiled locally and executed only in CI**. This README keeps the two kinds of evidence apart: local results are in section 11, and CI results are in section 12. The first CI run (#13) found one real defect, fixed in section 17. CI run #16 then passed both jobs, including the real SQL Server 2022 tests.
 
 ## 2. Implementation summary
 
@@ -914,7 +914,27 @@ The failing test was `SqlServerRefreshTokenTests.Refresh_SameTokenThreeTimesConc
 
 This was the case predicted in section 8. The other 16 tests passed on real SQL Server, including the duplicate-item 409 (H1) and the two-request refresh (H2).
 
-**Re-verification of the fix: PENDING** a new CI run. Nothing in this README claims the fix passes on SQL Server.
+**CI run #16 (PR #14), after the fix in section 17, as reported from GitHub Actions: Success.**
+
+| Item | Result |
+| --- | --- |
+| Overall status | **Success**, 1 min 31 s total |
+| `build-and-test`: Build and test (.NET 10, Release) | **passed**, 1 min 15 s |
+| `sqlserver-integration`: SQL Server 2022 integration tests (Testcontainers) | **passed**, 1 min 28 s |
+| Artifacts | 2 (the TRX reports of the two jobs) |
+
+The run was the first after the branch head moved to `23da02a`, the only commit pushed after run #13. I did not read the run's commit or its reports myself.
+
+**The previously failing three-request regression test now passes in CI.** It is unchanged since run #13: it still expects `200, 401, 401`, the persisted family state, and the same `Arm(3, 2)` gate. The job could not pass otherwise, because the `dotnet test` step fails on any failed test.
+
+**What the green run confirms, and what it does not.** I could not open the TRX artifacts here (no GitHub CLI and a private repository), so the per-test counters are **expected**, not read from the reports:
+
+| | Expected (from the code at `23da02a`) | Confirmed by the workflow passing |
+| --- | --- | --- |
+| `build-and-test` | Unit 184, Domain 26, SQLite integration 305 = 515 (the same numbers as the local run in section 11) | every report exists, more than zero tests, all executed, none skipped, none failed (`check_trx.py`) |
+| `sqlserver-integration` | 17 (the number `--list-tests` discovers) | the same `check_trx.py` conditions on the SQL Server report |
+
+The exact counts can be confirmed by opening the run's two artifacts.
 
 ## 13. What did I learn?
 
@@ -941,7 +961,7 @@ This was the case predicted in section 8. The other 16 tests passed on real SQL 
 
 ## 15. Known limitations
 
-- **SQL Server runtime results are pending CI.** Locally the SQL Server project is only compiled, plus the probes and the Docker-free registration tests described above.
+- **SQL Server tests run only in CI.** Locally the SQL Server project is only compiled and discovered, plus the probes and the Docker-free registration tests described above. They passed in CI run #16 (section 12); the per-test counters there are expected values, not read from the reports.
 - The SQL Server job pulls about 1.5 GB per run (no image cache on GitHub-hosted runners).
 - Running production on SQL Server (server, credentials, backups, `Encrypt` settings) is out of scope. The API can be configured for it, but no deployment configuration is committed.
 - The Testcontainers connection string sets `TrustServerCertificate=True`. That is acceptable only for the throwaway local container; production connection strings come from configuration.
@@ -949,7 +969,7 @@ This was the case predicted in section 8. The other 16 tests passed on real SQL 
 - With SQL Server's case-insensitive collation, the unique `Users.Email` index treats case variants as equal. That matches `NormalizeEmail`, but non-ASCII case rules can differ between `ToLowerInvariant` and the collation (not exercised: there is no sign-up endpoint).
 - Entra ID tests run on SQLite only (no database-specific behaviour).
 - `dotnet ef` reports tools version 10.0.15 against runtime 10.0.16 (a warning only; generation and listing worked).
-- The refresh-recovery fix (section 17) is verified by unit tests and the SQLite suite only; **SQL Server re-verification is pending CI**.
+- The refresh-recovery fix (section 17) is verified by unit tests, the SQLite suite and the green SQL Server job in CI run #16. That job ran each test once: one deterministic interleaving, not a stress test.
 - Recovery is bounded at 3 attempts. Under contention that outlasts them, the request still fails with 409 (never a false 401). Each conflict means another request committed a change to the same family, so this needs sustained parallel abuse of one leaked token.
 - The image pull step and Testcontainers' "pull only if missing" policy should make the fixture find the pulled image. If Testcontainers did not match the `tag@digest` reference, it would pull again; the layers are already present, so that pull would only be slower, not wrong. Confirmed only by a real CI run.
 
@@ -958,7 +978,7 @@ This was the case predicted in section 8. The other 16 tests passed on real SQL 
 | Finding | Resolution | Evidence (local unless marked CI) |
 | --- | --- | --- |
 | **H1** SQLite factory could be redirected by machine configuration | `QuotesApiFactory` pins `Database:Provider=Sqlite` and its connection string with `UseSetting` (section 6) | The new test failed before the fix (the unfixed factory tried to open a SQL Server connection) and passes after it. Removing either `UseSetting` makes the tests fail again |
-| **M1** Three-way refresh concurrency | Bounded multi-group `ConcurrentSaveGate`, plus a three-request SQL Server test of the worst case | Gate grouping probed locally. **CI #13: failed with one 409, as predicted**; fixed in section 17 |
+| **M1** Three-way refresh concurrency | Bounded multi-group `ConcurrentSaveGate`, plus a three-request SQL Server test of the worst case | Gate grouping probed locally. **CI #13: failed with one 409, as predicted**; fixed in section 17; **CI #16: passed** |
 | **M2** SQL Server connection-string validation | `SqlConnectionStringBuilder` parse; the database name must be explicit and not `master`/`model`/`msdb`/`tempdb` (any case); sanitized errors; the string itself is passed on unchanged | 13 new Docker-free cases: missing name ×3, system names ×6, malformed ×3 (the sentinel password is absent from the exception, and there is no inner exception), and a valid string with options preserved |
 | **M3** Fast CI report validation | `check_trx.py` takes several reports, and missing or invalid reports fail; new "Check test reports" step | Real valid and invalid TRX inputs (section 10) |
 | **L1** Start-up versus hang timeout | Image pulled first (10-minute step, guarded to equal the fixture constant); hang timeout 10 minutes, above the 8-minute start-up limit; test step 20 minutes, job 35 minutes | YAML parsed; the image guard matches and detects a changed reference |
@@ -1122,4 +1142,4 @@ Seven new unit tests in `RefreshTokenServiceTests`:
 - With recovery made to return 401 without revoking anything, 6 of the new tests failed.
 - With the reuse-path catch widened to every `DbUpdateException`, the "another database error" test failed.
 
-**SQL Server re-verification: PENDING** the next CI run.
+**SQL Server verification:** the unchanged three-request test passed in CI run #16 (section 12).
