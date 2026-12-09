@@ -10,9 +10,9 @@ namespace QuotesApi.Extensions;
 
 public static class EntraIdAuthenticationExtensions
 {
-    public const string TenantIdClaim = "tid";
-    public const string VersionClaim = "ver";
-    public const string AuthorizedPartyClaim = "azp"; // the client app that requested the token
+    public const string TenantIdClaim = EntraClaimTypes.TenantId;
+    public const string VersionClaim = EntraClaimTypes.Version;
+    public const string AuthorizedPartyClaim = EntraClaimTypes.AuthorizedParty;
 
     // Options and token validation for the "EntraId" JwtBearer scheme, which
     // AddJwtAuthentication registers.
@@ -98,7 +98,7 @@ public static class EntraIdAuthenticationExtensions
                     LifetimeValidator = (notBefore, expires, _, parameters) =>
                         JwtLifetimeValidator.Validate(notBefore, expires, parameters, clock),
 
-                    // Marks identities from this scheme, for QuotesWriteAuthorizationHandler.
+                    // Marks identities from this scheme, for QuoteOwnerResolver.
                     AuthenticationType = AuthenticationExtensions.EntraIdScheme,
                     NameClaimType = "name",
                     RoleClaimType = "roles"
@@ -160,7 +160,25 @@ public static class EntraIdAuthenticationExtensions
                         // (delegated) or "roles" (application). Which permission an
                         // endpoint needs is decided later, by authorization (403).
                         if (!HasAnyPermission(principal))
+                        {
                             context.Fail("The token carries no delegated scopes or application roles.");
+                            return Task.CompletedTask;
+                        }
+
+                        // Quote ownership is keyed on the object ID ("oid") of the user
+                        // or app. v2 access tokens normally contain it, but this is not
+                        // assumed: without exactly one GUID "oid" the token is rejected.
+                        var objectIds = principal.FindAll(EntraClaimTypes.ObjectId).ToList();
+                        if (objectIds.Count != 1 || !Guid.TryParseExact(objectIds[0].Value, "D", out var objectId) ||
+                            objectId == Guid.Empty)
+                        {
+                            context.Fail("The token has no valid object ID (oid).");
+                            return Task.CompletedTask;
+                        }
+
+                        // Every check passed: only now derive this API's permission
+                        // claim from "scp" / "roles" (removing any supplied by the token).
+                        EntraPermissionMapper.ApplyTrustedPermissions((ClaimsIdentity)principal.Identity!, entra);
 
                         return Task.CompletedTask;
                     }
@@ -171,7 +189,7 @@ public static class EntraIdAuthenticationExtensions
     }
 
     private static bool HasAnyPermission(ClaimsPrincipal principal) =>
-        principal.FindAll(QuotesWriteAuthorizationHandler.ScopeClaim)
-            .Concat(principal.FindAll(QuotesWriteAuthorizationHandler.RolesClaim))
+        principal.FindAll(EntraClaimTypes.Scope)
+            .Concat(principal.FindAll(EntraClaimTypes.Roles))
             .Any(claim => !string.IsNullOrWhiteSpace(claim.Value));
 }

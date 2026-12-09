@@ -225,7 +225,13 @@ public sealed class EntraAuthTests : IAsyncDisposable
     [Fact]
     public async Task Delete_RequiresQuotesWritePermissionToo()
     {
-        var quote = await CreateQuoteWithInternalTokenAsync();
+        // Changed in Day 3 piece 2: DELETE is owner-only. Before, any Entra token with
+        // Quotes.Write could delete a quote created with an internal token (204). The
+        // Entra user now creates the quote, so the ownership check passes and this test
+        // still checks only the permission part.
+        using var created = await PostQuoteAsync(TestJwt.CreateEntra(_factory));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var quote = (await created.Content.ReadFromJsonAsync<QuoteResponse>(Ct))!;
 
         using var forbidden = await SendAsync(HttpMethod.Delete, $"/api/quotes/{quote.Id}",
             TestJwt.CreateEntra(_factory, scopes: "Quotes.Read"));

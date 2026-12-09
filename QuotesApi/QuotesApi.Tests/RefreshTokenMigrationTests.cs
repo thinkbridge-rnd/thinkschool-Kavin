@@ -11,6 +11,10 @@ public sealed class RefreshTokenMigrationTests : IDisposable
 {
     private const string MigrationBeforeRefreshTokens = "20261208090711_AddUsers";
 
+    // Migrate to exactly this migration, so later migrations (such as AddQuoteOwner)
+    // do not change what this test checks.
+    private const string AddRefreshTokensMigration = "20261208114615_AddRefreshTokens";
+
     private readonly string _databasePath =
         Path.Combine(Path.GetTempPath(), $"QuotesApi.RefreshTokenMigrationTests-{Guid.NewGuid():N}.db");
 
@@ -40,7 +44,7 @@ public sealed class RefreshTokenMigrationTests : IDisposable
 
         await using (var db = CreateContext())
         {
-            await db.Database.MigrateAsync(Ct);
+            await db.GetService<IMigrator>().MigrateAsync(AddRefreshTokensMigration, Ct);
             Assert.Contains("AddRefreshTokens", (await db.Database.GetAppliedMigrationsAsync(Ct)).Last());
         }
 

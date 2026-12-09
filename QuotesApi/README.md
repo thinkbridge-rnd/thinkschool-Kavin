@@ -44,6 +44,8 @@ Domain rule violations, including adding a quote already present in the collecti
 
 > **Day 3: Microsoft Entra ID.** `POST` and `DELETE /api/quotes` also accept Entra ID v2 access tokens with the `Quotes.Write` permission, next to the internal JWT described below. Design, Azure Portal setup, configuration and verification: [Day3/piece1/README.md](../Day3/piece1/README.md).
 
+> **Day 3 piece 2: authorization policies.** `POST` and `DELETE /api/quotes` require the `can-edit-quotes` policy (claim `permission: quotes.edit`; internal tokens issued before this change get 403 until refreshed), and `DELETE` also requires `can-delete-own-quote`: only the identity that created a quote may delete it (others get 403; quotes created before ownership existed cannot be deleted). Details: [Day3/piece2/README.md](../Day3/piece2/README.md).
+
 | Request | JSON body | Success |
 | --- | --- | --- |
 | `POST /api/auth/login` | `{"email":"you@example.com","password":"..."}` | `200 OK` with `{"access_token":"...","refresh_token":"...","expires_in":900}` |

@@ -310,7 +310,7 @@ public sealed class CollectionApiTests : IAsyncLifetime
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
         var quotes = Enumerable.Range(1, 51)
-            .Select(number => Quote.Create("Ada", $"Quote {number}").Value)
+            .Select(number => Quote.Create("Ada", $"Quote {number}", "internal:1").Value)
             .ToArray();
         db.Quotes.AddRange(quotes);
         await db.SaveChangesAsync(Ct);

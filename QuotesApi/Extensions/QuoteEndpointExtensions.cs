@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using QuotesApi.Authorization;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
@@ -54,13 +56,21 @@ public static class QuoteEndpointExtensions
             return Results.Ok(QuoteResponse.From(quote));
         });
 
-        // POST create a quote (internal token, or Entra token with Quotes.Write)
+        // POST create a quote. Policy can-edit-quotes; the caller becomes the owner.
         group.MapPost("/", async (
             CreateQuoteRequest request,
+            ClaimsPrincipal user,
+            IQuoteOwnerResolver owners,
             IQuoteRepository repository,
             CancellationToken ct) =>
         {
-            var result = Quote.Create(request.Author, request.Text);
+            // The owner comes from validated claims only. The request body has no
+            // owner field; anything extra in the JSON is ignored.
+            var ownerId = owners.GetOwnerId(user);
+            if (ownerId is null)
+                return Results.Forbid();
+
+            var result = Quote.Create(request.Author, request.Text, ownerId);
 
             if (!result.IsSuccess)
             {
@@ -80,14 +90,29 @@ public static class QuoteEndpointExtensions
             return Results.Created(
                 $"/api/quotes/{quote.Id}", QuoteResponse.From(quote));
         })
-        .RequireAuthorization(AuthorizationPolicies.QuotesWrite);
+        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes);
 
-        // DELETE quote by ID (internal token, or Entra token with Quotes.Write)
+        // DELETE quote by ID. Two named policies, checked in this order:
+        //   1. can-edit-quotes (endpoint metadata): no token → 401, no permission → 403
+        //   2. can-delete-own-quote (resource-based, once the quote is loaded): not the owner → 403
+        // A missing or already deleted quote is 404 for any caller who passed step 1.
         group.MapDelete("/{id:int}", async (
             int id,
+            ClaimsPrincipal user,
+            IAuthorizationService authorization,
             IQuoteRepository repository,
             CancellationToken ct) =>
         {
+            var quote = await repository.GetByIdAsync(id, ct);
+            if (quote is null)
+                return Results.NotFound();
+
+            var ownership = await authorization.AuthorizeAsync(user, quote, AuthorizationPolicies.CanDeleteOwnQuote);
+            if (!ownership.Succeeded)
+                return Results.Forbid(); // nothing has been written
+
+            // The owner of a quote never changes, so the check above still holds. If
+            // the quote was deleted in between, DeleteAsync finds nothing: 404.
             var deleted = await repository.DeleteAsync(id, ct);
 
             if (!deleted)
@@ -95,7 +120,7 @@ public static class QuoteEndpointExtensions
 
             return Results.NoContent();
         })
-        .RequireAuthorization(AuthorizationPolicies.QuotesWrite);
+        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes);
 
         return app;
     }

@@ -11,7 +11,7 @@ public sealed class ResultTests
     [Fact]
     public void Success_HasValueAndNoErrors()
     {
-        var value = Quote.Create("Ada", "Text").Value;
+        var value = Quote.Create("Ada", "Text", "internal:1").Value;
 
         var result = Result<Quote>.Success(value);
 
