@@ -133,6 +133,14 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
         // Secrets and environment variables are removed below in every environment.
         builder.UseEnvironment("Testing");
 
+        // Program reads Database:Provider and the connection string while it registers
+        // services, before ConfigureAppConfiguration below removes environment variables and
+        // User Secrets. UseSetting values are visible at that point and win over both, so a
+        // developer's Database__Provider=SqlServer can never redirect these tests.
+        // SqliteProviderIsolationTests checks this.
+        builder.UseSetting(InfrastructureExtensions.ProviderSetting, InfrastructureExtensions.SqliteProvider);
+        builder.UseSetting("ConnectionStrings:DefaultConnection", DatabaseConnectionString);
+
         builder.ConfigureAppConfiguration((_, config) =>
         {
             RemoveMachineSpecificSources(config);
@@ -317,29 +325,6 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
         }
     }
 
-    private sealed class ConcurrentSaveGate : SaveChangesInterceptor
-    {
-        private readonly TaskCompletionSource _bothReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private volatile bool _armed;
-        private int _arrivals;
-
-        public void Arm() => _armed = true;
-
-        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
-            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
-        {
-            // Both requests must reach SaveChanges before either can write.
-            if (_armed)
-            {
-                if (Interlocked.Increment(ref _arrivals) == 2)
-                    _bothReady.SetResult();
-
-                await _bothReady.Task.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken);
-            }
-
-            return result;
-        }
-    }
 }
 
 internal sealed class ConcurrencyConflictSimulator : ISaveChangesInterceptor, IDbTransactionInterceptor

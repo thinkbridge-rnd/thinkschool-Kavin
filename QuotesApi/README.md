@@ -190,6 +190,29 @@ The startup migration receives `ApplicationStopping`. The host connects Ctrl+C a
 
 Microsoft.Data.Sqlite does not do truly asynchronous I/O. Its async methods run synchronously. EF Core and the provider check the token before each database operation starts, but an SQLite command that is already running is not reliably interrupted. With SQLite, cancellation stops the *next* database step. A server database such as SQL Server or PostgreSQL can also cancel a query while it runs.
 
+### Database providers
+
+`Database:Provider` selects the database. It is absent from `appsettings.json`, so the API uses SQLite and `ConnectionStrings:DefaultConnection` (`Data Source=quotes.db`) as before.
+
+| `Database:Provider` | Context and migrations | Connection string |
+| --- | --- | --- |
+| absent or `Sqlite` | `QuoteDbContext`, `Migrations/` (the existing SQLite history) | optional; defaults to `Data Source=quotes.db` |
+| `SqlServer` | `SqlServerQuoteDbContext`, `Migrations/SqlServer/` (one initial migration of the current model) | required, and must name a database explicitly (`Database` or `Initial Catalog`) that is not `master`, `model`, `msdb` or `tempdb`; startup stops otherwise |
+
+Any other value stops startup with `Database:Provider must be 'Sqlite' or 'SqlServer'.` The values are case-insensitive. A SQL Server connection string that cannot be parsed stops startup with `ConnectionStrings:DefaultConnection is not a valid SQL Server connection string.`; the message never repeats the string, which may contain a password. A valid string is passed to EF Core unchanged, with all its options. The application code always asks for `QuoteDbContext`; with SQL Server it receives `SqlServerQuoteDbContext`, which has the same model. The second context type exists only because EF Core binds migrations to a context type, so the two migration sets never mix. Set the provider and its connection string together, through environment variables (`Database__Provider`, `ConnectionStrings__DefaultConnection`) or User Secrets, never in a committed file. Automatic retries (`EnableRetryOnFailure`) are deliberately off: the retrying execution strategy rejects the explicit transactions that refresh-token rotation uses. See [Day3/piece7/README.md](../Day3/piece7/README.md).
+
+### Adding a migration
+
+Every model change needs a migration for **both** providers. Run from this directory; `--context` is required because the project has two contexts, and each command names its provider after `--`:
+
+```powershell
+dotnet ef migrations add <Name> --context QuoteDbContext -- --Database:Provider=Sqlite
+dotnet ef migrations add <Name> --context SqlServerQuoteDbContext --output-dir Migrations/SqlServer --namespace QuotesApi.Migrations.SqlServer `
+  -- --Database:Provider=SqlServer "--ConnectionStrings:DefaultConnection=Server=design-time-only;Database=QuotesApiDesignTime"
+```
+
+The arguments after `--` reach the application's configuration and win over environment variables and User Secrets. That is why the SQLite command names its provider too: with `Database__Provider=SqlServer` set on the machine and no argument, `--context QuoteDbContext` resolves the SQL Server context (checked with `dotnet ef dbcontext info`). `migrations add` does not connect, so the placeholder server and database names are never used and no credentials are needed. Quote the connection-string argument in PowerShell, because `;` separates statements. Move the generated `SqlServerQuoteDbContextModelSnapshot.cs` into `Migrations/SqlServer/` if the tools place it elsewhere. There is deliberately no `IDesignTimeDbContextFactory`: the interface is covariant, so a factory for `SqlServerQuoteDbContext` would also be used for `--context QuoteDbContext` and put SQLite migrations into the SQL Server set. `DatabaseProviderRegistrationTests` (no Docker needed) fails when either provider has pending model changes, and `Quotes.Tests.SqlServer` checks the SQL Server migrations against a real server.
+
 ## Run locally with a temporary database
 
 In PowerShell, run these commands from the directory that contains `QuotesApi.csproj`.
@@ -330,7 +353,7 @@ For this run, the token lifetime was temporarily set to 60 seconds and the reque
 
 ## Tests
 
-There are two test projects. `QuotesApi.slnx` in the repository root contains the API and both test projects.
+`QuotesApi.slnx` in the repository root contains the API and four test projects. Three run anywhere; `Quotes.Tests.SqlServer` needs Docker (see below).
 The Release suite has 147 passing tests: the 119 tests from the JWT step and 28 refresh-token tests (20 integration tests in `RefreshTokenApiTests`, 1 migration test in `RefreshTokenMigrationTests` and 7 domain tests in `Tests.Domain/RefreshTokenTests`).
 Day 3 added the Entra ID and configuration-isolation tests (`EntraAuthTests`, `UnvalidatedJwtReaderTests`, `ConfigurationIsolationTests`); see [Day3/piece1/README.md](../Day3/piece1/README.md#tests) for the current counts.
 
@@ -338,7 +361,8 @@ Day 3 added the Entra ID and configuration-isolation tests (`EntraAuthTests`, `U
 | --- | --- | --- |
 | `Quotes.Tests.Unit` | `Quote.Create` and `Quote` invariants (moved here from `Tests.Domain` on Day 3), `JwtLifetimeValidator`, `PasswordHasher` input limits, `TokenService` and `RefreshTokenService` decisions, with a substituted `IClock` and repository; no database, HTTP or file system. Since Day 3 piece 6 also the in-memory `OwnerResolver`/authorization-handler, `Collection` and `UnvalidatedJwtReader` tests moved from the integration project. See [Day3/piece5/README.md](../Day3/piece5/README.md) and [Day3/piece6/README.md](../Day3/piece6/README.md) | xUnit v3, Fluent Assertions 7.2.2, NSubstitute 6.2.0 |
 | `Tests.Domain` | `Collection`, `Result<T>`, `User` and `RefreshToken` rules, and `PasswordHasher`, in memory | xUnit v3, Fluent Assertions 7.2.2 |
-| `Quotes.Tests.Integration` (named `QuotesApi.Tests` before Day 3 piece 6) | API responses, soft deletion, the `AddQuoteSoftDelete`, `AddUsers` and `AddRefreshTokens` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation, refresh-token rotation, logout, reuse detection and concurrent refresh, migrations applied at startup, and host isolation. See [Day3/piece6/README.md](../Day3/piece6/README.md) | xUnit v3, `WebApplicationFactory<Program>`, Fluent Assertions 7.2.2 (new tests), controllable clock, isolated SQLite database per test: a named shared-cache in-memory database by default, a temporary file only for the locking/concurrency and file-cleanup tests marked `[FileDatabase]` |
+| `Quotes.Tests.Integration` (named `QuotesApi.Tests` before Day 3 piece 6) | API responses, soft deletion, the `AddQuoteSoftDelete`, `AddUsers` and `AddRefreshTokens` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation, refresh-token rotation, logout, reuse detection and concurrent refresh, migrations applied at startup, host isolation, and the `Database:Provider` registration (Day 3 piece 7). See [Day3/piece6/README.md](../Day3/piece6/README.md) | xUnit v3, `WebApplicationFactory<Program>`, Fluent Assertions 7.2.2 (new tests), controllable clock, isolated SQLite database per test: a named shared-cache in-memory database by default, a temporary file only for the locking/concurrency and file-cleanup tests marked `[FileDatabase]` |
+| `Quotes.Tests.SqlServer` (Day 3 piece 7) | The API on a real SQL Server 2022: the SQL Server migrations, quote persistence, validation, 401/403, concurrent collection changes, refresh-token rotation, reuse detection, concurrent refresh, `datetimeoffset` precision and transaction rollback, with the database state checked after each request. See [Day3/piece7/README.md](../Day3/piece7/README.md) | xUnit v3, Testcontainers.MsSql 4.17.0 (one container per run, one new database per test), `WebApplicationFactory<Program>`, Fluent Assertions 7.2.2; **needs Docker** |
 
 How the integration tests authenticate:
 
@@ -346,13 +370,22 @@ How the integration tests authenticate:
 - The test user is inserted with a BCrypt work factor of 4 to keep the tests fast. BCrypt stores the work factor inside the hash, so the login code is the same as in production.
 - Login happens before any test arms the cancellation interceptor or the concurrent-save gate, so it does not affect those tests.
 - Each migration test migrates to an exact migration name, so a later migration does not change what an older test checks.
+- `QuotesApiFactory` pins `Database:Provider=Sqlite` and its own connection string with `UseSetting`, because the provider is read while services are registered, before the factory removes environment variables and User Secrets. A developer's `Database__Provider=SqlServer` therefore cannot redirect the SQLite tests (`SqliteProviderIsolationTests`).
 - Each test gets its own `QuotesApiFactory` and its own database. By default it is `Data Source=quotes-<guid>;Mode=Memory;Cache=Shared;Pooling=False`: the name is unique per factory, every `DbContext` opens its own connection, and a keep-alive connection opened before startup keeps the database alive until the factory is disposed (SQLite deletes a named in-memory database when its last connection closes). Tests that check SQLite's file write lock or concurrent writers use `[FileDatabase("reason")]` and a temporary file, because shared-cache in-memory databases lock per table (`SQLITE_LOCKED`) rather than per database file (`SQLITE_BUSY`) as production does. The migration upgrade tests use their own `DbContext` and temporary file, not the factory.
 
-Run every test from the repository root:
+Build everything (including `Quotes.Tests.SqlServer`, which compiles without Docker) and run the three Docker-free projects from the repository root. These are the commands CI's `build-and-test` job runs:
 
 ```powershell
 dotnet build .\QuotesApi.slnx -c Release
-dotnet test .\QuotesApi.slnx -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
+dotnet test .\QuotesApi\Quotes.Tests.Unit\Quotes.Tests.Unit.csproj -c Release --no-build
+dotnet test .\QuotesApi\Tests.Domain\Tests.Domain.csproj -c Release --no-build
+dotnet test .\QuotesApi\Quotes.Tests.Integration\Quotes.Tests.Integration.csproj -c Release --no-build
+```
+
+Run the SQL Server tests only on a machine with Docker (CI's `sqlserver-integration` job does this). Without Docker every one of them fails with `DockerUnavailableException`; none is skipped. `dotnet test .\QuotesApi.slnx` would include them, so use the project commands above on a machine without Docker.
+
+```powershell
+dotnet test .\QuotesApi\Quotes.Tests.SqlServer\Quotes.Tests.SqlServer.csproj -c Release --no-build
 ```
 
 Run only the domain tests from this directory:
@@ -371,7 +404,7 @@ dotnet build .\Quotes.Tests.Integration\Quotes.Tests.Integration.csproj -c Relea
 dotnet test .\Quotes.Tests.Integration\Quotes.Tests.Integration.csproj -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
 ```
 
-`QuotesApi.csproj` lists all three test folders in `DefaultItemExcludes`. Without that, the API project would compile the test files. A new test project inside this directory must be added there too.
+`QuotesApi.csproj` lists all four test folders in `DefaultItemExcludes`. Without that, the API project would compile the test files. A new test project inside this directory must be added there too.
 
 ## Known limitations
 

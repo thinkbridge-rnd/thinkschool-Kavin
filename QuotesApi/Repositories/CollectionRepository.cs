@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using QuotesApi.Data;
@@ -7,7 +8,10 @@ namespace QuotesApi.Repositories;
 
 public sealed class CollectionRepository : ICollectionRepository
 {
+    // The two errors that mean "this primary key already exists": SQLITE_CONSTRAINT_PRIMARYKEY
+    // and SQL Server error 2627 (violation of a PRIMARY KEY or UNIQUE constraint).
     private const int SqlitePrimaryKeyConstraint = 1555;
+    private const int SqlServerPrimaryKeyViolation = 2627;
 
     private readonly QuoteDbContext _context;
     private readonly ILogger<CollectionRepository> _logger;
@@ -46,15 +50,24 @@ public sealed class CollectionRepository : ICollectionRepository
             await _context.SaveChangesAsync(ct);
         }
         catch (DbUpdateException ex) when (
-            ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqlitePrimaryKeyConstraint }
+            IsPrimaryKeyViolation(ex.InnerException)
             && ex.Entries.Any(failedEntry => failedEntry.Entity is CollectionItem && failedEntry.State == EntityState.Added))
         {
-            // SQLite can check the item key before EF Core checks the root version.
+            // The database can check the item key before EF Core checks the root version:
+            // another request added the same quote first. Any other database error,
+            // including other constraint violations and deadlocks, is not caught here.
             throw new DbUpdateConcurrencyException("Another request added the same quote to the collection.", ex);
         }
 
         _logger.LogInformation("Updated collection {CollectionId}", collection.Id);
     }
+
+    private static bool IsPrimaryKeyViolation(Exception? exception) => exception switch
+    {
+        SqliteException sqlite => sqlite.SqliteExtendedErrorCode == SqlitePrimaryKeyConstraint,
+        SqlException sqlServer => sqlServer.Number == SqlServerPrimaryKeyViolation,
+        _ => false
+    };
 
     public async Task<bool> DeleteAsync(int id, CancellationToken ct)
     {

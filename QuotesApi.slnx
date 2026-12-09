@@ -2,6 +2,7 @@
   <Folder Name="/QuotesApi/">
     <Project Path="QuotesApi/Quotes.Tests.Unit/Quotes.Tests.Unit.csproj" />
     <Project Path="QuotesApi/Quotes.Tests.Integration/Quotes.Tests.Integration.csproj" />
+    <Project Path="QuotesApi/Quotes.Tests.SqlServer/Quotes.Tests.SqlServer.csproj" />
     <Project Path="QuotesApi/Tests.Domain/Tests.Domain.csproj" />
   </Folder>
   <Project Path="QuotesApi/QuotesApi.csproj" />

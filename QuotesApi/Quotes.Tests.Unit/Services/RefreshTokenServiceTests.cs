@@ -358,6 +358,229 @@ public sealed class RefreshTokenServiceTests
         await repository.Received(2).BeginWriteTransactionAsync(Ct);
     }
 
+    // ---- RotateAsync: conflict while revoking the family after reuse ----
+    //
+    // Under SQL Server READ COMMITTED two requests can detect the same reuse and revoke
+    // the same family at once; the loser's UPDATE then matches no row. The service
+    // finishes the revocation from fresh state in new transactions (bounded) before it
+    // reports the reuse.
+
+    [Fact]
+    public async Task RotateAsync_ReuseRevocationConflictsAndTheFamilyIsAlreadyRevoked_CommitsIdempotentlyAndReturnsNull()
+    {
+        // Arrange: t1 was rotated to t2; another request revokes t2 at the same moment
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var firstTransaction = Substitute.For<IDbContextTransaction>();
+        var recoveryTransaction = Substitute.For<IDbContextTransaction>();
+        repository.BeginWriteTransactionAsync(Ct).Returns(firstTransaction, recoveryTransaction);
+        var (t1, t2) = RotatedPair(UserWithId(7));
+        var (freshT1, freshT2) = RotatedPair(UserWithId(7), t1.FamilyId);
+        freshT2.Revoke(Now.AddSeconds(-1)); // the other request's committed revocation
+        repository.FindByTokenHashAsync(t1.Token, Ct).Returns(t1);
+        repository.GetFamilyAsync(t1.FamilyId, Ct).Returns([t1, t2], [freshT1, freshT2]);
+        repository.SaveChangesAsync(Ct).Returns(
+            _ => throw new DbUpdateConcurrencyException("t2 was revoked by another request."),
+            _ => Task.CompletedTask);
+        var logger = Substitute.For<ILogger<RefreshTokenService>>();
+        var service = CreateService(repository, FixedClock(Now), logger);
+
+        // Act
+        var rotation = await service.RotateAsync("raw-t1", Ct);
+
+        // Assert
+        rotation.Should().BeNull();
+        freshT2.RevokedAt.Should().Be(Now.AddSeconds(-1), "the other request's revocation is kept, not repeated");
+        await firstTransaction.Received(1).RollbackAsync(CancellationToken.None);
+        await firstTransaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+        await firstTransaction.Received(1).DisposeAsync();
+        await recoveryTransaction.Received(1).CommitAsync(Ct);
+        await recoveryTransaction.Received(1).DisposeAsync();
+        repository.Received(1).DiscardChanges();
+        repository.DidNotReceive().Add(Arg.Any<RefreshToken>());
+        ReuseWarnings(logger).Should().ContainSingle().Which.Should().Contain("Revoked 0 remaining token(s)");
+    }
+
+    [Fact]
+    public async Task RotateAsync_ReuseRevocationConflictsAndATokenIsStillActive_RevokesItInAFreshTransaction()
+    {
+        // Arrange: the conflict came from another change; t2 is still active on the re-read
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var firstTransaction = Substitute.For<IDbContextTransaction>();
+        var recoveryTransaction = Substitute.For<IDbContextTransaction>();
+        repository.BeginWriteTransactionAsync(Ct).Returns(firstTransaction, recoveryTransaction);
+        var (t1, t2) = RotatedPair(UserWithId(7));
+        var (freshT1, freshT2) = RotatedPair(UserWithId(7), t1.FamilyId);
+        repository.FindByTokenHashAsync(t1.Token, Ct).Returns(t1);
+        repository.GetFamilyAsync(t1.FamilyId, Ct).Returns([t1, t2], [freshT1, freshT2]);
+        repository.SaveChangesAsync(Ct).Returns(
+            _ => throw new DbUpdateConcurrencyException("Conflict."),
+            _ => Task.CompletedTask);
+        var logger = Substitute.For<ILogger<RefreshTokenService>>();
+        var service = CreateService(repository, FixedClock(Now), logger);
+
+        // Act
+        var rotation = await service.RotateAsync("raw-t1", Ct);
+
+        // Assert
+        rotation.Should().BeNull();
+        freshT2.RevokedAt.Should().Be(Now, "no active descendant may remain after reuse");
+        await repository.Received(2).SaveChangesAsync(Ct);
+        await recoveryTransaction.Received(1).CommitAsync(Ct);
+        ReuseWarnings(logger).Should().ContainSingle().Which.Should().Contain("Revoked 1 remaining token(s)");
+    }
+
+    [Fact]
+    public async Task RotateAsync_RotationConflictThenReuseRevocationConflict_RecoversWithoutADuplicateReplacement()
+    {
+        // Arrange: the CI case with three requests. Our rotation conflicts (another
+        // request rotated first); the retry detects reuse; revoking the family conflicts
+        // with a third request; recovery finds the family revoked.
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var rotationTransaction = Substitute.For<IDbContextTransaction>();
+        var reuseTransaction = Substitute.For<IDbContextTransaction>();
+        var recoveryTransaction = Substitute.For<IDbContextTransaction>();
+        repository.BeginWriteTransactionAsync(Ct).Returns(rotationTransaction, reuseTransaction, recoveryTransaction);
+        var user = UserWithId(7);
+        var staleCopy = TokenFor(user, "raw-t1", expiresAt: Now.AddDays(1));
+        var (replacedCopy, winnersToken) = RotatedPair(user, staleCopy.FamilyId);
+        var (finalT1, finalT2) = RotatedPair(user, staleCopy.FamilyId);
+        finalT2.Revoke(Now);
+        repository.FindByTokenHashAsync(TokenService.HashRefreshToken("raw-t1"), Ct).Returns(staleCopy, replacedCopy);
+        repository.GetFamilyAsync(staleCopy.FamilyId, Ct).Returns([replacedCopy, winnersToken], [finalT1, finalT2]);
+        repository.SaveChangesAsync(Ct).Returns(
+            _ => throw new DbUpdateConcurrencyException("Another request rotated t1."),
+            _ => throw new DbUpdateConcurrencyException("A third request revoked t2."),
+            _ => Task.CompletedTask);
+        var service = CreateService(repository, FixedClock(Now));
+
+        // Act
+        var rotation = await service.RotateAsync("raw-t1", Ct);
+
+        // Assert: our only replacement was in the rolled-back rotation, never committed
+        rotation.Should().BeNull();
+        repository.Received(1).Add(Arg.Any<RefreshToken>());
+        await rotationTransaction.Received(1).RollbackAsync(CancellationToken.None);
+        await rotationTransaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+        await reuseTransaction.Received(1).RollbackAsync(CancellationToken.None);
+        await reuseTransaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+        await recoveryTransaction.Received(1).CommitAsync(Ct);
+        repository.Received(2).DiscardChanges();
+        await repository.Received(3).BeginWriteTransactionAsync(Ct);
+    }
+
+    [Fact]
+    public async Task RotateAsync_ReuseRevocationKeepsConflicting_PropagatesTheConflictAfterTheBoundWithoutReportingReuse()
+    {
+        // Arrange: every revocation attempt conflicts
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var transactions = Enumerable.Range(0, 1 + RefreshTokenService.FamilyRevocationAttempts)
+            .Select(_ => Substitute.For<IDbContextTransaction>())
+            .ToArray();
+        repository.BeginWriteTransactionAsync(Ct).Returns(transactions[0], transactions[1..]);
+        var (t1, t2) = RotatedPair(UserWithId(7));
+        repository.FindByTokenHashAsync(t1.Token, Ct).Returns(t1);
+        repository.GetFamilyAsync(t1.FamilyId, Ct).Returns(_ => [t1, RotatedPair(UserWithId(7), t1.FamilyId).Second]);
+        repository.SaveChangesAsync(Ct).Returns(_ => throw new DbUpdateConcurrencyException("Still conflicting."));
+        var logger = Substitute.For<ILogger<RefreshTokenService>>();
+        var service = CreateService(repository, FixedClock(Now), logger);
+
+        // Act
+        var act = () => service.RotateAsync("raw-t1", Ct);
+
+        // Assert: an explicit failure (409), never a 401 that claims the family is revoked
+        await act.Should().ThrowAsync<DbUpdateConcurrencyException>().WithMessage("Still conflicting.");
+        await repository.Received(1 + RefreshTokenService.FamilyRevocationAttempts).BeginWriteTransactionAsync(Ct);
+        foreach (var transaction in transactions)
+        {
+            await transaction.Received(1).RollbackAsync(CancellationToken.None);
+            await transaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+            await transaction.Received(1).DisposeAsync();
+        }
+
+        ReuseWarnings(logger).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task RotateAsync_CancelledAfterAReuseRevocationConflict_StopsBeforeStartingRecovery()
+    {
+        // Arrange: the client goes away while the first revocation attempt fails
+        using var cancellation = new CancellationTokenSource();
+        var token = cancellation.Token;
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var firstTransaction = Substitute.For<IDbContextTransaction>();
+        repository.BeginWriteTransactionAsync(token).Returns(firstTransaction);
+        var (t1, t2) = RotatedPair(UserWithId(7));
+        repository.FindByTokenHashAsync(t1.Token, token).Returns(t1);
+        repository.GetFamilyAsync(t1.FamilyId, token).Returns([t1, t2]);
+        repository.SaveChangesAsync(token).Returns(_ =>
+        {
+            cancellation.Cancel();
+            throw new DbUpdateConcurrencyException("Conflict.");
+        });
+        var service = CreateService(repository, FixedClock(Now));
+
+        // Act
+        var act = () => service.RotateAsync("raw-t1", token);
+
+        // Assert
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        await repository.Received(1).BeginWriteTransactionAsync(Arg.Any<CancellationToken>());
+        await firstTransaction.Received(1).RollbackAsync(CancellationToken.None);
+        await firstTransaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task RotateAsync_ReuseRevocationFailsWithAnotherDatabaseError_PropagatesWithoutRecovery()
+    {
+        // Arrange: not a concurrency conflict, so it is not recovered
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var transaction = Substitute.For<IDbContextTransaction>();
+        repository.BeginWriteTransactionAsync(Ct).Returns(transaction);
+        var (t1, t2) = RotatedPair(UserWithId(7));
+        repository.FindByTokenHashAsync(t1.Token, Ct).Returns(t1);
+        repository.GetFamilyAsync(t1.FamilyId, Ct).Returns([t1, t2]);
+        repository.SaveChangesAsync(Ct).Returns(_ => throw new DbUpdateException("Deadlock victim."));
+        var service = CreateService(repository, FixedClock(Now));
+
+        // Act
+        var act = () => service.RotateAsync("raw-t1", Ct);
+
+        // Assert
+        (await act.Should().ThrowAsync<DbUpdateException>()).Which.Should().NotBeOfType<DbUpdateConcurrencyException>();
+        await repository.Received(1).BeginWriteTransactionAsync(Ct);
+        await transaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+        await transaction.Received(1).DisposeAsync();
+        repository.DidNotReceive().DiscardChanges();
+    }
+
+    [Fact]
+    public async Task RotateAsync_RecoveryFailsWithAnotherDatabaseError_PropagatesAndRollsBackByDisposal()
+    {
+        // Arrange: the first attempt conflicts, the recovery attempt hits a different error
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var firstTransaction = Substitute.For<IDbContextTransaction>();
+        var recoveryTransaction = Substitute.For<IDbContextTransaction>();
+        repository.BeginWriteTransactionAsync(Ct).Returns(firstTransaction, recoveryTransaction);
+        var (t1, t2) = RotatedPair(UserWithId(7));
+        repository.FindByTokenHashAsync(t1.Token, Ct).Returns(t1);
+        repository.GetFamilyAsync(t1.FamilyId, Ct).Returns(_ => [t1, RotatedPair(UserWithId(7), t1.FamilyId).Second]);
+        repository.SaveChangesAsync(Ct).Returns(
+            _ => throw new DbUpdateConcurrencyException("Conflict."),
+            _ => throw new DbUpdateException("Connection lost."));
+        var logger = Substitute.For<ILogger<RefreshTokenService>>();
+        var service = CreateService(repository, FixedClock(Now), logger);
+
+        // Act
+        var act = () => service.RotateAsync("raw-t1", Ct);
+
+        // Assert: no further attempt, nothing committed, no reuse reported as handled
+        (await act.Should().ThrowAsync<DbUpdateException>()).Which.Message.Should().Be("Connection lost.");
+        await repository.Received(2).BeginWriteTransactionAsync(Ct);
+        await recoveryTransaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+        await recoveryTransaction.Received(1).DisposeAsync();
+        ReuseWarnings(logger).Should().BeEmpty();
+    }
+
     // ---- RevokeAsync (logout) ----
 
     [Fact]
@@ -423,6 +646,27 @@ public sealed class RefreshTokenServiceTests
     }
 
     // ---- Helpers (called explicitly in each Arrange section) ----
+
+    // t1 ("raw-t1"), already rotated an hour ago to t2 ("raw-t2"), which is still active.
+    // A given familyId builds a second, independent copy of the same family, as a fresh
+    // read from the database would return.
+    private static (RefreshToken First, RefreshToken Second) RotatedPair(User user, Guid? familyId = null)
+    {
+        var first = TokenFor(user, "raw-t1", expiresAt: Now.AddDays(6));
+        if (familyId is { } id)
+            typeof(RefreshToken).GetProperty(nameof(RefreshToken.FamilyId))!.SetValue(first, id);
+        var second = first.Rotate(TokenService.HashRefreshToken("raw-t2"), Now.AddHours(-1), Now.AddDays(7));
+        return (first, second);
+    }
+
+    // The messages of the reuse-detected security warnings (event 4001) that were logged.
+    private static List<string> ReuseWarnings(ILogger<RefreshTokenService> logger) =>
+        logger.ReceivedCalls()
+            .Where(call => call.GetMethodInfo().Name == nameof(ILogger.Log))
+            .Select(call => call.GetArguments())
+            .Where(arguments => ((EventId)arguments[1]!).Id == 4001)
+            .Select(arguments => arguments[2]!.ToString()!)
+            .ToList();
 
     private static IClock FixedClock(DateTimeOffset now)
     {
