@@ -1,13 +1,17 @@
 # Third-party actions are pinned to full commit SHAs (verified against the official
 # repositories' release tags on 2026-12-09); the comment names the release.
 #
-# Builds the solution and runs every automated test (domain and WebApplicationFactory
-# integration tests) on each push to main or a Day 3 branch and on each pull request
-# into main. Any build or test failure fails the job.
+# Two jobs, on each push to main or a Day 3 branch and on each pull request into main.
+# Any build or test failure fails its job.
+#   build-and-test:        builds the whole solution and runs the unit, domain and
+#                          SQLite integration tests (no Docker needed, as on a laptop).
+#   sqlserver-integration: runs Quotes.Tests.SqlServer against a real SQL Server 2022
+#                          container started by Testcontainers (needs Docker).
 #
 # No secrets are used. Entra ID stays disabled by configuration; the tests enable it
 # with a fake tenant, sign tokens with an in-memory RSA key and never contact Azure.
-# Each test creates its own temporary SQLite database and a random signing key.
+# Each test creates its own database (SQLite in memory, or a new SQL Server catalog)
+# and a random signing key. The SQL Server password is generated per run, in memory.
 name: CI
 
 on:
@@ -23,6 +27,14 @@ on:
 # Read-only access to the repository contents is all the job needs.
 permissions:
   contents: read
+
+# The test projects each job runs (checked against QuotesApi.slnx in build-and-test).
+env:
+  FAST_TEST_PROJECTS: >-
+    QuotesApi/Quotes.Tests.Unit/Quotes.Tests.Unit.csproj
+    QuotesApi/Tests.Domain/Tests.Domain.csproj
+    QuotesApi/Quotes.Tests.Integration/Quotes.Tests.Integration.csproj
+  SQLSERVER_TEST_PROJECT: QuotesApi/Quotes.Tests.SqlServer/Quotes.Tests.SqlServer.csproj
 
 # A newer push to the same branch or PR replaces the run that is still in progress.
 concurrency:
@@ -57,20 +69,39 @@ jobs:
       - name: Build (Release)
         run: dotnet build QuotesApi.slnx --configuration Release --no-restore
 
-      # A failing test makes dotnet test exit non-zero, which fails this step and the
-      # job. --blame-hang-timeout stops a hung test after 5 minutes and names it in the
-      # log. --blame-hang-dump-type none: no memory dump is written, because a dump of
-      # the test process can contain in-memory keys and tokens and is not needed to
-      # identify the test.
-      - name: Test (all projects)
-        run: >-
-          dotnet test QuotesApi.slnx
-          --configuration Release
-          --no-build
-          --logger "trx;LogFilePrefix=test-results"
-          --results-directory TestResults
-          --blame-hang-timeout 5m
-          --blame-hang-dump-type none
+      # Every test project in the solution must be run by one of the two jobs, so a new
+      # project cannot be left out of the explicit lists silently.
+      - name: Check every test project is run
+        run: |
+          expected="$(printf '%s\n' $FAST_TEST_PROJECTS $SQLSERVER_TEST_PROJECT | sort)"
+          actual="$(grep -o 'Path="[^"]*\.csproj"' QuotesApi.slnx | sed 's/^Path="//; s/"$//' \
+            | grep -v '^QuotesApi/QuotesApi.csproj$' | sort)"
+          if [ "$expected" != "$actual" ]; then
+            echo "::error::Test projects in QuotesApi.slnx differ from the projects CI runs."
+            diff <(echo "$expected") <(echo "$actual") || true
+            exit 1
+          fi
+
+      # The three Docker-free projects, explicitly (Quotes.Tests.SqlServer runs in its own
+      # job). Each runs even if an earlier one failed; any failure fails the step.
+      # --blame-hang-timeout stops a hung test after 5 minutes and names it in the log.
+      # --blame-hang-dump-type none: no memory dump is written, because a dump of the
+      # test process can contain in-memory keys and tokens and is not needed to identify
+      # the test.
+      - name: Test (unit, domain, SQLite integration)
+        run: |
+          status=0
+          for project in $FAST_TEST_PROJECTS; do
+            name="$(basename "$project" .csproj)"
+            dotnet test "$project" \
+              --configuration Release \
+              --no-build \
+              --logger "trx;LogFileName=$name.trx" \
+              --results-directory TestResults \
+              --blame-hang-timeout 5m \
+              --blame-hang-dump-type none || status=1
+          done
+          exit $status
 
       # Runs even when the tests fail, so the TRX reports are available for diagnosis.
       # Only *.trx files are uploaded, never other diagnostics from TestResults.
@@ -79,6 +110,67 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Real SQL Server 2022 in a container. ubuntu-latest has Docker and runs x64 Linux
+  # containers, which the SQL Server image needs. The image (about 1.5 GB) is pulled on
+  # every run: GitHub-hosted runners keep no Docker cache between runs.
+  sqlserver-integration:
+    name: SQL Server 2022 integration tests (Testcontainers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      # Fails here, with a clear message, if the runner has no working Docker daemon.
+      - name: Check Docker
+        run: |
+          docker version --format 'Docker client {{.Client.Version}}, server {{.Server.Version}}'
+          docker info --format 'Docker {{.OSType}}/{{.Architecture}}, {{.NCPU}} CPUs, {{.MemTotal}} bytes memory'
+
+      - name: Restore
+        run: dotnet restore "$SQLSERVER_TEST_PROJECT"
+
+      - name: Build (Release)
+        run: dotnet build "$SQLSERVER_TEST_PROJECT" --configuration Release --no-restore
+
+      # A container start-up or image-pull error fails every test (the assembly fixture
+      # throws), and xunit.runner.json sets failSkips, so a skipped test fails too.
+      - name: Test (SQL Server 2022)
+        run: >-
+          dotnet test "$SQLSERVER_TEST_PROJECT"
+          --configuration Release
+          --no-build
+          --logger "trx;LogFileName=Quotes.Tests.SqlServer.trx"
+          --results-directory TestResults
+          --blame-hang-timeout 5m
+          --blame-hang-dump-type none
+
+      # dotnet test also succeeds when no test ran at all; this step does not.
+      - name: Check SQL Server tests ran
+        run: python3 .github/scripts/check_trx.py TestResults/Quotes.Tests.SqlServer.trx
+
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sqlserver-test-results
           path: TestResults/**/*.trx
           if-no-files-found: warn
           retention-days: 14

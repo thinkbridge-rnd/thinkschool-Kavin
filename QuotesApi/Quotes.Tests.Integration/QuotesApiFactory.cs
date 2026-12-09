@@ -317,29 +317,6 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
         }
     }
 
-    private sealed class ConcurrentSaveGate : SaveChangesInterceptor
-    {
-        private readonly TaskCompletionSource _bothReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private volatile bool _armed;
-        private int _arrivals;
-
-        public void Arm() => _armed = true;
-
-        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
-            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
-        {
-            // Both requests must reach SaveChanges before either can write.
-            if (_armed)
-            {
-                if (Interlocked.Increment(ref _arrivals) == 2)
-                    _bothReady.SetResult();
-
-                await _bothReady.Task.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken);
-            }
-
-            return result;
-        }
-    }
 }
 
 internal sealed class ConcurrencyConflictSimulator : ISaveChangesInterceptor, IDbTransactionInterceptor

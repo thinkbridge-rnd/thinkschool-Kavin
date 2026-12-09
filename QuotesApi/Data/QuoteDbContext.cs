@@ -13,6 +13,13 @@ public class QuoteDbContext : DbContext
     {
     }
 
+    // For SqlServerQuoteDbContext: a derived context passes its own options type, so
+    // EF Core keeps its migrations (bound by context type) separate from SQLite's.
+    protected QuoteDbContext(DbContextOptions options)
+        : base(options)
+    {
+    }
+
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<Collection> Collections => Set<Collection>();
     public DbSet<User> Users => Set<User>();

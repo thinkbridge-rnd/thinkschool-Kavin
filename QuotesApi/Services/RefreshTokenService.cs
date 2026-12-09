@@ -80,8 +80,9 @@ public sealed class RefreshTokenService
 
     private async Task<RefreshTokenRotation?> TryRotateAsync(string hash, CancellationToken ct)
     {
-        // The write lock is held from here until commit or rollback, so the token
-        // read below cannot change underneath this request.
+        // On SQLite the write lock is held from here until commit or rollback, so the
+        // token read below cannot change underneath this request. On SQL Server it can;
+        // the RevokedAt concurrency check then fails the save (see RefreshTokenRepository).
         await using var transaction = await _repository.BeginWriteTransactionAsync(ct);
 
         try

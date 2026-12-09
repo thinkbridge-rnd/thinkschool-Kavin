@@ -14,10 +14,16 @@ public sealed class RefreshTokenRepository : IRefreshTokenRepository
         _context = context;
     }
 
-    // Microsoft.Data.Sqlite starts a transaction with BEGIN IMMEDIATE unless the
-    // isolation level is ReadUncommitted. IMMEDIATE takes the database's write
-    // lock now, before the token is read; a second writer waits (busy timeout)
-    // until this transaction commits or rolls back. RefreshTokenApiTests checks this.
+    // The provider's default isolation level; what that means differs:
+    // - SQLite: Microsoft.Data.Sqlite starts the transaction with BEGIN IMMEDIATE
+    //   (unless the level is ReadUncommitted), which takes the database's write lock
+    //   now, before the token is read; a second writer waits (busy timeout) until this
+    //   transaction commits or rolls back. RefreshTokenApiTests checks this.
+    // - SQL Server: READ COMMITTED, which takes no lock up front, so two requests can
+    //   read the same token. The RevokedAt concurrency token (QuoteDbContext) then
+    //   decides: the second UPDATE waits for the first to commit, matches no row, and
+    //   throws DbUpdateConcurrencyException; RefreshTokenService rolls back and retries,
+    //   which runs reuse detection. Quotes.Tests.SqlServer checks this.
     public Task<IDbContextTransaction> BeginWriteTransactionAsync(CancellationToken ct) =>
         _context.Database.BeginTransactionAsync(ct);
 
