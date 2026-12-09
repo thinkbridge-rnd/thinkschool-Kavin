@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using QuotesApi.Authorization;
 using QuotesApi.Models;
 
 namespace QuotesApi.Services;
@@ -40,7 +41,11 @@ public sealed class TokenService
             [
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                // Application permission checked by the can-edit-quotes policy. Every
+                // internal user may edit quotes, as in Day 2; the token now says so
+                // explicitly, signed by this API.
+                new Claim(QuotesClaimTypes.Permission, QuotesPermissions.Edit)
             ]),
             // Set from IClock so tests control the time. Without these the
             // library would use DateTime.UtcNow.

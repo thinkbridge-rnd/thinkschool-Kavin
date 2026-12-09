@@ -29,7 +29,7 @@ Two simultaneous `DELETE` requests for the same quote can both return `204`. Eac
 
 | Request | JSON body | Success |
 | --- | --- | --- |
-| `POST /api/collections` | `{"name":"Motivational Quotes","ownerId":1}` | `201 Created` with the collection |
+| `POST /api/collections` | `{"name":"Motivational Quotes"}` | `201 Created` with the collection |
 | `GET /api/collections/{id}` | None | `200 OK` with the collection and its items |
 | `POST /api/collections/{id}/items` | `{"quoteId":2}` | `200 OK` with the updated collection |
 | `DELETE /api/collections/{id}/items/{quoteId}` | None | `204 No Content` |
@@ -41,6 +41,12 @@ The creation response includes a `Location` header that points to the collection
 Domain rule violations, including adding a quote already present in the collection, return `400` with `application/problem+json`. Concurrent writes return `409` with `application/problem+json` when a request saves against an older collection version or two requests try to insert the same quote at once.
 
 ## Authentication
+
+> **Day 3: Microsoft Entra ID.** `POST` and `DELETE /api/quotes` also accept Entra ID v2 access tokens with the `Quotes.Write` permission, next to the internal JWT described below. Design, Azure Portal setup, configuration and verification: [Day3/piece1/README.md](../Day3/piece1/README.md).
+
+> **Day 3 piece 2: authorization policies.** `POST` and `DELETE /api/quotes` require the `can-edit-quotes` policy (claim `permission: quotes.edit`; internal tokens issued before this change get 403 until refreshed), and `DELETE` also requires `can-delete-own-quote`: only the identity that created a quote may delete it (others get 403; quotes created before ownership existed cannot be deleted). Details: [Day3/piece2/README.md](../Day3/piece2/README.md).
+
+> **Day 3 piece 3: API locked down end-to-end.** Every collection mutation now requires an access token and the `can-edit-quotes` policy; adding and removing items also requires `can-modify-own-collection` (only the identity that created the collection). The owner comes from the token: `ownerId` was removed from the request and the response, and existing collections lost their untrusted owner (they stay readable but cannot be modified). Login, refresh and logout stay anonymous. CI runs every test on GitHub Actions. Details: [Day3/piece3/README.md](../Day3/piece3/README.md).
 
 | Request | JSON body | Success |
 | --- | --- | --- |
@@ -225,15 +231,15 @@ $auth = @('-H', "Authorization: Bearer $($refreshed.access_token)")
 
 $quoteId = ('{"author":"Thinkschool","text":"Small steps count."}' |
     curl.exe -fsS @json @auth "$base/api/quotes" | ConvertFrom-Json).id
-$collectionId = ('{"name":"Motivational Quotes","ownerId":1}' |
-    curl.exe -fsS @json "$base/api/collections" | ConvertFrom-Json).id
+$collectionId = ('{"name":"Motivational Quotes"}' |
+    curl.exe -fsS @json @auth "$base/api/collections" | ConvertFrom-Json).id
 
 $item = @{ quoteId = $quoteId } | ConvertTo-Json -Compress
 $itemsUrl = "$base/api/collections/$collectionId/items"
-$item | curl.exe -sSi @json $itemsUrl               # 200
-curl.exe -sSi "$base/api/collections/$collectionId" # 200, includes the item
-$item | curl.exe -sSi @json $itemsUrl               # 400, with headers and body
-curl.exe -sSi -X DELETE "$itemsUrl/$quoteId"         # 204 (collection endpoints are public)
+$item | curl.exe -sSi @json @auth $itemsUrl         # 200
+curl.exe -sSi "$base/api/collections/$collectionId" # 200, includes the item (GET is public)
+$item | curl.exe -sSi @json @auth $itemsUrl         # 400, with headers and body
+curl.exe -sSi -X DELETE @auth "$itemsUrl/$quoteId"   # 204 (owner only since Day 3 piece 3)
 curl.exe -sSi "$base/api/quotes/$quoteId"            # 200
 ```
 
@@ -326,6 +332,7 @@ For this run, the token lifetime was temporarily set to 60 seconds and the reque
 
 There are two test projects. `QuotesApi.slnx` in the repository root contains the API and both test projects.
 The Release suite has 147 passing tests: the 119 tests from the JWT step and 28 refresh-token tests (20 integration tests in `RefreshTokenApiTests`, 1 migration test in `RefreshTokenMigrationTests` and 7 domain tests in `Tests.Domain/RefreshTokenTests`).
+Day 3 added the Entra ID and configuration-isolation tests (`EntraAuthTests`, `UnvalidatedJwtReaderTests`, `ConfigurationIsolationTests`); see [Day3/piece1/README.md](../Day3/piece1/README.md#tests) for the current counts.
 
 | Project | What it tests | Uses |
 | --- | --- | --- |
@@ -366,7 +373,7 @@ dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-
 
 ## Known limitations
 
-- `ownerId` comes from the request body. Collections are not linked to the logged-in user, and the collection endpoints are public.
+- ~~`ownerId` comes from the request body. Collections are not linked to the logged-in user, and the collection endpoints are public.~~ Fixed in Day 3 piece 3: the owner comes from the validated token and only the owner can change a collection ([Day3/piece3/README.md](../Day3/piece3/README.md)).
 
 ### Authentication limitations
 
@@ -382,7 +389,7 @@ dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-
 - **Timing is only roughly equal.** The dummy hash makes unknown-email and wrong-password logins take about the same time, but this is not a guarantee against every timing measurement.
 - **One signing key.** The key has no `kid`, and there is no key rotation. Changing the key logs everyone out.
 - **No user management.** There is no registration, password change or password reset. Users come only from the development seed.
-- **Detailed error descriptions.** `WWW-Authenticate` includes `error_description` (JwtBearer's default `IncludeErrorDetails`), which is useful for learning. Production could turn it off.
+- **Detailed error descriptions in Development only.** Since Day 3, `WWW-Authenticate` includes `error_description` only in the Development environment (setting `AuthenticationErrors:IncludeDetails`; see [Day3/piece1/README.md](../Day3/piece1/README.md#7-configuration)). Elsewhere a rejected token gets `error="invalid_token"` without a description.
 - **Empty 401 body for token failures.** A 401 caused by a missing or invalid token has an empty body, which is JwtBearer's default. Only failed logins return a problem-details body.
 - **HTTP in local runs.** Tokens and passwords must only travel over HTTPS outside local development.
 - **User Secrets are not encrypted.** They are for development only.

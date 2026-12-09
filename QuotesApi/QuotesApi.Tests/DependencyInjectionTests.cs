@@ -16,6 +16,9 @@ public sealed class DependencyInjectionTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddInfrastructure(new ConfigurationBuilder().Build());
+        // Since Day 3 piece 3 AddCollectionItemEndpoint checks the collection owner
+        // through IAuthorizationService, which the app registers in AddJwtAuthentication.
+        services.AddAuthorizationCore();
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions
         {
             ValidateScopes = true,

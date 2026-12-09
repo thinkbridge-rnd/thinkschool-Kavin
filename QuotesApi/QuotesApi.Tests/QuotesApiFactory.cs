@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -12,9 +13,15 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.EnvironmentVariables;
+using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
 using QuotesApi.Data;
+using QuotesApi.Extensions;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -27,6 +34,15 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     public const string Issuer = "quotes-api-tests";
     public const string Audience = "quotes-api-tests-clients";
     public const string TestUserEmail = "tester@example.test";
+
+    // A made-up Entra tenant and API app registration. Not real IDs.
+    public const string EntraTenantId = "0d1e2f3a-4b5c-4d6e-8f70-112233445566";
+    public const string EntraClientId = "9a8b7c6d-5e4f-4a3b-9c2d-1e0f99887766";
+    public const string EntraIssuer = $"https://login.microsoftonline.com/{EntraTenantId}/v2.0";
+    public const string EntraKeyId = "test-entra-signing-key";
+
+    // The client app ("azp") that TestJwt.CreateEntra uses by default. Allowed by default.
+    public const string EntraClientAppId = "00000000-0000-4000-8000-0000000000bb";
 
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"QuotesApi.Tests-{Guid.NewGuid():N}.db");
     private readonly ConcurrentSaveGate _saveGate = new();
@@ -53,22 +69,51 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     public string TestUserPassword { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
     public CapturingLoggerProvider Logs { get; } = new();
 
+    // Stands in for Entra's signing key. Created per factory; the private key
+    // never leaves memory.
+    public RsaSecurityKey EntraSigningKey { get; } = new(RSA.Create(2048)) { KeyId = EntraKeyId };
+
+    // Entra ID is on by default, so every test (including the Day 2 ones) runs with
+    // both schemes active. Set false to test the internal-only configuration.
+    public bool EntraEnabled { get; init; } = true;
+
+    // EntraId:AllowedClientIds. Empty means the setting is absent.
+    public IReadOnlyList<string> EntraAllowedClientIds { get; init; } = [EntraClientAppId];
+
+    // Replaces individual settings (for example EntraId:* or AuthenticationErrors:*).
+    public IReadOnlyDictionary<string, string?> SettingOverrides { get; init; } =
+        new Dictionary<string, string?>();
+
     // Sends every log message, at every level, to Logs.
     public bool CaptureAllLogs { get; init; }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // Not Development: the developer's User Secrets and the development user
-        // seed must never affect tests.
+        // Not Development: the development user seed must never run in tests. User
+        // Secrets and environment variables are removed below in every environment.
         builder.UseEnvironment("Testing");
 
-        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+        builder.ConfigureAppConfiguration((_, config) =>
         {
-            ["Jwt:Issuer"] = Issuer,
-            ["Jwt:Audience"] = Audience,
-            ["Jwt:AccessTokenMinutes"] = "15",
-            ["Jwt:SigningKey"] = _signingKeySetting
-        }));
+            RemoveMachineSpecificSources(config);
+
+            config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Jwt:Issuer"] = Issuer,
+                ["Jwt:Audience"] = Audience,
+                ["Jwt:AccessTokenMinutes"] = "15",
+                ["Jwt:SigningKey"] = _signingKeySetting,
+                ["EntraId:Enabled"] = EntraEnabled ? "true" : "false",
+                ["EntraId:TenantId"] = EntraTenantId,
+                ["EntraId:ClientId"] = EntraClientId,
+                // Most tests assert the error_description text, so details are on.
+                // Tests of the default behaviour override this with "".
+                ["AuthenticationErrors:IncludeDetails"] = "true"
+            });
+            config.AddInMemoryCollection(EntraAllowedClientIds.Select((id, index) =>
+                KeyValuePair.Create<string, string?>($"EntraId:AllowedClientIds:{index}", id)));
+            config.AddInMemoryCollection(SettingOverrides);
+        });
 
         if (CaptureAllLogs)
         {
@@ -82,6 +127,17 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
 
+            // Instead of downloading Entra's metadata and keys over the network, the
+            // Entra handler gets them from memory. Runs after JwtBearer's own
+            // post-configuration, so it replaces the network-backed manager.
+            services.PostConfigure<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme, options =>
+            {
+                var metadata = new OpenIdConnectConfiguration { Issuer = EntraIssuer };
+                metadata.SigningKeys.Add(EntraSigningKey);
+                options.Configuration = metadata;
+                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(metadata);
+            });
+
             services.RemoveAll<IDbContextOptionsConfiguration<QuoteDbContext>>();
             var connection = new SqliteConnectionStringBuilder
             {
@@ -93,6 +149,21 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
                 options.UseSqlite(connection.ToString())
                     .AddInterceptors(_saveGate, _commandCancellation, _concurrencyConflict));
         });
+    }
+
+    // Tests must not depend on the developer's machine. User Secrets (loaded in the
+    // Development environment) and unprefixed environment variables would otherwise
+    // add or override settings, such as real EntraId values, that the test values
+    // above do not cover. ASPNETCORE_/DOTNET_ host settings are kept.
+    public static void RemoveMachineSpecificSources(IConfigurationBuilder config)
+    {
+        var machineSpecific = config.Sources
+            .Where(source => source is JsonConfigurationSource { Path: "secrets.json" }
+                || source is EnvironmentVariablesConfigurationSource { Prefix: null or "" })
+            .ToList();
+
+        foreach (var source in machineSpecific)
+            config.Sources.Remove(source);
     }
 
     public void CoordinateNextTwoSaves() => _saveGate.Arm();
@@ -130,6 +201,17 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
             ?? throw new InvalidOperationException("Test login returned no body.");
     }
 
+    // The owner key that OwnerResolver derives for the test user's internal token.
+    public async Task<string> TestUserOwnerIdAsync(CancellationToken ct)
+    {
+        await EnsureTestUserAsync(ct);
+        await using var scope = Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        var user = await users.GetByEmailAsync(User.NormalizeEmail(TestUserEmail), ct)
+            ?? throw new InvalidOperationException("The test user does not exist.");
+        return $"internal:{user.Id}";
+    }
+
     public async Task EnsureTestUserAsync(CancellationToken ct)
     {
         await _testUserLock.WaitAsync(ct);
@@ -156,6 +238,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     {
         await base.DisposeAsync();
         _testUserLock.Dispose();
+        EntraSigningKey.Rsa.Dispose();
         File.Delete(_databasePath);
     }
 
@@ -223,6 +306,8 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
     private TaskCompletionSource _completed = NewSignal();
     private TaskCompletionSource _continue = NewSignal();
     private int _armed;
+
+    private static readonly TimeSpan ContinueTimeout = TimeSpan.FromSeconds(30);
     private CancellationToken _observedToken;
 
     public Task Started => _started.Task;
@@ -258,7 +343,9 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
 
         try
         {
-            await _continue.Task.WaitAsync(cancellationToken);
+            // Bounded, so a test that never calls Continue() fails with a clear
+            // message instead of waiting forever.
+            await _continue.Task.WaitAsync(ContinueTimeout, cancellationToken);
             _completed.TrySetResult();
             return result;
         }
@@ -266,6 +353,12 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
         {
             _cancellationObserved.TrySetResult();
             throw;
+        }
+        catch (TimeoutException ex)
+        {
+            throw new TimeoutException(
+                $"The armed database command waited {ContinueTimeout.TotalSeconds:0} s for the test to call " +
+                $"{nameof(CommandCancellationInterceptor)}.{nameof(Continue)}() or cancel the request.", ex);
         }
     }
 

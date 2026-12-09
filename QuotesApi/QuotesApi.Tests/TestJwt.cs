@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using QuotesApi.Authorization;
 
 namespace QuotesApi.Tests;
 
@@ -21,9 +22,17 @@ internal static class TestJwt
         string audience = QuotesApiFactory.Audience,
         TimeSpan? notBeforeOffset = null,
         TimeSpan? lifetime = null,
-        bool includeExpiry = true)
+        bool includeExpiry = true,
+        string subject = "1",
+        bool includeEditPermission = true)
     {
         var now = factory.Clock.UtcNow.UtcDateTime;
+
+        // Like TokenService, the token carries the edit permission unless a test is
+        // checking what happens without it (for example a token issued before Day 3 piece 2).
+        var claims = new List<Claim> { new(JwtRegisteredClaimNames.Sub, subject) };
+        if (includeEditPermission)
+            claims.Add(new Claim(QuotesClaimTypes.Permission, QuotesPermissions.Edit));
 
         // Without this the library would add iat, nbf and exp from the real clock.
         var handler = new JsonWebTokenHandler { SetDefaultTimesOnTokenCreation = false };
@@ -32,11 +41,65 @@ internal static class TestJwt
         {
             Issuer = issuer,
             Audience = audience,
-            Subject = new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, "1")]),
+            Subject = new ClaimsIdentity(claims),
             IssuedAt = now,
             NotBefore = now + (notBeforeOffset ?? TimeSpan.Zero),
             Expires = includeExpiry ? now + (lifetime ?? TimeSpan.FromMinutes(15)) : null,
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key ?? factory.SigningKey), algorithm)
+        });
+    }
+
+    public const string DefaultEntraScope = "Quotes.Write";
+    public const string DefaultEntraObjectId = "00000000-0000-4000-8000-0000000000aa";
+
+    // Builds an access token shaped like an Entra ID v2 token, signed with the
+    // factory's in-memory RSA key. By default it is a delegated token with the
+    // Quotes.Write scope that the API accepts; each test changes one thing.
+    // Pass scopes: null for an application token (no "scp" claim).
+    // nbf = now + notBeforeOffset and exp = now + lifetime (both from the clock's "now").
+    public static string CreateEntra(
+        QuotesApiFactory factory,
+        string? scopes = DefaultEntraScope,
+        string[]? roles = null,
+        string issuer = QuotesApiFactory.EntraIssuer,
+        string audience = QuotesApiFactory.EntraClientId,
+        string? tenantId = QuotesApiFactory.EntraTenantId,
+        string? version = "2.0",
+        string? clientAppId = QuotesApiFactory.EntraClientAppId,
+        string? objectId = DefaultEntraObjectId,
+        string subject = "entra-subject",
+        IReadOnlyDictionary<string, object>? extraClaims = null,
+        SecurityKey? key = null,
+        string algorithm = SecurityAlgorithms.RsaSha256,
+        TimeSpan? notBeforeOffset = null,
+        TimeSpan? lifetime = null,
+        bool includeExpiry = true)
+    {
+        var now = factory.Clock.UtcNow.UtcDateTime;
+        var handler = new JsonWebTokenHandler { SetDefaultTimesOnTokenCreation = false };
+
+        var claims = new Dictionary<string, object>
+        {
+            ["sub"] = subject
+        };
+        if (objectId is not null) claims["oid"] = objectId;
+        foreach (var (type, value) in extraClaims ?? new Dictionary<string, object>())
+            claims[type] = value;
+        if (clientAppId is not null) claims["azp"] = clientAppId;
+        if (tenantId is not null) claims["tid"] = tenantId;
+        if (version is not null) claims["ver"] = version;
+        if (scopes is not null) claims["scp"] = scopes;
+        if (roles is not null) claims["roles"] = roles;
+
+        return handler.CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = issuer,
+            Audience = audience,
+            Claims = claims,
+            IssuedAt = now,
+            NotBefore = now + (notBeforeOffset ?? TimeSpan.Zero),
+            Expires = includeExpiry ? now + (lifetime ?? TimeSpan.FromHours(1)) : null,
+            SigningCredentials = new SigningCredentials(key ?? factory.EntraSigningKey, algorithm)
         });
     }
 

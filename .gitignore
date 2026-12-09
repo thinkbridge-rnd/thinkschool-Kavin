@@ -1,0 +1,27 @@
+# Repository-root ignores. Project-specific rules live in QuotesApi/.gitignore.
+
+# Test results and diagnostics written by "dotnet test" (also by the CI workflow,
+# which runs from the repository root). Hang dumps can contain process memory.
+[Tt]est[Rr]esults/
+*.trx
+Sequence_*.xml
+*.dmp
+coverage*.json
+coverage*.xml
+coverage*.info
+*.coverage
+
+# Build output if a build is ever run from the repository root
+[Bb]in/
+[Oo]bj/
+
+# Local databases
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Local settings and secrets
+.env
+.env.*
+appsettings.Local.json

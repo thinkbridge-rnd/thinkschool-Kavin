@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using QuotesApi.Authorization;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -9,6 +11,14 @@ namespace QuotesApi.Extensions;
 
 public static class AuthenticationExtensions
 {
+    // The Day 2 scheme keeps its original name ("Bearer").
+    public const string InternalScheme = JwtBearerDefaults.AuthenticationScheme;
+    public const string EntraIdScheme = "EntraId";
+
+    // The default scheme. It does not validate anything itself: it forwards each
+    // request to InternalScheme or EntraIdScheme.
+    public const string SelectorScheme = "InternalOrEntraId";
+
     public static IServiceCollection AddJwtAuthentication(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -29,18 +39,35 @@ public static class AuthenticationExtensions
             .Validate(options => options.RefreshTokenDays > 0, "Jwt:RefreshTokenDays must be greater than 0.")
             .ValidateOnStart();
 
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer();
+        services.AddAuthentication(SelectorScheme)
+            .AddJwtBearer(InternalScheme)
+            .AddJwtBearer(EntraIdScheme)
+            .AddPolicyScheme(SelectorScheme, "Internal or Entra ID JWT", options =>
+            {
+                // Used for every operation (authenticate, challenge, forbid), so a
+                // rejected Entra token gets the Entra handler's WWW-Authenticate error.
+                options.ForwardDefaultSelector = SelectScheme;
+            });
+
+        services.AddEntraIdAuthentication(configuration);
+
+        // Invalid values (such as "maybe") stop startup instead of the first request.
+        services.AddOptions<AuthenticationErrorOptions>()
+            .Bind(configuration.GetSection(AuthenticationErrorOptions.SectionName))
+            .ValidateOnStart();
 
         // Configured through options rather than inside AddJwtBearer(...), so the
         // settings are read when the first request needs them. By then all
         // configuration sources have been loaded, including the ones tests add.
-        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-            .Configure<IOptions<JwtOptions>, IClock>((options, jwtOptions, clock) =>
+        services.AddOptions<JwtBearerOptions>(InternalScheme)
+            .Configure<IOptions<JwtOptions>, IClock, IOptions<AuthenticationErrorOptions>, IHostEnvironment>(
+                (options, jwtOptions, clock, errorOptions, environment) =>
             {
                 var jwt = jwtOptions.Value;
 
                 options.MapInboundClaims = false; // keep "sub" as "sub"
+                // error_description in WWW-Authenticate: Development only by default.
+                options.IncludeErrorDetails = errorOptions.Value.ShouldIncludeDetails(environment);
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
@@ -59,11 +86,31 @@ public static class AuthenticationExtensions
                     // Same checks as the built-in lifetime validator, using IClock.
                     // See JwtLifetimeValidator for why this is needed.
                     LifetimeValidator = (notBefore, expires, _, parameters) =>
-                        JwtLifetimeValidator.Validate(notBefore, expires, parameters, clock)
+                        JwtLifetimeValidator.Validate(notBefore, expires, parameters, clock),
+                    // Marks identities from this scheme, for OwnerResolver.
+                    AuthenticationType = InternalScheme
                 };
+
+                options.Events = new JwtBearerEvents { OnChallenge = KeepInvalidTokenErrorCode };
             });
 
-        services.AddAuthorization();
+        services.AddSingleton<IOwnerResolver, OwnerResolver>();
+        services.AddSingleton<IAuthorizationHandler, CanDeleteOwnQuoteHandler>();
+        services.AddSingleton<IAuthorizationHandler, CanModifyOwnCollectionHandler>();
+        services.AddAuthorizationBuilder()
+            // Claim-based. Internal tokens carry the claim from TokenService; Entra
+            // tokens get it from EntraPermissionMapper after validation.
+            .AddPolicy(AuthorizationPolicies.CanEditQuotes, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(QuotesClaimTypes.Permission, QuotesPermissions.Edit))
+            // Custom requirement, evaluated against a loaded Quote (resource-based).
+            .AddPolicy(AuthorizationPolicies.CanDeleteOwnQuote, policy => policy
+                .RequireAuthenticatedUser()
+                .AddRequirements(new CanDeleteOwnQuoteRequirement()))
+            // Custom requirement, evaluated against a loaded Collection (resource-based).
+            .AddPolicy(AuthorizationPolicies.CanModifyOwnCollection, policy => policy
+                .RequireAuthenticatedUser()
+                .AddRequirements(new CanModifyOwnCollectionRequirement()));
 
         services.AddSingleton<TokenService>();
         services.AddScoped<IUserRepository, UserRepository>();
@@ -71,6 +118,37 @@ public static class AuthenticationExtensions
         services.AddScoped<RefreshTokenService>();
 
         return services;
+    }
+
+    // With IncludeErrorDetails off, JwtBearer leaves out both error="invalid_token"
+    // and error_description. The error code reveals nothing about which check failed,
+    // and RFC 6750 (section 3.1) says it should be sent when a token was rejected, so
+    // it is put back. Only error_description depends on the setting.
+    internal static Task KeepInvalidTokenErrorCode(JwtBearerChallengeContext context)
+    {
+        if (context.AuthenticateFailure is not null && string.IsNullOrEmpty(context.Error))
+            context.Error = "invalid_token";
+
+        return Task.CompletedTask;
+    }
+
+    // Picks the handler for one request. Only an Entra token for the configured
+    // tenant goes to the Entra handler. Everything else, including no token, a
+    // malformed token or an unknown issuer, goes to the internal handler, which
+    // behaves exactly as it did before Entra ID was added.
+    private static string SelectScheme(HttpContext context)
+    {
+        var entra = context.RequestServices.GetRequiredService<IOptions<EntraIdOptions>>().Value;
+        if (!entra.Enabled)
+            return InternalScheme;
+
+        var token = UnvalidatedJwtReader.GetBearerToken(context.Request.Headers.Authorization);
+
+        // Exact, case-sensitive match, like the issuer check the handler then does.
+        return UnvalidatedJwtReader.TryReadIssuer(token, out var issuer) &&
+               string.Equals(issuer, entra.Issuer, StringComparison.Ordinal)
+            ? EntraIdScheme
+            : InternalScheme;
     }
 
     // Development only: creates one user from User Secrets (SeedUser:Email and

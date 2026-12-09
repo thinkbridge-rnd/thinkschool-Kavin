@@ -32,13 +32,12 @@ public sealed class CollectionApiTests : IAsyncLifetime
     public async Task CreateCollection_ReturnsLocationThatCanBeRead()
     {
         using var response = await Client.PostAsJsonAsync(
-            "/api/collections", new CreateCollectionRequest("Favorite quotes", 42), Ct);
+            "/api/collections", new CreateCollectionRequest("Favorite quotes"), Ct);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var collection = await ReadJsonAsync<CollectionResponse>(response);
         Assert.True(collection.Id > 0);
         Assert.Equal("Favorite quotes", collection.Name);
-        Assert.Equal(42, collection.OwnerId);
         Assert.Empty(collection.Items);
         Assert.Equal($"/api/collections/{collection.Id}", response.Headers.Location?.OriginalString);
 
@@ -47,7 +46,6 @@ public sealed class CollectionApiTests : IAsyncLifetime
         var saved = await ReadJsonAsync<CollectionResponse>(lookup);
         Assert.Equal(collection.Id, saved.Id);
         Assert.Equal(collection.Name, saved.Name);
-        Assert.Equal(collection.OwnerId, saved.OwnerId);
         Assert.Empty(saved.Items);
     }
 
@@ -158,7 +156,7 @@ public sealed class CollectionApiTests : IAsyncLifetime
     public async Task CreateCollection_WithInvalidName_ReturnsBadRequest()
     {
         using var response = await Client.PostAsJsonAsync(
-            "/api/collections", new CreateCollectionRequest(" ", 42), Ct);
+            "/api/collections", new CreateCollectionRequest(" "), Ct);
 
         var problem = await AssertProblemAsync(response, HttpStatusCode.BadRequest);
         Assert.Equal("Collection name is required.", problem.Detail);
@@ -246,6 +244,12 @@ public sealed class CollectionApiTests : IAsyncLifetime
     {
         using var developmentFactory = _factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
         using var client = developmentFactory.CreateClient();
+        // POST /api/quotes requires authentication, so without a token the request
+        // stops at 401 before the body is read. The derived factory keeps the same
+        // signing key, issuer, audience and clock, so this internal token is valid
+        // and the malformed body reaches model binding.
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TestJwt.Create(_factory));
         using var invalidPage = await client.GetAsync("/api/quotes?page=abc", Ct);
         using var invalidJson = await client.PostAsync(
             "/api/quotes", new StringContent("{", Encoding.UTF8, "application/json"), Ct);
@@ -276,7 +280,7 @@ public sealed class CollectionApiTests : IAsyncLifetime
     private async Task<CollectionResponse> CreateCollectionAsync()
     {
         using var response = await Client.PostAsJsonAsync(
-            "/api/collections", new CreateCollectionRequest("Favorite quotes", 42), Ct);
+            "/api/collections", new CreateCollectionRequest("Favorite quotes"), Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return await ReadJsonAsync<CollectionResponse>(response);
     }
@@ -304,12 +308,13 @@ public sealed class CollectionApiTests : IAsyncLifetime
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
         var quotes = Enumerable.Range(1, 51)
-            .Select(number => Quote.Create("Ada", $"Quote {number}").Value)
+            .Select(number => Quote.Create("Ada", $"Quote {number}", "internal:1").Value)
             .ToArray();
         db.Quotes.AddRange(quotes);
         await db.SaveChangesAsync(Ct);
 
-        var collection = new Collection("Nearly full collection", 42);
+        // Owned by the logged-in test user, so the requests below pass can-modify-own-collection.
+        var collection = new Collection("Nearly full collection", await _factory.TestUserOwnerIdAsync(Ct));
         foreach (var quote in quotes.Take(49))
             collection.AddItem(quote.Id, _factory.Clock.UtcNow);
 

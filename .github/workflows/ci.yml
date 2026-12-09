@@ -1,0 +1,84 @@
+# Third-party actions are pinned to full commit SHAs (verified against the official
+# repositories' release tags on 2026-12-09); the comment names the release.
+#
+# Builds the solution and runs every automated test (domain and WebApplicationFactory
+# integration tests) on each push to main or a Day 3 branch and on each pull request
+# into main. Any build or test failure fails the job.
+#
+# No secrets are used. Entra ID stays disabled by configuration; the tests enable it
+# with a fake tenant, sign tokens with an in-memory RSA key and never contact Azure.
+# Each test creates its own temporary SQLite database and a random signing key.
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - day3
+      - "day3-*"
+  pull_request:
+    branches:
+      - main
+
+# Read-only access to the repository contents is all the job needs.
+permissions:
+  contents: read
+
+# A newer push to the same branch or PR replaces the run that is still in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test (.NET 10, Release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore QuotesApi.slnx
+
+      - name: Build (Release)
+        run: dotnet build QuotesApi.slnx --configuration Release --no-restore
+
+      # A failing test makes dotnet test exit non-zero, which fails this step and the
+      # job. --blame-hang-timeout stops a hung test after 5 minutes and names it in the
+      # log. --blame-hang-dump-type none: no memory dump is written, because a dump of
+      # the test process can contain in-memory keys and tokens and is not needed to
+      # identify the test.
+      - name: Test (all projects)
+        run: >-
+          dotnet test QuotesApi.slnx
+          --configuration Release
+          --no-build
+          --logger "trx;LogFilePrefix=test-results"
+          --results-directory TestResults
+          --blame-hang-timeout 5m
+          --blame-hang-dump-type none
+
+      # Runs even when the tests fail, so the TRX reports are available for diagnosis.
+      # Only *.trx files are uploaded, never other diagnostics from TestResults.
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: warn
+          retention-days: 14
