@@ -412,5 +412,4 @@ dotnet test QuotesApi.slnx --configuration Release --no-build --logger "trx;LogF
     Passed!  - Failed: 0, Passed:  54, Skipped: 0, Total:  54 - Tests.Domain.dll (net10.0)
     Passed!  - Failed: 0, Passed: 337, Skipped: 0, Total: 337 - QuotesApi.Tests.dll (net10.0)
 ```
-
-**391 tests, all passed.** The CI workflow has still not run on GitHub; the PR and CI evidence in [section 13](#13-pr-and-ci-evidence) remain pending.
+this is solid
