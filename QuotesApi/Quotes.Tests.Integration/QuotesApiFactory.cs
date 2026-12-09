@@ -133,6 +133,14 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
         // Secrets and environment variables are removed below in every environment.
         builder.UseEnvironment("Testing");
 
+        // Program reads Database:Provider and the connection string while it registers
+        // services, before ConfigureAppConfiguration below removes environment variables and
+        // User Secrets. UseSetting values are visible at that point and win over both, so a
+        // developer's Database__Provider=SqlServer can never redirect these tests.
+        // SqliteProviderIsolationTests checks this.
+        builder.UseSetting(InfrastructureExtensions.ProviderSetting, InfrastructureExtensions.SqliteProvider);
+        builder.UseSetting("ConnectionStrings:DefaultConnection", DatabaseConnectionString);
+
         builder.ConfigureAppConfiguration((_, config) =>
         {
             RemoveMachineSpecificSources(config);

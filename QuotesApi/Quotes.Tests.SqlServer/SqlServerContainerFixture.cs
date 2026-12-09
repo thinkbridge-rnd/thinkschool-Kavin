@@ -19,9 +19,8 @@ public sealed partial class SqlServerContainerFixture : IAsyncLifetime
     // Tag for readability, digest for reproducibility: Docker pulls the digest, so the
     // image cannot change underneath the tests even if the tag is moved. Verified on
     // 2026-12-09 against mcr.microsoft.com (tags list and manifest Docker-Content-Digest).
-    public const string Image =
-        "mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04" +
-        "@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd";
+    // One line on purpose: CI pulls the same reference first and checks it matches.
+    public const string Image = "mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd";
 
     // Includes the image pull on a fresh CI runner (no image cache between runs).
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(8);
@@ -51,10 +50,23 @@ public sealed partial class SqlServerContainerFixture : IAsyncLifetime
             await _container.StartAsync(timeout.Token);
             await VerifySqlServer2022Async(timeout.Token);
         }
-        catch
+        catch (Exception startupFailure)
         {
-            // A half-started container must not outlive a failed initialization.
-            await DisposeAsync();
+            // A half-started container must not outlive a failed initialization. If removing
+            // it fails too, both errors are reported, each with its own stack trace; the
+            // start-up failure stays first because it is the cause. Neither message holds
+            // the password (it is only in the container's environment and connection string).
+            try
+            {
+                await DisposeAsync();
+            }
+            catch (Exception cleanupFailure)
+            {
+                throw new AggregateException(
+                    "SQL Server container start-up failed, and removing the half-started container failed too.",
+                    startupFailure, cleanupFailure);
+            }
+
             throw;
         }
     }

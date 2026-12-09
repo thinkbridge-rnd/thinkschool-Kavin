@@ -17,14 +17,14 @@ The existing migrations could not simply be pointed at SQL Server. They use SQLi
 
 | Area | Change |
 | --- | --- |
-| Provider selection | `Database:Provider` = `Sqlite` (default when absent) or `SqlServer`; any other value stops startup |
+| Provider selection | `Database:Provider` = `Sqlite` (default when absent) or `SqlServer`; any other value stops startup. A SQL Server connection string must parse and must name a non-system database |
 | SQL Server migrations | `SqlServerQuoteDbContext` (same model) with its own migration set and snapshot in `Migrations/SqlServer/`, generated from the current model |
 | Duplicate collection item race | `CollectionRepository` now also maps SQL Server error 2627 to the existing 409 conflict, and nothing else |
 | Refresh-token transaction | Behaviour unchanged; the comments now describe both providers correctly |
-| Tests | New project `Quotes.Tests.SqlServer` (16 tests). Plus 11 Docker-free provider-registration tests in `Quotes.Tests.Integration` |
+| Tests | New project `Quotes.Tests.SqlServer` (17 tests). Plus 27 Docker-free tests in `Quotes.Tests.Integration`: 24 provider-registration and connection-string cases and 3 SQLite provider-isolation cases |
 | CI | The existing job runs the three Docker-free projects explicitly. A new `sqlserver-integration` job runs the SQL Server tests |
 
-Package added: `Microsoft.EntityFrameworkCore.SqlServer` (`10.0.*`, the same floating version as the other EF Core packages, so all resolve to 10.0.16). Test-only: `Testcontainers.MsSql` 4.17.0 (latest stable on nuget.org on 2026-12-09, MIT licence).
+Package added: `Microsoft.EntityFrameworkCore.SqlServer` 10.0.16. All three EF Core packages (`Design`, `Sqlite`, `SqlServer`) are pinned together to 10.0.16, the version the earlier floating `10.0.*` resolved to and the newest 10.0.x on nuget.org on 2026-12-09. Test-only: `Testcontainers.MsSql` 4.17.0 (latest stable on nuget.org on 2026-12-09, MIT licence).
 
 ## 3. Provider selection
 
@@ -48,6 +48,7 @@ else if (string.Equals(provider, SqlServerProvider, StringComparison.OrdinalIgno
     if (string.IsNullOrWhiteSpace(connectionString))
         throw new InvalidOperationException(
             $"ConnectionStrings:DefaultConnection is required when {ProviderSetting} is {SqlServerProvider}.");
+    ValidateSqlServerConnectionString(connectionString);
 
     // Repositories depend on QuoteDbContext; SqlServerQuoteDbContext supplies the
     // SQL Server migrations. No EnableRetryOnFailure: the retrying execution
@@ -88,6 +89,38 @@ public sealed class SqlServerQuoteDbContext : QuoteDbContext
 }
 ```
 
+SQL Server connection strings are validated before they are used:
+
+```csharp
+// The startup migration creates the named database and its tables, so the name must be
+// explicit and must not be a system database (migrating into master would put the
+// API's tables there). The string is only parsed here; UseSqlServer gets it unchanged,
+// so every other option is kept. Messages never repeat the string: it may hold a
+// password.
+private static void ValidateSqlServerConnectionString(string connectionString)
+{
+    string database;
+    try
+    {
+        database = new SqlConnectionStringBuilder(connectionString).InitialCatalog.Trim();
+    }
+    catch (Exception ex) when (ex is ArgumentException or FormatException or KeyNotFoundException)
+    {
+        // The parser's message can quote part of the string, so it is not passed on.
+        throw new InvalidOperationException(
+            "ConnectionStrings:DefaultConnection is not a valid SQL Server connection string.");
+    }
+
+    if (database.Length == 0)
+        throw new InvalidOperationException(
+            "ConnectionStrings:DefaultConnection must name the database (Database or Initial Catalog).");
+
+    if (SqlServerSystemDatabases.Contains(database, StringComparer.OrdinalIgnoreCase))
+        throw new InvalidOperationException(
+            $"ConnectionStrings:DefaultConnection must not use the SQL Server system database '{database}'.");
+}
+```
+
 The repositories still ask for `QuoteDbContext`. `AddDbContext<QuoteDbContext, SqlServerQuoteDbContext>` hands them the SQL Server context, so no application code changed. `QuoteDbContext` gained only a protected constructor that the derived context calls.
 
 ## 4. Provider-specific migration strategy
@@ -112,13 +145,20 @@ How migrations stay separate: EF Core binds each migration to one context type t
 2. In tests that run without Docker (`DatabaseProviderRegistrationTests`): each provider gets the right context type, provider and migration set, and `HasPendingModelChanges()` is false.
 3. In CI against the real server: `Startup_SqlServerProvider_AppliesEverySqlServerMigrationWithNoPendingModelChanges`.
 
-**A problem I found and removed.** I first added an `IDesignTimeDbContextFactory<SqlServerQuoteDbContext>`. `dotnet ef dbcontext info --context QuotesApi.Data.QuoteDbContext` then reported `Type: QuotesApi.Data.SqlServerQuoteDbContext, Provider: SqlServer`. The interface is covariant (`out TContext`), so the tools used it for the base type too. The next SQLite `migrations add` would have produced a SQL Server migration. There is no factory now. The tools build the real host, and the SQL Server command passes the provider as arguments (no credentials, nothing committed):
+**A problem I found and removed.** I first added an `IDesignTimeDbContextFactory<SqlServerQuoteDbContext>`. `dotnet ef dbcontext info --context QuotesApi.Data.QuoteDbContext` then reported `Type: QuotesApi.Data.SqlServerQuoteDbContext, Provider: SqlServer`. The interface is covariant (`out TContext`), so the tools used it for the base type too. The next SQLite `migrations add` would have produced a SQL Server migration. There is no factory now. The tools build the real host, and **both** commands name their provider as application arguments (no credentials, nothing committed):
 
 ```powershell
-dotnet ef migrations add <Name> --context QuoteDbContext
+dotnet ef migrations add <Name> --context QuoteDbContext -- --Database:Provider=Sqlite
 dotnet ef migrations add <Name> --context SqlServerQuoteDbContext --output-dir Migrations/SqlServer --namespace QuotesApi.Migrations.SqlServer `
-  -- --Database:Provider=SqlServer --ConnectionStrings:DefaultConnection=Server=design-time-only
+  -- --Database:Provider=SqlServer "--ConnectionStrings:DefaultConnection=Server=design-time-only;Database=QuotesApiDesignTime"
 ```
+
+I checked both with `Database__Provider=SqlServer` set in the environment of the tool commands:
+
+- The SQLite command reported `Type: QuotesApi.Data.QuoteDbContext`, `Provider name: Microsoft.EntityFrameworkCore.Sqlite`, listed the 7 SQLite migrations and had no pending model changes.
+- The SQL Server command reported `SqlServerQuoteDbContext`, database `QuotesApiDesignTime`, the single `InitialSqlServer` migration and no pending model changes.
+- **Why the SQLite argument is needed:** without it, the same environment made `--context QuoteDbContext` resolve the SQL Server context.
+- The old placeholder without a database name is now rejected (`must name the database`).
 
 **Proof that the drift guard works.** I added `collection.HasIndex(c => c.Name)` to the model without a migration, as a temporary mutation that was reverted afterwards. All four `DatabaseProviderRegistrationTests` model checks failed: two SQLite, two SQL Server. Changing only `HasMaxLength(80)` to `81` failed the SQL Server checks but not SQLite, and that is correct: SQLite stores both as `TEXT`, so it needs no migration.
 
@@ -148,9 +188,8 @@ public sealed partial class SqlServerContainerFixture : IAsyncLifetime
     // Tag for readability, digest for reproducibility: Docker pulls the digest, so the
     // image cannot change underneath the tests even if the tag is moved. Verified on
     // 2026-12-09 against mcr.microsoft.com (tags list and manifest Docker-Content-Digest).
-    public const string Image =
-        "mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04" +
-        "@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd";
+    // One line on purpose: CI pulls the same reference first and checks it matches.
+    public const string Image = "mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd";
 
     // Includes the image pull on a fresh CI runner (no image cache between runs).
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(8);
@@ -180,10 +219,23 @@ public sealed partial class SqlServerContainerFixture : IAsyncLifetime
             await _container.StartAsync(timeout.Token);
             await VerifySqlServer2022Async(timeout.Token);
         }
-        catch
+        catch (Exception startupFailure)
         {
-            // A half-started container must not outlive a failed initialization.
-            await DisposeAsync();
+            // A half-started container must not outlive a failed initialization. If removing
+            // it fails too, both errors are reported, each with its own stack trace; the
+            // start-up failure stays first because it is the cause. Neither message holds
+            // the password (it is only in the container's environment and connection string).
+            try
+            {
+                await DisposeAsync();
+            }
+            catch (Exception cleanupFailure)
+            {
+                throw new AggregateException(
+                    "SQL Server container start-up failed, and removing the half-started container failed too.",
+                    startupFailure, cleanupFailure);
+            }
+
             throw;
         }
     }
@@ -293,11 +345,11 @@ public sealed partial class SqlServerContainerFixture : IAsyncLifetime
 2. **Password.** Each run generates its own random password, held only in memory. It is never written to a file, a log or the repository.
 3. **Port.** Testcontainers maps port 1433 to a random free host port.
 4. **Readiness.** The MsSql module waits until `sqlcmd` succeeds inside the container. The fixture then also checks from the test process that the server answers and is version 16 (SQL Server 2022).
-5. **Startup timeout.** Start-up is bounded to 8 minutes, which includes the image pull, because there is no Docker cache on CI.
-6. **Partial failure.** If start-up or the check fails, the fixture disposes the half-started container before rethrowing. Disposal is idempotent.
+5. **Startup timeout.** Start-up is bounded to 8 minutes. In CI the image is pulled beforehand in its own step (section 10), so the fixture normally only starts the container.
+6. **Partial failure.** If start-up or the check fails, the fixture disposes the half-started container, then rethrows the original exception with its stack trace. If disposing fails too, it throws an `AggregateException` holding both errors, start-up failure first; neither message contains the password. Disposal is idempotent.
 7. **Removal.** The container is removed after the last test, bounded to 2 minutes. If the process dies first, Testcontainers' resource reaper (Ryuk, left enabled) removes it.
 
-**Local run without Docker.** Running the project here fails every test with `DotNet.Testcontainers.Builders.DockerUnavailableException: Docker is either not running or misconfigured`: 16 failed, 0 passed, **0 skipped**, exit code 1. That is the behaviour CI relies on: no Docker means a red build, not a silently green one.
+**Without Docker.** Running the project's tests on this laptop (before the review corrections, when it had 16 tests) failed every test with `DotNet.Testcontainers.Builders.DockerUnavailableException: Docker is either not running or misconfigured`: 16 failed, 0 passed, **0 skipped**, exit code 1. `dotnet test --list-tests` discovers all 17 tests without starting anything (no Docker message in the output). That is the behaviour CI relies on: no Docker means a red build, not a silently green one.
 
 ## 6. The WebApplicationFactory override
 
@@ -360,6 +412,31 @@ public override async ValueTask DisposeAsync()
 
 **Why `UseSetting` and not `ConfigureAppConfiguration`.** `AddInfrastructure` reads `Database:Provider` while `Program` registers services. Values that a `WebApplicationFactory` adds through `ConfigureAppConfiguration` reach the configuration only when the host is built, which is too late for that read. My first version of `Startup_UnknownProviderInHostSettings_FailsBeforeServingRequests` used `ConfigureAppConfiguration`, and the API started normally with SQLite: the test failed and showed the problem. With `UseSetting` the setting is visible at registration time. A temporary probe (deleted afterwards) confirmed that the `UseSetting` connection string also overrides `appsettings.json`'s `Data Source=quotes.db`. Startup failed with "The wait operation timed out" after the probe's own 2-second connect timeout, not with "No such host is known" for `quotes.db`.
 
+**The same pin in the SQLite factory (review H1).** `QuotesApiFactory` originally relied on replacing the database registration after it was made. With `Database__Provider=SqlServer` and a sentinel connection string set in the environment, the unfixed factory **tried to open a SQL Server connection** to `sentinel-host.invalid`, a reserved name that never resolves, so nothing was reached. It now pins both values the same way:
+
+```csharp
+builder.UseEnvironment("Testing");
+
+// Program reads Database:Provider and the connection string while it registers
+// services, before ConfigureAppConfiguration below removes environment variables and
+// User Secrets. UseSetting values are visible at that point and win over both, so a
+// developer's Database__Provider=SqlServer can never redirect these tests.
+// SqliteProviderIsolationTests checks this.
+builder.UseSetting(InfrastructureExtensions.ProviderSetting, InfrastructureExtensions.SqliteProvider);
+builder.UseSetting("ConnectionStrings:DefaultConnection", DatabaseConnectionString);
+```
+
+`SqliteProviderIsolationTests` runs in a collection with `DisableParallelization = true`, because it sets process environment variables, and it restores them in `finally`. It checks three things:
+
+- **Default factory:** it resolves exactly `QuoteDbContext`, on SQLite.
+- **Connection:** the connection string is the factory's own, and the host's own setting matches it. The open connection is the factory's in-memory database (no file) and starts empty.
+- **Hostile environment:** with `Database__Provider=SqlServer` and a sentinel connection string set, the factory still uses its SQLite database in both `Testing` and `Development` (where User Secrets load).
+
+**Mutation checks:**
+
+- Removing the provider `UseSetting` made both environment cases fail.
+- Removing the connection-string `UseSetting` made all three fail.
+
 **What stays real:**
 
 - the production SQL Server registration;
@@ -377,7 +454,7 @@ public override async ValueTask DisposeAsync()
 
 Entra ID is off in these tests; its handling does not touch the database and is covered by the SQLite tests.
 
-`FakeClock.cs` and `ConcurrentSaveGate.cs` are compiled into both test projects as linked files, not copied. The save gate moved out of `QuotesApiFactory` into its own file unchanged; the SQLite integration tests passed three repeated runs afterwards.
+`FakeClock.cs` and `ConcurrentSaveGate.cs` are compiled into both test projects as linked files, not copied. The save gate moved out of `QuotesApiFactory` into its own file and was later generalized to groups (section 8); `Arm()` keeps the original two-request behaviour, and the SQLite concurrency tests still pass.
 
 ## 7. Database isolation and cleanup
 
@@ -460,7 +537,118 @@ public Task<IDbContextTransaction> BeginWriteTransactionAsync(CancellationToken 
 
 If CI shows a deadlock or a security invariant breaking, the test fails and I will report the evidence before changing anything.
 
-**Deterministic concurrency.** `ConcurrentSaveGate` holds the first two `SaveChanges` calls until both have arrived, then releases both. The two requests therefore meet inside SQL Server every time, instead of racing by luck. `CommitFailureInjector` throws at `COMMIT`, after the `UPDATE` and `INSERT` have already run on the server, so the rollback test checks a real rollback.
+**Deterministic concurrency.** `ConcurrentSaveGate` queues groups of `SaveChanges` calls. Each group is held until all its members have arrived, then released together, so requests meet inside SQL Server every time, instead of racing by luck. `Arm()` is the original single group of two. Each wait is bounded (15 s).
+
+```csharp
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+
+namespace Quotes.Tests.Integration;
+
+// Makes concurrent requests reach the database at the same moment. Arm(sizes) queues
+// groups: the next `size` SaveChanges calls are held until all of them have arrived, then
+// released together; the following calls form the next group. Arm() is one group of two.
+// Each wait is bounded, so a group that never fills fails the request with a
+// TimeoutException instead of hanging. Also compiled into Quotes.Tests.SqlServer (linked).
+internal sealed class ConcurrentSaveGate : SaveChangesInterceptor
+{
+    private static readonly TimeSpan GroupTimeout = TimeSpan.FromSeconds(15);
+
+    private readonly Lock _lock = new();
+    private readonly Queue<Group> _groups = new();
+
+    public void Arm() => Arm(2);
+
+    public void Arm(params int[] groupSizes)
+    {
+        if (groupSizes.Length == 0 || groupSizes.Any(size => size < 2))
+            throw new ArgumentException("Each group needs at least two participants.", nameof(groupSizes));
+
+        lock (_lock)
+        {
+            foreach (var size in groupSizes)
+                _groups.Enqueue(new Group(size));
+        }
+    }
+
+    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+        DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    {
+        Group? group;
+        lock (_lock)
+        {
+            if (!_groups.TryPeek(out group))
+                return result; // not armed, or every group has been released
+
+            if (++group.Arrivals == group.Size)
+            {
+                _groups.Dequeue();
+                group.Complete.SetResult();
+            }
+        }
+
+        // Every participant of the group must reach SaveChanges before any can write.
+        await group.Complete.Task.WaitAsync(GroupTimeout, cancellationToken);
+        return result;
+    }
+
+    private sealed class Group(int size)
+    {
+        public int Size { get; } = size;
+        public int Arrivals { get; set; }
+        public TaskCompletionSource Complete { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+}
+```
+
+I checked the grouping with a temporary test (deleted). `Arm(3, 2)` held two calls until a third arrived, then held one call until a fifth arrived, then let later calls through. An unfilled group threw `TimeoutException` after about 15 s.
+
+**Three concurrent refreshes (review M1).** `RefreshTokenService` retries a concurrency conflict once. Under READ COMMITTED, three requests can need a second retry:
+
+1. All three read the active token. One rotates it; two conflict and retry.
+2. Both retries load the family while the new token is still active, and both revoke it.
+3. The second revocation's `UPDATE` matches no row and throws a second `DbUpdateConcurrencyException`. Nothing catches it, so `ExceptionMiddleware` answers **409**.
+
+The family does end fully revoked, so the security invariant holds, but the response breaks the single-401 contract for refresh failures. The new test forces exactly this case: `Arm(3, 2)`, where group 2 is the two retries' saves. It asserts the intended contract: one 200, two 401, no 500, two tokens, none active, and the original replaced by the committed replacement.
+
+```csharp
+[Fact]
+public async Task Refresh_SameTokenThreeTimesConcurrently_OneSucceedsTheOthersAre401AndNoActiveTokenRemains()
+{
+    // Arrange: group 1 holds the three first saves, so all three requests write at the
+    // same moment; one rotates, two conflict and retry. Group 2 holds those two retries'
+    // saves, so both revoke the family at the same moment too: the worst case for the
+    // single retry in RefreshTokenService. Bounded: a group that never fills times out.
+    var (client, login) = await LoginAsync();
+    using var _ = client;
+    _factory.SaveGate.Arm(3, 2);
+
+    // Act
+    var responses = await Task.WhenAll(
+        RefreshAsync(client, login.RefreshToken),
+        RefreshAsync(client, login.RefreshToken),
+        RefreshAsync(client, login.RefreshToken));
+
+    // Assert: the database first, so a status mismatch still shows the security state
+    var family = await LoadFamilyAsync(login.RefreshToken);
+    var original = family.Single(token => token.Token == TokenService.HashRefreshToken(login.RefreshToken));
+    family.Should().HaveCount(2, "the original and exactly one committed replacement");
+    original.ReplacedByToken.Should().Be(family.Single(token => token != original).Token);
+    family.Count(token => token.IsActive(_factory.Clock.UtcNow)).Should().Be(0, "reuse detection revoked the family");
+    responses.Select(response => response.StatusCode).Should().NotContain(HttpStatusCode.InternalServerError);
+    responses.Select(response => response.StatusCode).Should()
+        .BeEquivalentTo([HttpStatusCode.OK, HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized],
+            "refresh failures share one answer (401), whatever the race");
+    foreach (var response in responses)
+        response.Dispose();
+}
+```
+
+**Expected CI result: I expect this test to fail** with one 409, per the analysis above. As instructed, the service is unchanged until a real run shows it. If it fails, the smallest safe correction I would propose:
+
+- In the reuse-detection path only, when the family revocation's save hits a concurrency conflict, roll back, re-read the family, and revoke whatever is still active, repeating within a small bound.
+- Return 401 only when no token in the family is active.
+- Never swallow the exception, and never return 401 without the family being revoked. `CommitFailureInjector` throws at `COMMIT`, after the `UPDATE` and `INSERT` have already run on the server, so the rollback test checks a real rollback.
 
 ## 9. SQL Server test coverage
 
@@ -480,8 +668,9 @@ If CI shows a deadlock or a security invariant breaking, the test fails and I wi
 | 12 | `SqlServerRefreshTokenTests` | `Login_WithDifferentlyCasedAndPaddedEmail_FindsTheNormalizedUser` | Normalized email contract under a case-insensitive collation |
 | 13 | `SqlServerRefreshTokenTests` | `Refresh_ThenReuseOfTheReplacedToken_Returns401AndRevokesTheWholeFamily` | Reuse detection revokes the whole family (persisted state) |
 | 14 | `SqlServerRefreshTokenTests` | `Refresh_SameTokenConcurrently_OneSucceedsOneDetectsReuseAndNoActiveTokenRemains` | **H2**: concurrent refresh under READ COMMITTED: one 200, one 401, two tokens, none active |
-| 15 | `SqlServerRefreshTokenTests` | `Logout_AtASubMillisecondTime_StoresRevokedAtAndExpiresAtWithFullPrecision` | `datetimeoffset(7)` keeps sub-millisecond `RevokedAt`/`ExpiresAt` exactly (a concurrency token) |
-| 16 | `SqlServerRefreshTokenTests` | `Refresh_WhenCommitFails_RollsBackAndLeavesTheOriginalTokenActiveWithNoReplacement` | A failure at `COMMIT` rolls back the `UPDATE` and `INSERT`; the original token still works |
+| 15 | `SqlServerRefreshTokenTests` | `Refresh_SameTokenThreeTimesConcurrently_OneSucceedsTheOthersAre401AndNoActiveTokenRemains` | **Review M1**: three concurrent refreshes, with the two retries also colliding: one 200, two 401, no 500, two tokens, none active |
+| 16 | `SqlServerRefreshTokenTests` | `Logout_AtASubMillisecondTime_StoresRevokedAtAndExpiresAtWithFullPrecision` | `datetimeoffset(7)` keeps sub-millisecond `RevokedAt`/`ExpiresAt` exactly (a concurrency token) |
+| 17 | `SqlServerRefreshTokenTests` | `Refresh_WhenCommitFails_RollsBackAndLeavesTheOriginalTokenActiveWithNoReplacement` | A failure at `COMMIT` rolls back the `UPDATE` and `INSERT`; the original token still works |
 
 Persisted state, not only status codes, is checked in every security and concurrency test: the collection items saved, every token in the family, `RevokedAt`, `ReplacedByToken`, and soft deletion.
 
@@ -513,7 +702,7 @@ public async Task Refresh_SameTokenConcurrently_OneSucceedsOneDetectsReuseAndNoA
 
 Not duplicated from the 278 SQLite tests: Entra ID, configuration isolation, cancellation, every validation case, and the SQLite migration upgrades. None of these depends on the database engine.
 
-**About the collation test.** SQL Server's default collation (`SQL_Latin1_General_CP1_CI_AS`) compares text case-insensitively; SQLite compares it exactly. The application does not rely on either: `User.NormalizeEmail` trims and lower-cases the address on save and on login. The test checks that contract on SQL Server, including that the stored value is the normalized one. It does not invent a new case-sensitivity rule.
+**About the collation test.** SQL Server's default collation (`SQL_Latin1_General_CP1_CI_AS`) compares text case-insensitively; SQLite compares it exactly. The application does not rely on either: `User.NormalizeEmail` trims and lower-cases the address on save and on login. The test verifies that existing contract on SQL Server with the default container collation, including that the stored value is the normalized one. It does not prove behaviour under every possible collation configuration, and it does not invent a new case-sensitivity rule.
 
 ## 10. GitHub Actions
 
@@ -618,6 +807,16 @@ jobs:
           done
           exit $status
 
+      # dotnet test also succeeds when no test ran or a test was skipped; this does not.
+      # A missing report fails too. No test counts are hard-coded.
+      - name: Check test reports
+        run: |
+          reports=()
+          for project in $FAST_TEST_PROJECTS; do
+            reports+=("TestResults/$(basename "$project" .csproj).trx")
+          done
+          python3 .github/scripts/check_trx.py "${reports[@]}"
+
       # Runs even when the tests fail, so the TRX reports are available for diagnosis.
       # Only *.trx files are uploaded, never other diagnostics from TestResults.
       - name: Upload test results
@@ -630,7 +829,7 @@ jobs:
           retention-days: 14
 ```
 
-The existing `build-and-test` job still builds the **whole** solution (including `Quotes.Tests.SqlServer`) but runs only the three Docker-free projects, explicitly:
+The existing `build-and-test` job still builds the **whole** solution (including `Quotes.Tests.SqlServer`) but runs only the three Docker-free projects, explicitly, and then checks their reports:
 
 ```yaml
       - name: Test (unit, domain, SQLite integration)
@@ -647,6 +846,14 @@ The existing `build-and-test` job still builds the **whole** solution (including
               --blame-hang-dump-type none || status=1
           done
           exit $status
+
+      - name: Check test reports
+        run: |
+          reports=()
+          for project in $FAST_TEST_PROJECTS; do
+            reports+=("TestResults/$(basename "$project" .csproj).trx")
+          done
+          python3 .github/scripts/check_trx.py "${reports[@]}"
 ```
 
 **Safeguards:**
@@ -655,9 +862,9 @@ The existing `build-and-test` job still builds the **whole** solution (including
 | --- | --- |
 | Docker missing → fail | `docker version` / `docker info` step; and the fixture throws, which fails every test |
 | Skipped test → fail | `xunit.runner.json`: `"failSkips": true`. Verified locally in a scratch project: with `false`, `Passed! … Skipped: 1`, exit 0; with `true`, the skipped test is reported as `Failed`, exit 1 |
-| Zero tests → fail | `.github/scripts/check_trx.py` requires `total > 0` and `executed == passed == total`. Locally it passed on the three fast reports and failed on a report that had one failed test |
+| Zero, skipped or failed tests, or a missing report → fail (both jobs) | `.github/scripts/check_trx.py` requires every report to exist, with `total > 0` and `executed == passed == total`. No counts are hard-coded. I checked it against real TRX files from a scratch xUnit v3 project. A skipped test appears as `total="2" executed="1"` with `notExecuted="0"`, and a filter that matches nothing still writes `total="0"` with exit code 0. The script **accepted** a valid report and the three real fast reports. It **rejected** each of these: skipped, failed, zero tests, a missing file, invalid XML, a report with no counters, no arguments, and a valid report together with a skipped one |
 | New test project not run | "Check every test project is run" compares `QuotesApi.slnx` with the two project lists |
-| Bounded time | Job timeouts of 20 and 25 minutes, `--blame-hang-timeout 5m`, an 8-minute container start-up limit |
+| Bounded time, no premature hang kill | The fast job keeps its 20-minute timeout and 5-minute hang timeout. The SQL Server job (35 minutes) works like this: it **pulls the pinned image first** in its own 10-minute step, after checking that the reference equals `SqlServerContainerFixture.Image`. The test step has a 20-minute timeout and `--blame-hang-timeout 10m`. That is above the fixture's own 8-minute start-up limit, so a slow but valid start-up is reported by the fixture rather than killed as a hang |
 | No sensitive dumps | `--blame-hang-dump-type none`; only `*.trx` files are uploaded (separate artifact `sqlserver-test-results`) |
 | No credentials | No secrets used; the SA password is random per run and only in memory |
 | Least privilege, pinned actions | Unchanged: `contents: read`; the same commit-SHA pins for `checkout`, `setup-dotnet` and `upload-artifact` |
@@ -681,14 +888,15 @@ Results on 2026-12-09:
 | Check | Result |
 | --- | --- |
 | Restore | succeeded |
-| Release build, whole solution, `--no-incremental` | **0 warnings, 0 errors**, 5 projects including `Quotes.Tests.SqlServer` (4.76 s) |
+| Release build, whole solution, `--no-incremental` | **0 warnings, 0 errors**, 5 projects including `Quotes.Tests.SqlServer` (4.02 s) |
+| "Check every test project is run" (same script as CI) | OK |
 | `Quotes.Tests.Unit` | 177 passed, 0 failed, 0 skipped |
 | `Tests.Domain` | 26 passed, 0 failed, 0 skipped |
-| `Quotes.Tests.Integration` | 289 passed, 0 failed, 0 skipped (14 s test run) |
-| Total Docker-free | **492 passed** (481 before + 11 new provider-registration tests); the three test steps took 30.19 s |
-| Three repeated integration runs | 289/289 each; 21.96 s, 20.26 s, 20.18 s wall |
-| `check_trx.py` on the three reports | passed |
-| `Quotes.Tests.SqlServer` without Docker | 16 failed (`DockerUnavailableException`), 0 skipped, exit 1, as intended |
+| `Quotes.Tests.Integration` | 305 passed, 0 failed, 0 skipped (15 s test run) |
+| Total Docker-free | **508 passed**: the 481-test baseline + 27 new Docker-free tests (11 + 13 provider and connection-string cases, 3 provider-isolation cases). The three test steps took 28.02 s |
+| Three repeated integration runs | 305/305 each; 17.03 s, 17.41 s, 16.68 s wall |
+| `check_trx.py` on the three reports | passed (exit 0) |
+| `Quotes.Tests.SqlServer` discovery (`--list-tests`) | 17 tests, no Docker access (4.82 s) |
 | SQL Server runtime | **PENDING CI** |
 
 The local commands never start the SQL Server fixture: they do not run that project, and this machine has no Docker to start it with.
@@ -721,7 +929,9 @@ Until then, SQL Server compatibility is **compiled and designed, not verified**.
 - Removing `RevokedAt` as a concurrency token. On SQL Server, two concurrent refreshes could then both succeed, and the concurrent-refresh test would fail.
 - Microsoft withdrawing the pinned image digest from MCR. The container would not start, so the job fails loudly, not silently.
 - Running `dotnet test .\QuotesApi.slnx` on a machine without Docker. Every SQL Server test fails, by design.
-- Setting `Database:Provider=SqlServer` without a matching connection string: startup stops with a clear message.
+- Setting `Database:Provider=SqlServer` without a valid connection string naming a non-system database: startup stops with a clear message.
+- Removing the `UseSetting` pins from `QuotesApiFactory`: a developer's `Database__Provider=SqlServer` would redirect the SQLite tests. `SqliteProviderIsolationTests` fails.
+- Running `dotnet ef migrations add --context QuoteDbContext` without `-- --Database:Provider=Sqlite` on a machine where `Database__Provider=SqlServer` is set: the tools resolve the SQL Server context.
 
 ## 15. Known limitations
 
@@ -733,3 +943,18 @@ Until then, SQL Server compatibility is **compiled and designed, not verified**.
 - With SQL Server's case-insensitive collation, the unique `Users.Email` index treats case variants as equal. That matches `NormalizeEmail`, but non-ASCII case rules can differ between `ToLowerInvariant` and the collation (not exercised: there is no sign-up endpoint).
 - Entra ID tests run on SQLite only (no database-specific behaviour).
 - `dotnet ef` reports tools version 10.0.15 against runtime 10.0.16 (a warning only; generation and listing worked).
+- **M1 is expected to fail in CI** with one 409 (section 8). The correction is proposed, not implemented, until a real run confirms it.
+- The image pull step and Testcontainers' "pull only if missing" policy should make the fixture find the pulled image. If Testcontainers did not match the `tag@digest` reference, it would pull again; the layers are already present, so that pull would only be slower, not wrong. Confirmed only by a real CI run.
+
+## 16. Review corrections (independent review of `b96b53b`, CONDITIONAL PASS)
+
+| Finding | Resolution | Evidence (local unless marked CI) |
+| --- | --- | --- |
+| **H1** SQLite factory could be redirected by machine configuration | `QuotesApiFactory` pins `Database:Provider=Sqlite` and its connection string with `UseSetting` (section 6) | The new test failed before the fix (the unfixed factory tried to open a SQL Server connection) and passes after it. Removing either `UseSetting` makes the tests fail again |
+| **M1** Three-way refresh concurrency | Bounded multi-group `ConcurrentSaveGate`, plus a three-request SQL Server test of the worst case; service unchanged | Gate grouping probed locally. **CI: expected to fail with one 409**; proposed correction in section 8 |
+| **M2** SQL Server connection-string validation | `SqlConnectionStringBuilder` parse; the database name must be explicit and not `master`/`model`/`msdb`/`tempdb` (any case); sanitized errors; the string itself is passed on unchanged | 13 new Docker-free cases: missing name ×3, system names ×6, malformed ×3 (the sentinel password is absent from the exception, and there is no inner exception), and a valid string with options preserved |
+| **M3** Fast CI report validation | `check_trx.py` takes several reports, and missing or invalid reports fail; new "Check test reports" step | Real valid and invalid TRX inputs (section 10) |
+| **L1** Start-up versus hang timeout | Image pulled first (10-minute step, guarded to equal the fixture constant); hang timeout 10 minutes, above the 8-minute start-up limit; test step 20 minutes, job 35 minutes | YAML parsed; the image guard matches and detects a changed reference |
+| **L2** Cleanup replacing a start-up failure | Original exception rethrown; if cleanup also fails, an `AggregateException` holds both (start-up first) | Code review; cannot be triggered locally without Docker |
+| **L3** Floating EF Core versions | `Design`, `Sqlite` and `SqlServer` pinned to 10.0.16; no other project references EF Core directly | Restore and clean build succeeded; every project resolves 10.0.16; migration listing per context unchanged |
+| **L4** Migration documentation | Both commands name their provider; the SQL Server command uses `Database=QuotesApiDesignTime`; collation wording corrected | `dotnet ef dbcontext info`, `migrations list` and `has-pending-model-changes` for both contexts with a hostile `Database__Provider` environment variable (section 4) |

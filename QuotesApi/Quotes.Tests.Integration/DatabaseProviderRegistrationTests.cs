@@ -86,6 +86,71 @@ public sealed class DatabaseProviderRegistrationTests
             .WithMessage("ConnectionStrings:DefaultConnection is required*");
     }
 
+    [Theory]
+    [InlineData("Server=unused-test-host")]
+    [InlineData("Server=unused-test-host;Database=")]
+    [InlineData("Server=unused-test-host;Initial Catalog=   ")]
+    public void AddInfrastructure_SqlServerWithoutDatabaseName_Throws(string connectionString)
+    {
+        // Arrange
+        var register = () => BuildServices("SqlServer", connectionString);
+
+        // Act + Assert
+        register.Should().Throw<InvalidOperationException>()
+            .WithMessage("ConnectionStrings:DefaultConnection must name the database (Database or Initial Catalog).");
+    }
+
+    [Theory]
+    [InlineData("master")]
+    [InlineData("MASTER")]
+    [InlineData("model")]
+    [InlineData("msdb")]
+    [InlineData("TempDB")]
+    [InlineData(" tempdb ")]
+    public void AddInfrastructure_SqlServerSystemDatabase_Throws(string database)
+    {
+        // Arrange
+        var register = () => BuildServices("SqlServer", $"Server=unused-test-host;Database={database}");
+
+        // Act + Assert
+        register.Should().Throw<InvalidOperationException>()
+            .WithMessage("ConnectionStrings:DefaultConnection must not use the SQL Server system database*");
+    }
+
+    [Theory]
+    [InlineData("this is not a connection string;Password=SentinelSecret-123")]
+    [InlineData("Server=unused-test-host;Database=Quotes;Password=SentinelSecret-123;NotAKeyword=1")]
+    [InlineData("Server=unused-test-host;Database=Quotes;Password=SentinelSecret-123;Connect Timeout=soon")]
+    public void AddInfrastructure_SqlServerMalformedConnectionString_ThrowsWithoutRevealingIt(string connectionString)
+    {
+        // Arrange
+        var register = () => BuildServices("SqlServer", connectionString);
+
+        // Act
+        var error = register.Should().Throw<InvalidOperationException>().Which;
+
+        // Assert: a clear message, and neither the password nor the string in it
+        error.Message.Should().Be("ConnectionStrings:DefaultConnection is not a valid SQL Server connection string.");
+        error.ToString().Should().NotContain("SentinelSecret-123");
+        error.InnerException.Should().BeNull("the parser's message could quote the string");
+    }
+
+    [Fact]
+    public void AddInfrastructure_SqlServerValidConnectionString_IsPassedOnWithAllItsOptions()
+    {
+        // Arrange
+        const string connectionString =
+            "Server=tcp:unused-test-host.invalid,1433;Database=QuotesProduction;Encrypt=True;Connect Timeout=5;Application Name=QuotesApi";
+        using var services = BuildServices("SqlServer", connectionString);
+        using var scope = services.CreateScope();
+
+        // Act
+        var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
+
+        // Assert: nothing connects; the options are exactly what was configured
+        db.Database.GetConnectionString().Should().Be(connectionString);
+    }
+
     [Fact]
     public async Task Startup_UnknownProviderInHostSettings_FailsBeforeServingRequests()
     {

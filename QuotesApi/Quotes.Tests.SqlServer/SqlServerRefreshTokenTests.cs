@@ -82,6 +82,37 @@ public sealed class SqlServerRefreshTokenTests(SqlServerContainerFixture sqlServ
     }
 
     [Fact]
+    public async Task Refresh_SameTokenThreeTimesConcurrently_OneSucceedsTheOthersAre401AndNoActiveTokenRemains()
+    {
+        // Arrange: group 1 holds the three first saves, so all three requests write at the
+        // same moment; one rotates, two conflict and retry. Group 2 holds those two retries'
+        // saves, so both revoke the family at the same moment too: the worst case for the
+        // single retry in RefreshTokenService. Bounded: a group that never fills times out.
+        var (client, login) = await LoginAsync();
+        using var _ = client;
+        _factory.SaveGate.Arm(3, 2);
+
+        // Act
+        var responses = await Task.WhenAll(
+            RefreshAsync(client, login.RefreshToken),
+            RefreshAsync(client, login.RefreshToken),
+            RefreshAsync(client, login.RefreshToken));
+
+        // Assert: the database first, so a status mismatch still shows the security state
+        var family = await LoadFamilyAsync(login.RefreshToken);
+        var original = family.Single(token => token.Token == TokenService.HashRefreshToken(login.RefreshToken));
+        family.Should().HaveCount(2, "the original and exactly one committed replacement");
+        original.ReplacedByToken.Should().Be(family.Single(token => token != original).Token);
+        family.Count(token => token.IsActive(_factory.Clock.UtcNow)).Should().Be(0, "reuse detection revoked the family");
+        responses.Select(response => response.StatusCode).Should().NotContain(HttpStatusCode.InternalServerError);
+        responses.Select(response => response.StatusCode).Should()
+            .BeEquivalentTo([HttpStatusCode.OK, HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized],
+                "refresh failures share one answer (401), whatever the race");
+        foreach (var response in responses)
+            response.Dispose();
+    }
+
+    [Fact]
     public async Task Logout_AtASubMillisecondTime_StoresRevokedAtAndExpiresAtWithFullPrecision()
     {
         // Arrange

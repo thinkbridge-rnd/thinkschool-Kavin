@@ -103,6 +103,16 @@ jobs:
           done
           exit $status
 
+      # dotnet test also succeeds when no test ran or a test was skipped; this does not.
+      # A missing report fails too. No test counts are hard-coded.
+      - name: Check test reports
+        run: |
+          reports=()
+          for project in $FAST_TEST_PROJECTS; do
+            reports+=("TestResults/$(basename "$project" .csproj).trx")
+          done
+          python3 .github/scripts/check_trx.py "${reports[@]}"
+
       # Runs even when the tests fail, so the TRX reports are available for diagnosis.
       # Only *.trx files are uploaded, never other diagnostics from TestResults.
       - name: Upload test results
@@ -120,9 +130,12 @@ jobs:
   sqlserver-integration:
     name: SQL Server 2022 integration tests (Testcontainers)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Pull (at most 10) + restore and build + tests (at most 20), with margin.
+    timeout-minutes: 35
 
     env:
+      # Must equal SqlServerContainerFixture.Image; the "Pull" step checks this.
+      SQLSERVER_IMAGE: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd
       DOTNET_NOLOGO: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "true"
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
@@ -144,22 +157,36 @@ jobs:
           docker version --format 'Docker client {{.Client.Version}}, server {{.Server.Version}}'
           docker info --format 'Docker {{.OSType}}/{{.Architecture}}, {{.NCPU}} CPUs, {{.MemTotal}} bytes memory'
 
+      # Pulled before the tests, in its own bounded step, so a slow download is reported
+      # as a pull problem and cannot use up the test step's hang timeout. Testcontainers
+      # then finds the image locally (its default pull policy only pulls missing images).
+      - name: Pull SQL Server image
+        timeout-minutes: 10
+        run: |
+          grep -qF "\"$SQLSERVER_IMAGE\"" QuotesApi/Quotes.Tests.SqlServer/SqlServerContainerFixture.cs \
+            || { echo "::error::SQLSERVER_IMAGE differs from SqlServerContainerFixture.Image."; exit 1; }
+          docker pull "$SQLSERVER_IMAGE"
+
       - name: Restore
         run: dotnet restore "$SQLSERVER_TEST_PROJECT"
 
       - name: Build (Release)
         run: dotnet build "$SQLSERVER_TEST_PROJECT" --configuration Release --no-restore
 
-      # A container start-up or image-pull error fails every test (the assembly fixture
-      # throws), and xunit.runner.json sets failSkips, so a skipped test fails too.
+      # A container start-up error fails every test (the assembly fixture throws), and
+      # xunit.runner.json sets failSkips, so a skipped test fails too. --blame-hang-timeout
+      # is 10 minutes, above the fixture's own 8-minute start-up limit, so a slow but
+      # valid start-up is reported by the fixture, not killed as a hang; the step timeout
+      # bounds the whole run.
       - name: Test (SQL Server 2022)
+        timeout-minutes: 20
         run: >-
           dotnet test "$SQLSERVER_TEST_PROJECT"
           --configuration Release
           --no-build
           --logger "trx;LogFileName=Quotes.Tests.SqlServer.trx"
           --results-directory TestResults
-          --blame-hang-timeout 5m
+          --blame-hang-timeout 10m
           --blame-hang-dump-type none
 
       # dotnet test also succeeds when no test ran at all; this step does not.

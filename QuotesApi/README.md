@@ -197,21 +197,21 @@ Microsoft.Data.Sqlite does not do truly asynchronous I/O. Its async methods run 
 | `Database:Provider` | Context and migrations | Connection string |
 | --- | --- | --- |
 | absent or `Sqlite` | `QuoteDbContext`, `Migrations/` (the existing SQLite history) | optional; defaults to `Data Source=quotes.db` |
-| `SqlServer` | `SqlServerQuoteDbContext`, `Migrations/SqlServer/` (one initial migration of the current model) | required; startup stops without one |
+| `SqlServer` | `SqlServerQuoteDbContext`, `Migrations/SqlServer/` (one initial migration of the current model) | required, and must name a database explicitly (`Database` or `Initial Catalog`) that is not `master`, `model`, `msdb` or `tempdb`; startup stops otherwise |
 
-Any other value stops startup with `Database:Provider must be 'Sqlite' or 'SqlServer'.` The values are case-insensitive. The application code always asks for `QuoteDbContext`; with SQL Server it receives `SqlServerQuoteDbContext`, which has the same model. The second context type exists only because EF Core binds migrations to a context type, so the two migration sets never mix. Set the provider and its connection string together, through environment variables (`Database__Provider`, `ConnectionStrings__DefaultConnection`) or User Secrets, never in a committed file. Automatic retries (`EnableRetryOnFailure`) are deliberately off: the retrying execution strategy rejects the explicit transactions that refresh-token rotation uses. See [Day3/piece7/README.md](../Day3/piece7/README.md).
+Any other value stops startup with `Database:Provider must be 'Sqlite' or 'SqlServer'.` The values are case-insensitive. A SQL Server connection string that cannot be parsed stops startup with `ConnectionStrings:DefaultConnection is not a valid SQL Server connection string.`; the message never repeats the string, which may contain a password. A valid string is passed to EF Core unchanged, with all its options. The application code always asks for `QuoteDbContext`; with SQL Server it receives `SqlServerQuoteDbContext`, which has the same model. The second context type exists only because EF Core binds migrations to a context type, so the two migration sets never mix. Set the provider and its connection string together, through environment variables (`Database__Provider`, `ConnectionStrings__DefaultConnection`) or User Secrets, never in a committed file. Automatic retries (`EnableRetryOnFailure`) are deliberately off: the retrying execution strategy rejects the explicit transactions that refresh-token rotation uses. See [Day3/piece7/README.md](../Day3/piece7/README.md).
 
 ### Adding a migration
 
-Every model change needs a migration for **both** providers. Run from this directory; `--context` is required because the project has two contexts:
+Every model change needs a migration for **both** providers. Run from this directory; `--context` is required because the project has two contexts, and each command names its provider after `--`:
 
 ```powershell
-dotnet ef migrations add <Name> --context QuoteDbContext
+dotnet ef migrations add <Name> --context QuoteDbContext -- --Database:Provider=Sqlite
 dotnet ef migrations add <Name> --context SqlServerQuoteDbContext --output-dir Migrations/SqlServer --namespace QuotesApi.Migrations.SqlServer `
-  -- --Database:Provider=SqlServer --ConnectionStrings:DefaultConnection=Server=design-time-only
+  -- --Database:Provider=SqlServer "--ConnectionStrings:DefaultConnection=Server=design-time-only;Database=QuotesApiDesignTime"
 ```
 
-The SQL Server command passes the provider as application arguments; `migrations add` does not connect, so the placeholder server name is never used and no credentials are needed. Move the generated `SqlServerQuoteDbContextModelSnapshot.cs` into `Migrations/SqlServer/` if the tools place it elsewhere. There is deliberately no `IDesignTimeDbContextFactory`: the interface is covariant, so a factory for `SqlServerQuoteDbContext` would also be used for `--context QuoteDbContext` and put SQLite migrations into the SQL Server set. `DatabaseMigrationTests` (SQLite) and `Quotes.Tests.SqlServer` fail when a provider has pending model changes or migrations.
+The arguments after `--` reach the application's configuration and win over environment variables and User Secrets. That is why the SQLite command names its provider too: with `Database__Provider=SqlServer` set on the machine and no argument, `--context QuoteDbContext` resolves the SQL Server context (checked with `dotnet ef dbcontext info`). `migrations add` does not connect, so the placeholder server and database names are never used and no credentials are needed. Quote the connection-string argument in PowerShell, because `;` separates statements. Move the generated `SqlServerQuoteDbContextModelSnapshot.cs` into `Migrations/SqlServer/` if the tools place it elsewhere. There is deliberately no `IDesignTimeDbContextFactory`: the interface is covariant, so a factory for `SqlServerQuoteDbContext` would also be used for `--context QuoteDbContext` and put SQLite migrations into the SQL Server set. `DatabaseProviderRegistrationTests` (no Docker needed) fails when either provider has pending model changes, and `Quotes.Tests.SqlServer` checks the SQL Server migrations against a real server.
 
 ## Run locally with a temporary database
 
@@ -370,6 +370,7 @@ How the integration tests authenticate:
 - The test user is inserted with a BCrypt work factor of 4 to keep the tests fast. BCrypt stores the work factor inside the hash, so the login code is the same as in production.
 - Login happens before any test arms the cancellation interceptor or the concurrent-save gate, so it does not affect those tests.
 - Each migration test migrates to an exact migration name, so a later migration does not change what an older test checks.
+- `QuotesApiFactory` pins `Database:Provider=Sqlite` and its own connection string with `UseSetting`, because the provider is read while services are registered, before the factory removes environment variables and User Secrets. A developer's `Database__Provider=SqlServer` therefore cannot redirect the SQLite tests (`SqliteProviderIsolationTests`).
 - Each test gets its own `QuotesApiFactory` and its own database. By default it is `Data Source=quotes-<guid>;Mode=Memory;Cache=Shared;Pooling=False`: the name is unique per factory, every `DbContext` opens its own connection, and a keep-alive connection opened before startup keeps the database alive until the factory is disposed (SQLite deletes a named in-memory database when its last connection closes). Tests that check SQLite's file write lock or concurrent writers use `[FileDatabase("reason")]` and a temporary file, because shared-cache in-memory databases lock per table (`SQLITE_LOCKED`) rather than per database file (`SQLITE_BUSY`) as production does. The migration upgrade tests use their own `DbContext` and temporary file, not the factory.
 
 Build everything (including `Quotes.Tests.SqlServer`, which compiles without Docker) and run the three Docker-free projects from the repository root. These are the commands CI's `build-and-test` job runs:
