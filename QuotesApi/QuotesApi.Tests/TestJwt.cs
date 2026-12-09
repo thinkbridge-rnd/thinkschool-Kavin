@@ -40,6 +40,53 @@ internal static class TestJwt
         });
     }
 
+    public const string DefaultEntraScope = "Quotes.Write";
+
+    // Builds an access token shaped like an Entra ID v2 token, signed with the
+    // factory's in-memory RSA key. By default it is a delegated token with the
+    // Quotes.Write scope that the API accepts; each test changes one thing.
+    // Pass scopes: null for an application token (no "scp" claim).
+    // nbf = now + notBeforeOffset and exp = now + lifetime (both from the clock's "now").
+    public static string CreateEntra(
+        QuotesApiFactory factory,
+        string? scopes = DefaultEntraScope,
+        string[]? roles = null,
+        string issuer = QuotesApiFactory.EntraIssuer,
+        string audience = QuotesApiFactory.EntraClientId,
+        string? tenantId = QuotesApiFactory.EntraTenantId,
+        string? version = "2.0",
+        SecurityKey? key = null,
+        string algorithm = SecurityAlgorithms.RsaSha256,
+        TimeSpan? notBeforeOffset = null,
+        TimeSpan? lifetime = null,
+        bool includeExpiry = true)
+    {
+        var now = factory.Clock.UtcNow.UtcDateTime;
+        var handler = new JsonWebTokenHandler { SetDefaultTimesOnTokenCreation = false };
+
+        var claims = new Dictionary<string, object>
+        {
+            ["sub"] = "entra-subject",
+            ["oid"] = "00000000-0000-4000-8000-0000000000aa",
+            ["azp"] = "00000000-0000-4000-8000-0000000000bb"
+        };
+        if (tenantId is not null) claims["tid"] = tenantId;
+        if (version is not null) claims["ver"] = version;
+        if (scopes is not null) claims["scp"] = scopes;
+        if (roles is not null) claims["roles"] = roles;
+
+        return handler.CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = issuer,
+            Audience = audience,
+            Claims = claims,
+            IssuedAt = now,
+            NotBefore = now + (notBeforeOffset ?? TimeSpan.Zero),
+            Expires = includeExpiry ? now + (lifetime ?? TimeSpan.FromHours(1)) : null,
+            SigningCredentials = new SigningCredentials(key ?? factory.EntraSigningKey, algorithm)
+        });
+    }
+
     // Builds the token by hand, for shapes the library refuses to create:
     // "alg":"none" with no signature, or an expiry before the not-before time.
     public static string CreateRaw(Dictionary<string, object> payload, byte[]? hs256Key)

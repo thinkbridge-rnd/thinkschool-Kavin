@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -14,7 +15,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
 using QuotesApi.Data;
+using QuotesApi.Extensions;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -27,6 +32,12 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     public const string Issuer = "quotes-api-tests";
     public const string Audience = "quotes-api-tests-clients";
     public const string TestUserEmail = "tester@example.test";
+
+    // A made-up Entra tenant and API app registration. Not real IDs.
+    public const string EntraTenantId = "0d1e2f3a-4b5c-4d6e-8f70-112233445566";
+    public const string EntraClientId = "9a8b7c6d-5e4f-4a3b-9c2d-1e0f99887766";
+    public const string EntraIssuer = $"https://login.microsoftonline.com/{EntraTenantId}/v2.0";
+    public const string EntraKeyId = "test-entra-signing-key";
 
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"QuotesApi.Tests-{Guid.NewGuid():N}.db");
     private readonly ConcurrentSaveGate _saveGate = new();
@@ -53,6 +64,18 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     public string TestUserPassword { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
     public CapturingLoggerProvider Logs { get; } = new();
 
+    // Stands in for Entra's signing key. Created per factory; the private key
+    // never leaves memory.
+    public RsaSecurityKey EntraSigningKey { get; } = new(RSA.Create(2048)) { KeyId = EntraKeyId };
+
+    // Entra ID is on by default, so every test (including the Day 2 ones) runs with
+    // both schemes active. Set false to test the internal-only configuration.
+    public bool EntraEnabled { get; init; } = true;
+
+    // Replaces individual EntraId:* settings, for startup-validation tests.
+    public IReadOnlyDictionary<string, string?> EntraSettingOverrides { get; init; } =
+        new Dictionary<string, string?>();
+
     // Sends every log message, at every level, to Logs.
     public bool CaptureAllLogs { get; init; }
 
@@ -68,7 +91,12 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
             ["Jwt:Audience"] = Audience,
             ["Jwt:AccessTokenMinutes"] = "15",
             ["Jwt:SigningKey"] = _signingKeySetting
-        }));
+        }).AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["EntraId:Enabled"] = EntraEnabled ? "true" : "false",
+            ["EntraId:TenantId"] = EntraTenantId,
+            ["EntraId:ClientId"] = EntraClientId
+        }).AddInMemoryCollection(EntraSettingOverrides));
 
         if (CaptureAllLogs)
         {
@@ -81,6 +109,17 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
         {
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
+
+            // Instead of downloading Entra's metadata and keys over the network, the
+            // Entra handler gets them from memory. Runs after JwtBearer's own
+            // post-configuration, so it replaces the network-backed manager.
+            services.PostConfigure<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme, options =>
+            {
+                var metadata = new OpenIdConnectConfiguration { Issuer = EntraIssuer };
+                metadata.SigningKeys.Add(EntraSigningKey);
+                options.Configuration = metadata;
+                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(metadata);
+            });
 
             services.RemoveAll<IDbContextOptionsConfiguration<QuoteDbContext>>();
             var connection = new SqliteConnectionStringBuilder
@@ -156,6 +195,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     {
         await base.DisposeAsync();
         _testUserLock.Dispose();
+        EntraSigningKey.Rsa.Dispose();
         File.Delete(_databasePath);
     }
 

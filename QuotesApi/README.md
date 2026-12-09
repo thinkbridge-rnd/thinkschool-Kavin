@@ -42,6 +42,8 @@ Domain rule violations, including adding a quote already present in the collecti
 
 ## Authentication
 
+> **Day 3: Microsoft Entra ID.** `POST` and `DELETE /api/quotes` also accept Entra ID v2 access tokens with the `Quotes.Write` permission, next to the internal JWT described below. Design, Azure Portal setup, configuration and verification: [Day3/piece1/README.md](../Day3/piece1/README.md).
+
 | Request | JSON body | Success |
 | --- | --- | --- |
 | `POST /api/auth/login` | `{"email":"you@example.com","password":"..."}` | `200 OK` with `{"access_token":"...","refresh_token":"...","expires_in":900}` |
@@ -326,6 +328,7 @@ For this run, the token lifetime was temporarily set to 60 seconds and the reque
 
 There are two test projects. `QuotesApi.slnx` in the repository root contains the API and both test projects.
 The Release suite has 147 passing tests: the 119 tests from the JWT step and 28 refresh-token tests (20 integration tests in `RefreshTokenApiTests`, 1 migration test in `RefreshTokenMigrationTests` and 7 domain tests in `Tests.Domain/RefreshTokenTests`).
+Day 3 added the Entra ID tests (`EntraAuthTests`, `UnvalidatedJwtReaderTests`); see [Day3/piece1/README.md](../Day3/piece1/README.md#tests) for the current counts.
 
 | Project | What it tests | Uses |
 | --- | --- | --- |

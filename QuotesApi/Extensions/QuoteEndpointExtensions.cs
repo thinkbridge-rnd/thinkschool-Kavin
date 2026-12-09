@@ -1,3 +1,4 @@
+using QuotesApi.Authorization;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 
@@ -53,7 +54,7 @@ public static class QuoteEndpointExtensions
             return Results.Ok(QuoteResponse.From(quote));
         });
 
-        // POST create a quote (requires a valid access token)
+        // POST create a quote (internal token, or Entra token with Quotes.Write)
         group.MapPost("/", async (
             CreateQuoteRequest request,
             IQuoteRepository repository,
@@ -79,9 +80,9 @@ public static class QuoteEndpointExtensions
             return Results.Created(
                 $"/api/quotes/{quote.Id}", QuoteResponse.From(quote));
         })
-        .RequireAuthorization();
+        .RequireAuthorization(AuthorizationPolicies.QuotesWrite);
 
-        // DELETE quote by ID (requires a valid access token)
+        // DELETE quote by ID (internal token, or Entra token with Quotes.Write)
         group.MapDelete("/{id:int}", async (
             int id,
             IQuoteRepository repository,
@@ -94,7 +95,7 @@ public static class QuoteEndpointExtensions
 
             return Results.NoContent();
         })
-        .RequireAuthorization();
+        .RequireAuthorization(AuthorizationPolicies.QuotesWrite);
 
         return app;
     }
