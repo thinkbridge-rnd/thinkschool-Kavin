@@ -114,6 +114,40 @@ public sealed class JwtLifetimeValidatorTests
             act.Should().Throw<SecurityTokenExpiredException>().Which.Expires.Should().Be(expires);
     }
 
+    [Theory]
+    [InlineData(0, -1, "NotYetValid")]  // before the instant: not valid yet
+    [InlineData(0, 0, "Expired")]       // at the instant: expiry is exclusive
+    [InlineData(0, 1, "Expired")]       // after the instant
+    [InlineData(120, 0, "Valid")]       // within the skew on both sides
+    [InlineData(120, 121, "Expired")]   // beyond the skew after expiry
+    public void Validate_NotBeforeEqualToExpiry_IsNotAStructuralErrorAndFollowsTheClockRules(
+        int skewSeconds, int nowOffsetSeconds, string expected)
+    {
+        // Arrange: nbf == exp passes the "nbf after exp" check (strictly greater)
+        var instant = Now.UtcDateTime;
+        var clock = Substitute.For<IClock>();
+        clock.UtcNow.Returns(Now.AddSeconds(nowOffsetSeconds));
+        var parameters = new TokenValidationParameters { ClockSkew = TimeSpan.FromSeconds(skewSeconds) };
+
+        // Act
+        var act = () => JwtLifetimeValidator.Validate(instant, instant, parameters, clock);
+
+        // Assert
+        act.Should().NotThrow<SecurityTokenInvalidLifetimeException>();
+        switch (expected)
+        {
+            case "Valid":
+                act.Should().NotThrow();
+                break;
+            case "NotYetValid":
+                act.Should().Throw<SecurityTokenNotYetValidException>();
+                break;
+            default:
+                act.Should().Throw<SecurityTokenExpiredException>();
+                break;
+        }
+    }
+
     [Fact]
     public void Validate_ClockMovesPastExpiry_RejectsATokenItAcceptedBefore()
     {

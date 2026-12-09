@@ -26,9 +26,9 @@ QuotesApi.slnx
     │   ├── Models/
     │   │   └── QuoteTests.cs            Quote.Create + Quote           (31 tests; moved from Tests.Domain + 3 new)
     │   └── Services/
-    │       ├── JwtLifetimeValidatorTests.cs   JwtLifetimeValidator    (13 tests)
+    │       ├── JwtLifetimeValidatorTests.cs   JwtLifetimeValidator    (18 tests)
     │       ├── PasswordHasherTests.cs         PasswordHasher          (15 tests)
-    │       ├── RefreshTokenServiceTests.cs    RefreshTokenService     (14 tests)
+    │       ├── RefreshTokenServiceTests.cs    RefreshTokenService     (16 tests)
     │       └── TokenServiceTests.cs           TokenService            (11 tests)
     ├── Tests.Domain/                    existing in-memory domain tests (Collection, Result, User, RefreshToken, PasswordHasher)
     └── QuotesApi.Tests/                 existing integration tests (WebApplicationFactory + SQLite)
@@ -76,7 +76,7 @@ Every test has three explicit sections, each marked with a comment:
 - **Act**: perform exactly one behaviour (one call, or for an exception test, build the delegate `var act = () => ...`).
 - **Assert**: check the result with Fluent Assertions and the interactions with NSubstitute.
 
-An automated check over the test sources confirmed that all 53 test methods have the three comments in this order and follow the naming convention.
+An automated check over the test sources confirmed that all 56 test methods have the three comments in this order and follow the naming convention.
 
 ## 5. Naming convention
 
@@ -93,7 +93,7 @@ An automated check over the test sources confirmed that all 53 test methods have
 | A. Validators | Valid input | `JwtLifetimeValidatorTests.Validate_TokenWithinItsLifetime_ReturnsTrue`, `QuoteTests.Create_ValidInput_ReturnsActiveQuote` |
 | | Null, empty, whitespace | `QuoteTests.Create_MissingAuthor_ReturnsAuthorRequiredError` and `…MissingText…` (null, "", whitespace), `QuoteTests.Create_MissingOwner_ThrowsArgumentException`, `PasswordHasherTests.Hash_MissingPassword_ThrowsArgumentException`, `…Verify_MissingPassword_ThrowsArgumentException`, `JwtLifetimeValidatorTests.Validate_NoExpiry_ThrowsNoExpirationWithoutReadingTheClock` |
 | | Boundaries | `PasswordHasherTests.IsWithinLengthLimit_PasswordOfGivenUtf8Size_ReturnsExpected` (72/73 bytes with 1-, 2-, 3- and 4-byte characters), `JwtLifetimeValidatorTests.Validate_ExpiryRelativeToNow_IsExclusiveAndHonoursClockSkew`, `…Validate_NotBeforeRelativeToNow_HonoursClockSkew`, `QuoteTests` 1/200/201 and 1/1000/1001 characters, owner 100/101 |
-| | Invalid values | `JwtLifetimeValidatorTests.Validate_NotBeforeAfterExpiry_ThrowsInvalidLifetimeWithBothTimes`, `PasswordHasherTests.Hash_PasswordOver72Utf8Bytes_ThrowsBeforeHashing`, `…Verify_PasswordOver72Utf8Bytes_ThrowsInsteadOfComparingATruncatedPassword` |
+| | Invalid values | `JwtLifetimeValidatorTests.Validate_NotBeforeAfterExpiry_ThrowsInvalidLifetimeWithBothTimes`, `…Validate_NotBeforeEqualToExpiry_IsNotAStructuralErrorAndFollowsTheClockRules` (nbf == exp is allowed structurally, then follows the clock rules: 5 cases), `PasswordHasherTests.Hash_PasswordOver72Utf8Bytes_ThrowsBeforeHashing`, `…Verify_PasswordOver72Utf8Bytes_ThrowsInsteadOfComparingATruncatedPassword` |
 | | Multiple failures | `QuoteTests.Create_BothFieldsInvalid_ReturnsBothErrors`, `QuoteTests.Create_AuthorTooLongAndTextMissing_ReturnsBothErrorsInFieldOrder` |
 | B. `Quote.Create` | Success | `Create_ValidInput_ReturnsActiveQuote`, `Create_PaddedAuthorAndText_TrimsBoth`, `Create_OneCharacterAuthorAndText_Succeeds`, `Create_MaximumLengthAuthorAndText_Succeeds`, `Create_MaximumLengthAfterTrimming_Succeeds` |
 | | Every failure mode | author missing / too long, text missing / too long, both, owner missing / too long (exception, checked first), `Value_FailedResult_ThrowsInvalidOperationException` |
@@ -103,7 +103,7 @@ An automated check over the test sources confirmed that all 53 test methods have
 | | Reuse of a rotated token | `RotateAsync_AlreadyRotatedToken_RevokesTheWholeFamilyAndReturnsNull`, `RotateAsync_AlreadyRotatedToken_LogsASecurityEventWithoutTokensOrHashes` |
 | | Family revocation | the two above, plus `RotateAsync_ExpiredButAlreadyRotatedToken_StillRevokesTheFamily`, `RotateAsync_ConcurrencyConflictThenTokenReplacedMeanwhile_DetectsReuseOnTheRetry` |
 | | Expired or revoked tokens | `RotateAsync_TokenAtTheExpiryBoundary_RotatesOnlyBeforeExpiry` (2 cases), `RotateAsync_ExpiredToken_ReturnsNullWithoutRevokingTheFamily`, `RotateAsync_TokenRevokedByLogout_ReturnsNullWithoutRevokingTheFamily`, `RotateAsync_UnknownToken_ReturnsNullAndWritesNothing` |
-| | Dependency interactions | every test above checks `Add`, `SaveChangesAsync`, `CommitAsync`, `GetFamilyAsync` with `Received`/`DidNotReceive`; `RotateAsync_ConcurrencyConflictThenTokenStillActive_RollsBackRereadsAndRotates` checks `RollbackAsync`, `DiscardChanges` and two transactions; `RevokeAsync_ActiveToken_RevokesItAtTheCurrentTimeAndCommits`, `RevokeAsync_UnknownOrAlreadyRevokedToken_WritesNothing` |
+| | Dependency interactions | every test above checks `Add`, `SaveChangesAsync`, `CommitAsync`, `GetFamilyAsync` with `Received`/`DidNotReceive`; `RotateAsync_ConcurrencyConflictThenTokenStillActive_RollsBackRereadsAndRotates` checks `RollbackAsync`, `DiscardChanges` and two transactions; `RotateAsync_ConcurrencyConflictOnTheRetryToo_PropagatesAfterRollingBackBothTransactions` checks that a second conflict propagates after both transactions are rolled back and disposed (one retry only); `RevokeAsync_ActiveToken_RevokesItAtTheCurrentTimeAndCommits`, `RevokeAsync_AlreadyRevokedToken_KeepsOriginalRevocationAndWritesNothing`, `RevokeAsync_UnknownToken_WritesNothing` |
 | D. `IClock` | Substituted clock, deterministic | every clock-dependent test uses `Substitute.For<IClock>()` returning fixed instants |
 | | Expiry boundaries | `JwtLifetimeValidatorTests.Validate_ExpiryRelativeToNow_IsExclusiveAndHonoursClockSkew`, `RefreshTokenServiceTests.RotateAsync_TokenAtTheExpiryBoundary_RotatesOnlyBeforeExpiry` |
 | | Time moving | `JwtLifetimeValidatorTests.Validate_ClockMovesPastExpiry_RejectsATokenItAcceptedBefore`, `TokenServiceTests.CreateAccessToken_ClockAdvancedBetweenCalls_EachTokenUsesTheTimeItWasIssued` (clock returns successive values) |
@@ -114,7 +114,7 @@ No test uses `Thread.Sleep`, `Task.Delay`, `DateTime.Now`/`UtcNow`, a database, 
 
 **Why `RefreshTokenService` needed no production change.** It depends on `IRefreshTokenRepository`, whose `BeginWriteTransactionAsync` returns EF Core's `IDbContextTransaction` **interface**; together with `IClock` and `ILogger<T>`, everything it touches can be substituted. The tests therefore exercise the real decision code (reuse check before expiry, family revocation, rollback and re-read on `DbUpdateConcurrencyException`) without mocking `DbSet` and without extracting a new component. Whether the transaction really holds SQLite's write lock, and what two truly concurrent requests do, is database behaviour and remains covered by the integration tests (`RefreshTokenApiTests.WriteTransaction_HoldsTheSqliteWriteLockBeforeTheTokenIsRead`, `…ConcurrentRefreshes_WithTheSameToken_…`).
 
-**Mutation check.** To show the tests detect real regressions, nine production rules were broken one at a time (each file restored afterwards) and the unit project was run:
+**Mutation check.** To show the tests detect real regressions, production rules were broken one at a time (each file restored afterwards) and the unit project was run:
 
 | Mutant | Failing unit tests |
 | --- | --- |
@@ -127,6 +127,8 @@ No test uses `Thread.Sleep`, `Task.Delay`, `DateTime.Now`/`UtcNow`, a database, 
 | Password limit counted in characters instead of UTF-8 bytes | 4 |
 | Author limit off by one | 2 |
 | No fresh read (`DiscardChanges`) after a concurrency conflict | 2 |
+| No rollback when a conflict occurs (added with the review corrections) | 2 |
+| `nbf == exp` treated as a structural error (`>=` instead of `>`; added with the review corrections) | 5 |
 
 ## 7. Three sample tests
 
@@ -226,19 +228,19 @@ dotnet build QuotesApi.slnx -c Release --no-restore
 dotnet test QuotesApi/Quotes.Tests.Unit/Quotes.Tests.Unit.csproj -c Release --no-build
     Test run for C:\Users\Kavin\thinkschool-kavin\QuotesApi\Quotes.Tests.Unit\bin\Release\net10.0\Quotes.Tests.Unit.dll (.NETCoreApp,Version=v10.0)
     A total of 1 test files matched the specified pattern.
-    Passed!  - Failed:     0, Passed:    84, Skipped:     0, Total:    84, Duration: 200 ms - Quotes.Tests.Unit.dll (net10.0)
+    Passed!  - Failed:     0, Passed:    91, Skipped:     0, Total:    91, Duration: 215 ms - Quotes.Tests.Unit.dll (net10.0)
 ```
 
 | Measure | Value |
 | --- | --- |
-| Total | 84 |
-| Passed | 84 |
+| Total | 91 |
+| Passed | 91 |
 | Failed | 0 |
 | Skipped | 0 |
-| Test execution duration (reported by the runner) | 200 ms |
-| Overall command duration (wall clock, measured around `dotnet test`) | 3.23 s |
+| Test execution duration (reported by the runner) | 215 ms |
+| Overall command duration (wall clock, measured around `dotnet test`) | 2.81 s |
 
-Per class (xUnit runner, `-class`): `QuoteTests` 31, `JwtLifetimeValidatorTests` 13, `PasswordHasherTests` 15, `RefreshTokenServiceTests` 14, `TokenServiceTests` 11.
+Per class (xUnit runner, `-class`): `QuoteTests` 31, `JwtLifetimeValidatorTests` 18, `PasswordHasherTests` 15, `RefreshTokenServiceTests` 16, `TokenServiceTests` 11.
 
 ## 9. Complete solution test results
 
@@ -246,12 +248,12 @@ Same day, with the CI workflow's test command:
 
 ```
 dotnet test QuotesApi.slnx --configuration Release --no-build --logger "trx;LogFilePrefix=test-results" --results-directory <temp> --blame-hang-timeout 5m --blame-hang-dump-type none
-    Passed!  - Failed: 0, Passed:  84, Skipped: 0, Total:  84, Duration: 262 ms - Quotes.Tests.Unit.dll (net10.0)
+    Passed!  - Failed: 0, Passed:  91, Skipped: 0, Total:  91, Duration: 270 ms - Quotes.Tests.Unit.dll (net10.0)
     Passed!  - Failed: 0, Passed:  26, Skipped: 0, Total:  26, Duration: 1 s    - Tests.Domain.dll (net10.0)
-    Passed!  - Failed: 0, Passed: 337, Skipped: 0, Total: 337, Duration: 24 s   - QuotesApi.Tests.dll (net10.0)
+    Passed!  - Failed: 0, Passed: 337, Skipped: 0, Total: 337, Duration: 23 s   - QuotesApi.Tests.dll (net10.0)
 ```
 
-**447 tests, all passed** (exit code 0, 29.2 s wall clock, three TRX files). Before this piece: 391 (54 domain + 337 API). Change: +56 new unit tests; 28 test cases moved from `Tests.Domain` (54 → 26) to `Quotes.Tests.Unit`; integration tests unchanged (337).
+**454 tests, all passed** (exit code 0, 27.39 s wall clock, three TRX files). Before this piece: 391 (54 domain + 337 API). Change: +63 new unit tests; 28 test cases moved from `Tests.Domain` (54 → 26) to `Quotes.Tests.Unit`; integration tests unchanged (337).
 
 **CI.** `.github/workflows/ci.yml` runs `dotnet test QuotesApi.slnx`, and `Quotes.Tests.Unit` is now listed in `QuotesApi.slnx`, so CI discovers and runs it without any workflow change (locally the same command produced one TRX file per test project, three in total). The workflow was not changed. It has **not yet run on GitHub** for this branch (not pushed).
 
@@ -261,7 +263,7 @@ dotnet test QuotesApi.slnx --configuration Release --no-build --logger "trx;LogF
 | --- | --- | --- |
 | Scope | One class; collaborators substituted | The whole app: routing, JwtBearer, policies, EF Core, SQLite |
 | Dependencies | `Substitute.For<IClock>()`, substituted repository and transaction | Real repositories, a temporary SQLite file, `WebApplicationFactory`, `FakeClock` |
-| Speed | 84 tests in 200 ms | 337 tests in about 24 s |
+| Speed | 91 tests in 215 ms | 337 tests in about 23 s |
 | Finds | Wrong decisions and boundaries (exclusive expiry, reuse before expiry, byte vs character limits) | Wrong wiring and real-world behaviour (a policy not applied, a migration losing data, a transaction not holding the lock, HTTP status codes) |
 | Cannot find | Whether the parts are connected, SQL behaviour, concurrency in a real database | Pinpointing which rule broke; every branch is slow and awkward to reach over HTTP |
 
@@ -272,7 +274,7 @@ They complement each other; neither replaces the other. For example, `RefreshTok
 - **Design for testability pays off later.** Because `RefreshTokenService` depends on interfaces (including EF Core's `IDbContextTransaction`) and on `IClock`, its most security-sensitive logic could be unit-tested without touching production code or mocking `DbSet`.
 - **Substituting the clock makes time a test input.** `clock.UtcNow.Returns(first, second)` moves time between two calls instantly and deterministically; boundaries such as "exactly at expiry" become one `InlineData` row.
 - **Interaction checks document intent.** `DidNotReceive().GetFamilyAsync(...)` on an expired token says, in code, that expiry alone must not revoke a session.
-- **Tests must be shown to fail.** The mutation check found every injected bug; without it, 84 green tests would only prove the tests run.
+- **Tests must be shown to fail.** The mutation check found every injected bug; without it, green tests would only prove the tests run.
 - **Move, do not copy.** Moving `QuoteTests` kept one source of truth and preserved its assertions instead of creating two drifting copies.
 - **Licences are part of choosing a package.** Fluent Assertions 8 changed to a commercial licence, so the repository's 7.x line was kept.
 
@@ -295,7 +297,21 @@ They complement each other; neither replaces the other. For example, `RefreshTok
 
 - **No dedicated validator classes exist**; the inline request checks in the login, refresh and logout endpoints are only covered by integration tests.
 - **The SQLite write lock and true concurrency** are not unit-testable; the unit tests simulate a concurrency conflict with a substituted `SaveChangesAsync`, and the real behaviour stays covered by integration tests.
-- **Two test-only reflection steps**: `User.Id` and `RefreshToken.User` have private setters (EF Core sets them), so tests set them through reflection to represent a loaded entity. Renaming either property breaks those helpers at runtime, not at compile time.
+- **Two test-only reflection steps**: `User.Id` and `RefreshToken.User` have private setters (EF Core sets them), so tests set them through reflection to represent a loaded entity. The helpers look the properties up with `nameof`, so renaming either property is caught at compile time; removing the setter or changing its accessibility in a way reflection cannot use would only fail at runtime (the helpers would throw when the tests run).
 - **Logger interaction** is checked through `ReceivedCalls()`, because `LogWarning` is an extension method over the generic `ILogger.Log<TState>`; the check depends on the message format.
 - **`Tests.Domain` and `Quotes.Tests.Unit` both contain unit tests.** Only `QuoteTests` was moved; consolidating the remaining domain tests would be a separate change.
 - **CI has not run this branch on GitHub yet** (not pushed).
+
+## Review corrections
+
+A Copilot review of `f10c7ff` reported 0 Critical, 0 High, 0 Medium and 6 Low findings. Independent PowerShell verification of `f10c7ff` (reported by the reviewer): Release build succeeded in 4.6 s; unit tests 84 passed, 0 failed, 0 skipped, 181 ms execution, 2.5056775 s command; complete solution 447 passed, 0 failed, 0 skipped, 25.1 s.
+
+| Finding | Correction |
+| --- | --- |
+| L1 | `RevokeAsync_UnknownOrAlreadyRevokedToken_WritesNothing` acted twice in one test. Split into `RevokeAsync_AlreadyRevokedToken_KeepsOriginalRevocationAndWritesNothing` and `RevokeAsync_UnknownToken_WritesNothing`, each with its own Arrange, Act and Assert; every original assertion is kept (the unknown-token test also checks the hashed lookup). |
+| L2 | Section 13 wrongly said renaming `User.Id` or `RefreshToken.User` fails only at runtime. The helpers use `nameof`, so a rename fails at compile time; only removing or changing the setter fails at runtime. |
+| L3, L4 | Left unchanged as optional improvements, as decided in the review; no dependencies or production refactoring were added for them. |
+| L5 | Added `JwtLifetimeValidatorTests.Validate_NotBeforeEqualToExpiry_IsNotAStructuralErrorAndFollowsTheClockRules` (5 cases). The structural check is strictly `nbf > exp`, so `nbf == exp` is not an invalid lifetime; the outcome then depends on the clock: with no skew it is not yet valid before that instant and expired at or after it (expiry is exclusive), so it is never accepted; with 120 s skew it is accepted at that instant and expired 121 s later. |
+| L6 | Added `RefreshTokenServiceTests.RotateAsync_ConcurrencyConflictOnTheRetryToo_PropagatesAfterRollingBackBothTransactions`. As implemented, `RotateAsync` retries exactly once: a second `DbUpdateConcurrencyException` propagates to the caller, both transactions are rolled back (`RollbackAsync(CancellationToken.None)`) and disposed, neither is committed, and `DiscardChanges` is called once. |
+
+Both new behaviour tests were shown to fail against a matching production mutant (table in section 6); production code is unchanged. Results after the corrections: 91 unit tests (215 ms execution, 2.81 s command) and 454 tests in the complete solution, all passing (sections 8 and 9).

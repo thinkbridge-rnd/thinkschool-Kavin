@@ -326,6 +326,38 @@ public sealed class RefreshTokenServiceTests
         await secondTransaction.Received(1).CommitAsync(Ct);
     }
 
+    [Fact]
+    public async Task RotateAsync_ConcurrencyConflictOnTheRetryToo_PropagatesAfterRollingBackBothTransactions()
+    {
+        // Arrange: both attempts conflict; the service retries exactly once
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var firstTransaction = Substitute.For<IDbContextTransaction>();
+        var secondTransaction = Substitute.For<IDbContextTransaction>();
+        repository.BeginWriteTransactionAsync(Ct).Returns(firstTransaction, secondTransaction);
+        var user = UserWithId(7);
+        repository.FindByTokenHashAsync(TokenService.HashRefreshToken("raw"), Ct).Returns(
+            TokenFor(user, "raw", expiresAt: Now.AddDays(1)),
+            TokenFor(user, "raw", expiresAt: Now.AddDays(1)));
+        repository.SaveChangesAsync(Ct).Returns(
+            _ => throw new DbUpdateConcurrencyException("First conflict."),
+            _ => throw new DbUpdateConcurrencyException("Second conflict."));
+        var service = CreateService(repository, FixedClock(Now));
+
+        // Act
+        var act = () => service.RotateAsync("raw", Ct);
+
+        // Assert
+        await act.Should().ThrowAsync<DbUpdateConcurrencyException>().WithMessage("Second conflict.");
+        await firstTransaction.Received(1).RollbackAsync(CancellationToken.None);
+        await secondTransaction.Received(1).RollbackAsync(CancellationToken.None);
+        await firstTransaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+        await secondTransaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+        await firstTransaction.Received(1).DisposeAsync();
+        await secondTransaction.Received(1).DisposeAsync();
+        repository.Received(1).DiscardChanges();
+        await repository.Received(2).BeginWriteTransactionAsync(Ct);
+    }
+
     // ---- RevokeAsync (logout) ----
 
     [Fact]
@@ -350,7 +382,7 @@ public sealed class RefreshTokenServiceTests
     }
 
     [Fact]
-    public async Task RevokeAsync_UnknownOrAlreadyRevokedToken_WritesNothing()
+    public async Task RevokeAsync_AlreadyRevokedToken_KeepsOriginalRevocationAndWritesNothing()
     {
         // Arrange
         var repository = Substitute.For<IRefreshTokenRepository>();
@@ -360,15 +392,32 @@ public sealed class RefreshTokenServiceTests
         var revokedAt = Now.AddMinutes(-1);
         revoked.Revoke(revokedAt);
         repository.FindByTokenHashAsync(TokenService.HashRefreshToken("raw-revoked"), Ct).Returns(revoked);
-        repository.FindByTokenHashAsync(TokenService.HashRefreshToken("raw-unknown"), Ct).Returns((RefreshToken?)null);
         var service = CreateService(repository, FixedClock(Now));
 
         // Act
         await service.RevokeAsync("raw-revoked", Ct);
-        await service.RevokeAsync("raw-unknown", Ct);
 
         // Assert
         revoked.RevokedAt.Should().Be(revokedAt);
+        await repository.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+        await transaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task RevokeAsync_UnknownToken_WritesNothing()
+    {
+        // Arrange
+        var repository = Substitute.For<IRefreshTokenRepository>();
+        var transaction = Substitute.For<IDbContextTransaction>();
+        repository.BeginWriteTransactionAsync(Ct).Returns(transaction);
+        repository.FindByTokenHashAsync(TokenService.HashRefreshToken("raw-unknown"), Ct).Returns((RefreshToken?)null);
+        var service = CreateService(repository, FixedClock(Now));
+
+        // Act
+        await service.RevokeAsync("raw-unknown", Ct);
+
+        // Assert
+        await repository.Received(1).FindByTokenHashAsync(TokenService.HashRefreshToken("raw-unknown"), Ct);
         await repository.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
         await transaction.DidNotReceive().CommitAsync(Arg.Any<CancellationToken>());
     }
