@@ -113,6 +113,95 @@ public sealed class CollectionOwnerMigrationTests : IDisposable
         Assert.Equal(rowsBefore, await ReadRowsAsync(includeCollectionOwner: false));
     }
 
+    // ---- Interrupted migrations ----
+
+    [Fact]
+    public async Task InterruptedAfterTheCopy_LeftoverTempTable_IsDiscarded_AndTheOriginalDataWins()
+    {
+        // State after an interruption between the copy transaction and the swap: the
+        // original table is untouched and a temp table is left behind. The leftover is
+        // deliberately stale (one row, wrong name) to prove it is never used as data.
+        await SeedBeforeMigrationAsync();
+        var rowsBefore = await ReadRowsAsync(includeCollectionOwner: false);
+        await using (var db = CreateContext())
+        {
+            await db.Database.ExecuteSqlAsync($"""
+                CREATE TABLE "ef_temp_Collections" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_Collections" PRIMARY KEY AUTOINCREMENT,
+                    "Name" TEXT NOT NULL, "OwnerId" TEXT NULL, "Version" TEXT NOT NULL);
+                INSERT INTO "ef_temp_Collections" ("Id", "Name", "OwnerId", "Version")
+                VALUES (1, 'Stale partial copy', 'internal:999', '00000000-0000-0000-0000-000000000000');
+                """, Ct);
+        }
+
+        await MigrateToAsync(SecureCollectionOwnerMigration);
+
+        Assert.Equal(rowsBefore, await ReadRowsAsync(includeCollectionOwner: false));
+        Assert.False(await TableExistsAsync("ef_temp_Collections"));
+        await using (var db = CreateContext())
+        {
+            var owners = await db.Database.SqlQuery<string?>($"SELECT OwnerId AS Value FROM Collections ORDER BY Id").ToListAsync(Ct);
+            Assert.Equal([null, null], owners);
+        }
+        Assert.Empty(await ForeignKeyViolationsAsync());
+    }
+
+    [Fact]
+    public async Task LeftoverTempTable_WithoutTheOriginalTable_IsNeverDropped()
+    {
+        // Not reachable through the migration itself (the drop and the rename commit
+        // together), but if the temp table were the only copy, the migration must stop
+        // instead of discarding it.
+        await SeedBeforeMigrationAsync();
+        await using (var db = CreateContext())
+            await db.Database.ExecuteSqlAsync($"ALTER TABLE \"Collections\" RENAME TO \"ef_temp_Collections\"", Ct);
+
+        await using (var db = CreateContext())
+        {
+            var error = await Assert.ThrowsAsync<SqliteException>(
+                () => db.GetService<IMigrator>().MigrateAsync(SecureCollectionOwnerMigration, Ct));
+            Assert.Contains("no such table: Collections", error.Message);
+            Assert.DoesNotContain(SecureCollectionOwnerMigration, await db.Database.GetAppliedMigrationsAsync(Ct));
+        }
+
+        await using (var db = CreateContext())
+        {
+            var survivors = await db.Database.SqlQuery<string>(
+                $"SELECT Id || '|' || Name || '|' || Version AS Value FROM ef_temp_Collections ORDER BY Id").ToListAsync(Ct);
+            Assert.Equal(["1|Favourites|" + VersionA, "2|Second list|" + VersionB], survivors);
+        }
+    }
+
+    [Fact]
+    public async Task InterruptedAfterTheSwap_RunningTheMigrationAgain_KeepsEverything()
+    {
+        // State after an interruption between the swap and recording the migration:
+        // the rebuild is complete but EF Core will run the migration again.
+        await SeedBeforeMigrationAsync();
+        await MigrateToAsync(SecureCollectionOwnerMigration);
+        var rowsAfterFirstRun = await ReadRowsAsync(includeCollectionOwner: true);
+        var schemaAfterFirstRun = await ReadSchemaAsync();
+        await using (var db = CreateContext())
+            await db.Database.ExecuteSqlAsync(
+                $"DELETE FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = {SecureCollectionOwnerMigration}", Ct);
+
+        await MigrateToAsync(SecureCollectionOwnerMigration);
+
+        Assert.Equal(rowsAfterFirstRun, await ReadRowsAsync(includeCollectionOwner: true));
+        var schema = await ReadSchemaAsync();
+        Assert.Equal(schemaAfterFirstRun.Columns, schema.Columns);
+        Assert.Equal(schemaAfterFirstRun.Indexes, schema.Indexes);
+        Assert.Equal(schemaAfterFirstRun.ForeignKeys, schema.ForeignKeys);
+        Assert.False(await TableExistsAsync("ef_temp_Collections"));
+    }
+
+    private async Task<bool> TableExistsAsync(string name)
+    {
+        await using var db = CreateContext();
+        return await db.Database.SqlQuery<int>(
+            $"SELECT COUNT(*) AS Value FROM sqlite_master WHERE type = 'table' AND name = {name}").SingleAsync(Ct) == 1;
+    }
+
     // The database as it was before this change, with "existing" rows.
     private async Task SeedBeforeMigrationAsync()
     {

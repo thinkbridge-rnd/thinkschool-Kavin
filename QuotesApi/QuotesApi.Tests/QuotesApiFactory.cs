@@ -306,6 +306,8 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
     private TaskCompletionSource _completed = NewSignal();
     private TaskCompletionSource _continue = NewSignal();
     private int _armed;
+
+    private static readonly TimeSpan ContinueTimeout = TimeSpan.FromSeconds(30);
     private CancellationToken _observedToken;
 
     public Task Started => _started.Task;
@@ -341,7 +343,9 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
 
         try
         {
-            await _continue.Task.WaitAsync(cancellationToken);
+            // Bounded, so a test that never calls Continue() fails with a clear
+            // message instead of waiting forever.
+            await _continue.Task.WaitAsync(ContinueTimeout, cancellationToken);
             _completed.TrySetResult();
             return result;
         }
@@ -349,6 +353,12 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
         {
             _cancellationObserved.TrySetResult();
             throw;
+        }
+        catch (TimeoutException ex)
+        {
+            throw new TimeoutException(
+                $"The armed database command waited {ContinueTimeout.TotalSeconds:0} s for the test to call " +
+                $"{nameof(CommandCancellationInterceptor)}.{nameof(Continue)}() or cancel the request.", ex);
         }
     }
 

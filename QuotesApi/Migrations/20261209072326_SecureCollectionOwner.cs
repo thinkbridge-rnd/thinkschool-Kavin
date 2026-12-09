@@ -15,13 +15,31 @@ namespace QuotesApi.Migrations
         // is written by hand instead of AlterColumn because EF Core runs its own rebuild
         // at the END of the migration, after any custom SQL, which would copy the old
         // values first. The steps are the ones EF Core generates for a rebuild:
-        //   1. create the new table (same primary key, AUTOINCREMENT, columns, Version)
-        //   2. copy every row, with the owner chosen explicitly
+        //   1. check the original table exists, remove a copy left by an interrupted run,
+        //      create the new table (same primary key, AUTOINCREMENT, columns, Version)
+        //   2. copy every row, with the owner chosen explicitly (same transaction as 1)
         //   3. with foreign key checks off (PRAGMA cannot run inside a transaction),
         //      drop the old table and rename the new one, so CollectionItems rows are
         //      neither cascade-deleted nor re-checked; their foreign key refers to the
         //      table by name and keeps working.
         // Collections has no indexes besides its primary key.
+        //
+        // Interrupted migrations. Each step runs in its own transaction (EF Core commits
+        // before and reopens after the PRAGMA statements), and SQLite transactions are
+        // atomic, so an interruption leaves one of these states:
+        //   - during step 1 or 2:    rolled back, nothing changed
+        //   - after step 2 committed: "ef_temp_Collections" is left behind next to the
+        //     untouched original "Collections", which still holds every row
+        //   - during step 3:          rolled back to the previous state
+        //   - after step 3 committed: the rebuild is complete but the migration is not
+        //     recorded; running it again rebuilds the already-rebuilt table (same result)
+        // So a leftover "ef_temp_Collections" is only ever a disposable copy, and the
+        // original table is authoritative: step 1 drops the leftover copy and starts again.
+        // If the original were missing, the leftover could be the only copy of the data,
+        // so it must be kept. Two things ensure that: step 1 first reads "Collections"
+        // (an error if it does not exist, so the step stops before the drop), and the
+        // drop shares a transaction with the copy, which also reads "Collections", so a
+        // failure rolls the drop back. Tests: CollectionOwnerMigrationTests.
 
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -46,6 +64,10 @@ namespace QuotesApi.Migrations
         private static void RebuildCollections(MigrationBuilder migrationBuilder, string ownerColumn, string ownerValue)
         {
             migrationBuilder.Sql($"""
+                SELECT COUNT(*) FROM "Collections";
+
+                DROP TABLE IF EXISTS "ef_temp_Collections";
+
                 CREATE TABLE "ef_temp_Collections" (
                     "Id" INTEGER NOT NULL CONSTRAINT "PK_Collections" PRIMARY KEY AUTOINCREMENT,
                     "Name" TEXT NOT NULL,

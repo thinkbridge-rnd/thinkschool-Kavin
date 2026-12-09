@@ -22,6 +22,7 @@ Contents:
 14. [Known limitations](#14-known-limitations)
 15. [What I learned](#15-what-i-learned)
 16. [What would break this](#16-what-would-break-this)
+17. [Final review corrections](#17-final-review-corrections)
 
 ---
 
@@ -155,6 +156,8 @@ CREATE TABLE "ef_temp_Collections" ("Id" INTEGER NOT NULL CONSTRAINT "PK_Collect
                                     "Name" TEXT NOT NULL, "OwnerId" TEXT NULL, "Version" TEXT NOT NULL);
 INSERT INTO "ef_temp_Collections" ("Id", "Name", "OwnerId", "Version")
 SELECT "Id", "Name", NULL, "Version" FROM "Collections";       -- old owners are never copied
+-- (since the final review, the first block starts with: SELECT COUNT(*) FROM "Collections";
+--  DROP TABLE IF EXISTS "ef_temp_Collections"; see "Interrupted migrations" below)
 PRAGMA foreign_keys = 0;                                         -- outside the transaction
 DROP TABLE "Collections";
 ALTER TABLE "ef_temp_Collections" RENAME TO "Collections";
@@ -166,7 +169,9 @@ PRAGMA foreign_keys = 1;
 - **Rollback (`Down`):** rebuilds the table back to `OwnerId INTEGER NOT NULL`, but **cannot restore the old values**; every collection gets `0` (no real user has Id 0). Owner keys of collections created after the migration are lost on rollback as well.
 - `dotnet ef migrations has-pending-model-changes` reports no drift: the model snapshot and the Designer file are EF-generated.
 
-`CollectionOwnerMigrationTests` (3 tests): rows and schema preserved and owners cleared; foreign key still enforced (`SQLITE_CONSTRAINT_FOREIGNKEY`), cascade still works, `Version` still raises `DbUpdateConcurrencyException`; rollback restores the schema without the old values and can be re-applied.
+**Interrupted migrations** (added after the final review, [section 17](#17-final-review-corrections)). The first block (create and copy) and the swap each commit separately, and SQLite transactions are atomic, so an interruption can leave only: nothing changed; a leftover `ef_temp_Collections` next to the untouched original `Collections` (interrupted between the copy and the swap); or a finished rebuild that is not yet recorded. In the second case the original table holds every row and the leftover is a disposable copy, so the next run drops it and starts again. It is dropped only while `Collections` exists: the block first reads `Collections`, and the drop shares a transaction with the copy (which also reads it), so if the original were ever missing the step fails and the leftover, possibly the only copy, is kept. A finished but unrecorded rebuild is simply rebuilt again with the same result.
+
+`CollectionOwnerMigrationTests` (6 tests): rows and schema preserved and owners cleared; foreign key still enforced (`SQLITE_CONSTRAINT_FOREIGNKEY`), cascade still works, `Version` still raises `DbUpdateConcurrencyException`; rollback restores the schema without the old values and can be re-applied; a leftover (stale) temp table is discarded and the original data wins; a temp table without the original is never dropped (the migration fails and the rows survive); re-running after a finished but unrecorded rebuild keeps everything.
 
 ## 8. What changed
 
@@ -259,6 +264,8 @@ dotnet test QuotesApi.slnx --configuration Release --no-build --logger "trx;LogF
 
 **388 tests** in total (before this piece: 348 = 54 + 294). Two TRX files were written.
 
+After the final review corrections ([section 17](#17-final-review-corrections)) the suite was run once more, with the workflow's updated command: **391 tests, all passed** (54 + 337).
+
 **One unexplained hang, recorded honestly.** During development one `dotnet test` run did not finish within 10 minutes (the suite normally takes about 30 seconds) and was stopped. It did not reproduce: afterwards the full API test assembly passed 5 times in a row through the xUnit runner (329/329 each, with long-running-test detection on, none reported) and 3 times through `dotnet test` (once with `--blame-hang-timeout`), plus the final run above with 334/334. The cause is unknown. The workflow therefore uses `--blame-hang-timeout 5m` and `timeout-minutes: 20`, so a hang in CI fails the job and names the test instead of running for hours.
 
 ## 11. Actual HTTP verification
@@ -321,10 +328,11 @@ The tokens in steps 5 and 6 were built and signed with the server's key: step 5 
 | Permissions | `contents: read` | Least privilege; the job only reads the code |
 | Runner, timeout | `ubuntu-latest`, `timeout-minutes: 20` | A hang fails the job instead of running for hours |
 | Concurrency | one run per workflow and ref; newer pushes cancel older runs | Saves runner time |
-| Actions | `actions/checkout@v7` (`persist-credentials: false`), `actions/setup-dotnet@v6` (`10.0.x`), `actions/upload-artifact@v7` | Current major versions, confirmed from the official repositories' tags on 2026-12-09 |
-| Steps | `dotnet restore` → `dotnet build --configuration Release --no-restore` → `dotnet test --configuration Release --no-build --logger trx --blame-hang-timeout 5m` → upload `TestResults` | Restore, Release build and the complete test suite (both test projects in the solution) |
+| Actions | Pinned to full commit SHAs: `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1, `persist-credentials: false`), `actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73` (v6.1.0, `10.0.x`), `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2) | Current releases. Each SHA was read with `git ls-remote` from the official repository on 2026-12-09; the tags are lightweight, so the SHA is the release commit, and each equals its major tag. A moved tag cannot change what runs. |
+| Steps | `dotnet restore` → `dotnet build --configuration Release --no-restore` → `dotnet test --configuration Release --no-build --logger trx --blame-hang-timeout 5m --blame-hang-dump-type none` → upload `TestResults/**/*.trx` | Restore, Release build and the complete test suite (both test projects in the solution) |
 | Failure handling | Default `bash -e` steps; no `continue-on-error`. A build error or any failing test exits non-zero and fails the job. | Failures cannot be hidden |
-| Test reports | Upload step has `if: ${{ always() }}`, so TRX files are uploaded even when tests fail (artifact `test-results`, kept 14 days) | Diagnosis |
+| Test reports | Upload step has `if: ${{ always() }}`, so TRX files are uploaded even when tests fail (artifact `test-results`, kept 14 days). Only `*.trx` files are uploaded. | Diagnosis |
+| Hang diagnostics | `--blame-hang-timeout 5m --blame-hang-dump-type none`: a hung test is stopped and named in the log; no memory dump is written | A dump of the test process can contain in-memory keys and tokens and is not needed to identify the test |
 | Secrets | None | Entra stays disabled by configuration; tests use a fake tenant, an in-memory RSA key and a random HS256 key per factory; databases are temporary files under the runner's temp folder; `QuotesApiFactory.RemoveMachineSpecificSources` ignores User Secrets and unprefixed environment variables |
 
 The workflow's commands were run locally (section 10). **It has not run on GitHub yet**, so Linux behaviour is not yet verified.
@@ -350,7 +358,8 @@ The workflow's commands were run locally (section 10). **It has not run on GitHu
 - **Old collection owners are gone for good** (migration, by design); rollback cannot restore them.
 - **No "list my collections" endpoint**, and GET endpoints are public (any collection can be read by ID).
 - **404 vs 403 reveals whether a quote or collection ID exists**; acceptable because both are publicly readable.
-- **One unexplained local test-run hang** (section 10), not reproduced in 8 later full runs.
+- **One unexplained local test-run hang** (section 10), not reproduced in 8 later full runs. The unbounded wait fixed in [section 17](#17-final-review-corrections) is a possible cause but is **not confirmed** as the cause.
+- **EF Core's migration lock after a killed process was not tested.** The interrupted-migration tests reproduce the database states an interruption leaves, not a process killed mid-migration.
 - **CI not yet run on GitHub**; Linux compatibility of the test suite is unverified until it does.
 - **Live HTTP check used internal tokens only**; Entra paths are covered by offline automated tests, and the piece 1 real-tenant evidence predates the collection changes.
 
@@ -379,3 +388,29 @@ The workflow's commands were run locally (section 10). **It has not run on GitHu
 | Mapping Entra permissions before validation, or dropping the removal of supplied `permission` claims | Unvalidated tokens or token-supplied claims could grant `quotes.edit`. |
 | Adding `continue-on-error` to the test step, or removing `--no-build` without a build step | CI could pass with failing or stale tests. |
 | Adding secrets to CI, or tests that need real Azure | Forks and PRs could not run CI; secrets could leak through logs. |
+
+## 17. Final review corrections
+
+Independent Copilot review of `8ccd8f7`: **conditional pass**, 0 Critical, 0 High, 1 Medium, 5 Low. Corrections made in the follow-up commit:
+
+| Finding | Correction | Verification |
+| --- | --- | --- |
+| **Medium:** an interrupted `SecureCollectionOwner` migration could leave `ef_temp_Collections` behind, so the next startup failed (`table "ef_temp_Collections" already exists`) | The first block now reads `Collections`, then runs `DROP TABLE IF EXISTS "ef_temp_Collections"`, then rebuilds ([section 7](#7-database-migration)). The proposed `DROP TABLE IF EXISTS` was evaluated against every interruption point: a leftover temp table can only exist next to an untouched, complete original, so dropping it is safe; the drop is refused when the original is missing. | 3 new tests in `CollectionOwnerMigrationTests` (leftover discarded and original data wins; leftover without the original never dropped; re-run after an unrecorded rebuild). Removing the `DROP TABLE IF EXISTS` line makes the leftover test fail. Removing only the `Collections` check does **not** fail any test: the copy in the same transaction also reads `Collections`, so the failed step rolls the drop back. That shows EF Core runs this step in a transaction; the check is kept as defence in depth that does not depend on it. |
+| **Low:** `CommandCancellationInterceptor` waited for `Continue()` with no time limit | `WaitAsync(30 s, cancellationToken)`; on timeout it throws a `TimeoutException` naming the interceptor and `Continue()` | Suite passes. This is a possible cause of the earlier local hang, **not a confirmed one**. |
+| **Low:** no repository-root `.gitignore` for test output (CI writes `TestResults/` at the root) | Root `.gitignore`: `TestResults/`, `*.trx`, `Sequence_*.xml`, `*.dmp`, coverage files, `bin/`, `obj/`, local databases, `.env`, `appsettings.Local.json` | Nothing unexpected is ignored or untracked |
+| **Low:** hang diagnostics could write memory dumps into the uploaded artifact | `--blame-hang-dump-type none`; artifact path narrowed to `TestResults/**/*.trx` | The workflow's test command was run locally (below) |
+| **Low:** actions referenced by moving major tags | Pinned to full commit SHAs with release comments ([section 12](#12-github-actions-workflow)) | SHAs read from the official repositories with `git ls-remote` |
+
+**Actual results after the corrections** (2026-12-09, .NET SDK 10.0.404, Windows 11, run once):
+
+```
+dotnet build QuotesApi.slnx -c Release
+    0 Warning(s)
+    0 Error(s)
+
+dotnet test QuotesApi.slnx --configuration Release --no-build --logger "trx;LogFilePrefix=test-results" --results-directory <temp> --blame-hang-timeout 5m --blame-hang-dump-type none
+    Passed!  - Failed: 0, Passed:  54, Skipped: 0, Total:  54 - Tests.Domain.dll (net10.0)
+    Passed!  - Failed: 0, Passed: 337, Skipped: 0, Total: 337 - QuotesApi.Tests.dll (net10.0)
+```
+
+**391 tests, all passed.** The CI workflow has still not run on GitHub; the PR and CI evidence in [section 13](#13-pr-and-ci-evidence) remain pending.
