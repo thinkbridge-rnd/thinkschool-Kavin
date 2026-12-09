@@ -1,5 +1,7 @@
 # Piece 1 - Microsoft Entra ID
 
+> **Superseded authorization (Day 3 piece 2).** The `QuotesWrite` authorization policy described in this document was replaced in piece 2 by two named policies: `can-edit-quotes` (claim-based, `permission: quotes.edit`) and `can-delete-own-quote` (custom requirement with a resource-based handler: only the creator of a quote may delete it). The Entra rules for which tokens may write (`Quotes.Write` scope for delegated tokens, `Quotes.Write` role for app-only tokens) are unchanged, and all authentication checks below still apply. This document is kept as the record of the piece 1 implementation and its verification evidence; where it says `QuotesWrite`, read it as the piece 1 state. Current authorization: [../piece2/README.md](../piece2/README.md).
+
 **Goal:** the Quotes API accepts access tokens issued by **Microsoft Entra ID** (formerly Azure AD), while the API's own login (the internal JWT from Day 2) keeps working unchanged.
 
 - Extended the existing `QuotesApi`; no second API was created. `Program.cs` is unchanged.

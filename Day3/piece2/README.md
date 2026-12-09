@@ -20,6 +20,7 @@ Contents:
 12. [What I learned](#12-what-i-learned)
 13. [What would break this](#13-what-would-break-this)
 14. [Limitations](#14-limitations)
+15. [Final review outcome](#15-final-review-outcome)
 
 ---
 
@@ -255,6 +256,13 @@ dotnet test .\QuotesApi.slnx -c Release --no-build
 
 348 tests in total (before this piece: 275 = 45 + 230). All tests are offline. They use in-memory RSA keys for Entra and never read User Secrets or environment variables.
 
+**Independent verification (reported by the repository owner, 2026-12-09)** on commit `3309093` with a clean working tree:
+
+| Check | Result |
+| --- | --- |
+| Release build | Succeeded (6.4 seconds) |
+| Tests | 348 total: 348 passed, 0 failed, 0 skipped |
+
 ## 11. Actual 403 verification evidence
 
 ### Live run (local process)
@@ -342,3 +350,10 @@ Not performed for this piece. To repeat with the real tenant from piece 1 (see `
 - **Collections still take `ownerId` from the request body** (a known Day 2 limitation, outside this piece).
 - **Entra app-only and delegated real-tenant checks were not run for this piece.** They are covered by the automated tests with in-memory Entra tokens.
 - **404 vs 403 reveals whether a quote ID exists.** Acceptable here, because quotes are publicly readable through `GET`.
+
+## 15. Final review outcome
+
+- **GitHub Copilot code and security review** of the final implementation (commit `3309093`): **0 Critical, 0 High, 0 Medium findings**.
+- **Independent Release build and test run:** 348/348 passed ([section 10](#10-tests-and-actual-results)).
+- **Accepted limitations:** the items in [section 14](#14-limitations) are accepted for this assessment. None of them lets a caller edit without `quotes.edit` or delete a quote it did not create. They are either intended behaviour (legacy quotes undeletable, no admin override, every internal user may edit), outside this piece (collections), or verification not performed with a real tenant (covered by offline tests and labelled as such).
+- The breaking changes in [section 9](#9-breaking-changes) are accepted as intended.
