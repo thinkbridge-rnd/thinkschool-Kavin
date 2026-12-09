@@ -51,15 +51,23 @@ public static class AuthenticationExtensions
 
         services.AddEntraIdAuthentication(configuration);
 
+        // Invalid values (such as "maybe") stop startup instead of the first request.
+        services.AddOptions<AuthenticationErrorOptions>()
+            .Bind(configuration.GetSection(AuthenticationErrorOptions.SectionName))
+            .ValidateOnStart();
+
         // Configured through options rather than inside AddJwtBearer(...), so the
         // settings are read when the first request needs them. By then all
         // configuration sources have been loaded, including the ones tests add.
         services.AddOptions<JwtBearerOptions>(InternalScheme)
-            .Configure<IOptions<JwtOptions>, IClock>((options, jwtOptions, clock) =>
+            .Configure<IOptions<JwtOptions>, IClock, IOptions<AuthenticationErrorOptions>, IHostEnvironment>(
+                (options, jwtOptions, clock, errorOptions, environment) =>
             {
                 var jwt = jwtOptions.Value;
 
                 options.MapInboundClaims = false; // keep "sub" as "sub"
+                // error_description in WWW-Authenticate: Development only by default.
+                options.IncludeErrorDetails = errorOptions.Value.ShouldIncludeDetails(environment);
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
@@ -82,6 +90,8 @@ public static class AuthenticationExtensions
                     // Marks identities from this scheme, for QuotesWriteAuthorizationHandler.
                     AuthenticationType = InternalScheme
                 };
+
+                options.Events = new JwtBearerEvents { OnChallenge = KeepInvalidTokenErrorCode };
             });
 
         services.AddSingleton<IAuthorizationHandler, QuotesWriteAuthorizationHandler>();
@@ -96,6 +106,18 @@ public static class AuthenticationExtensions
         services.AddScoped<RefreshTokenService>();
 
         return services;
+    }
+
+    // With IncludeErrorDetails off, JwtBearer leaves out both error="invalid_token"
+    // and error_description. The error code reveals nothing about which check failed,
+    // and RFC 6750 (section 3.1) says it should be sent when a token was rejected, so
+    // it is put back. Only error_description depends on the setting.
+    internal static Task KeepInvalidTokenErrorCode(JwtBearerChallengeContext context)
+    {
+        if (context.AuthenticateFailure is not null && string.IsNullOrEmpty(context.Error))
+            context.Error = "invalid_token";
+
+        return Task.CompletedTask;
     }
 
     // Picks the handler for one request. Only an Entra token for the configured

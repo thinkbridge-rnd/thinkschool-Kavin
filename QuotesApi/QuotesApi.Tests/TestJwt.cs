@@ -55,6 +55,7 @@ internal static class TestJwt
         string audience = QuotesApiFactory.EntraClientId,
         string? tenantId = QuotesApiFactory.EntraTenantId,
         string? version = "2.0",
+        string? clientAppId = QuotesApiFactory.EntraClientAppId,
         SecurityKey? key = null,
         string algorithm = SecurityAlgorithms.RsaSha256,
         TimeSpan? notBeforeOffset = null,
@@ -67,9 +68,9 @@ internal static class TestJwt
         var claims = new Dictionary<string, object>
         {
             ["sub"] = "entra-subject",
-            ["oid"] = "00000000-0000-4000-8000-0000000000aa",
-            ["azp"] = "00000000-0000-4000-8000-0000000000bb"
+            ["oid"] = "00000000-0000-4000-8000-0000000000aa"
         };
+        if (clientAppId is not null) claims["azp"] = clientAppId;
         if (tenantId is not null) claims["tid"] = tenantId;
         if (version is not null) claims["ver"] = version;
         if (scopes is not null) claims["scp"] = scopes;

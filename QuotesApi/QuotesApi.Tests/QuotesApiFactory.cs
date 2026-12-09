@@ -13,6 +13,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.EnvironmentVariables;
+using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Protocols;
@@ -38,6 +40,9 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     public const string EntraClientId = "9a8b7c6d-5e4f-4a3b-9c2d-1e0f99887766";
     public const string EntraIssuer = $"https://login.microsoftonline.com/{EntraTenantId}/v2.0";
     public const string EntraKeyId = "test-entra-signing-key";
+
+    // The client app ("azp") that TestJwt.CreateEntra uses by default. Allowed by default.
+    public const string EntraClientAppId = "00000000-0000-4000-8000-0000000000bb";
 
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"QuotesApi.Tests-{Guid.NewGuid():N}.db");
     private readonly ConcurrentSaveGate _saveGate = new();
@@ -72,8 +77,11 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     // both schemes active. Set false to test the internal-only configuration.
     public bool EntraEnabled { get; init; } = true;
 
-    // Replaces individual EntraId:* settings, for startup-validation tests.
-    public IReadOnlyDictionary<string, string?> EntraSettingOverrides { get; init; } =
+    // EntraId:AllowedClientIds. Empty means the setting is absent.
+    public IReadOnlyList<string> EntraAllowedClientIds { get; init; } = [EntraClientAppId];
+
+    // Replaces individual settings (for example EntraId:* or AuthenticationErrors:*).
+    public IReadOnlyDictionary<string, string?> SettingOverrides { get; init; } =
         new Dictionary<string, string?>();
 
     // Sends every log message, at every level, to Logs.
@@ -81,22 +89,31 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // Not Development: the developer's User Secrets and the development user
-        // seed must never affect tests.
+        // Not Development: the development user seed must never run in tests. User
+        // Secrets and environment variables are removed below in every environment.
         builder.UseEnvironment("Testing");
 
-        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+        builder.ConfigureAppConfiguration((_, config) =>
         {
-            ["Jwt:Issuer"] = Issuer,
-            ["Jwt:Audience"] = Audience,
-            ["Jwt:AccessTokenMinutes"] = "15",
-            ["Jwt:SigningKey"] = _signingKeySetting
-        }).AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["EntraId:Enabled"] = EntraEnabled ? "true" : "false",
-            ["EntraId:TenantId"] = EntraTenantId,
-            ["EntraId:ClientId"] = EntraClientId
-        }).AddInMemoryCollection(EntraSettingOverrides));
+            RemoveMachineSpecificSources(config);
+
+            config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Jwt:Issuer"] = Issuer,
+                ["Jwt:Audience"] = Audience,
+                ["Jwt:AccessTokenMinutes"] = "15",
+                ["Jwt:SigningKey"] = _signingKeySetting,
+                ["EntraId:Enabled"] = EntraEnabled ? "true" : "false",
+                ["EntraId:TenantId"] = EntraTenantId,
+                ["EntraId:ClientId"] = EntraClientId,
+                // Most tests assert the error_description text, so details are on.
+                // Tests of the default behaviour override this with "".
+                ["AuthenticationErrors:IncludeDetails"] = "true"
+            });
+            config.AddInMemoryCollection(EntraAllowedClientIds.Select((id, index) =>
+                KeyValuePair.Create<string, string?>($"EntraId:AllowedClientIds:{index}", id)));
+            config.AddInMemoryCollection(SettingOverrides);
+        });
 
         if (CaptureAllLogs)
         {
@@ -132,6 +149,21 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
                 options.UseSqlite(connection.ToString())
                     .AddInterceptors(_saveGate, _commandCancellation, _concurrencyConflict));
         });
+    }
+
+    // Tests must not depend on the developer's machine. User Secrets (loaded in the
+    // Development environment) and unprefixed environment variables would otherwise
+    // add or override settings, such as real EntraId values, that the test values
+    // above do not cover. ASPNETCORE_/DOTNET_ host settings are kept.
+    public static void RemoveMachineSpecificSources(IConfigurationBuilder config)
+    {
+        var machineSpecific = config.Sources
+            .Where(source => source is JsonConfigurationSource { Path: "secrets.json" }
+                || source is EnvironmentVariablesConfigurationSource { Prefix: null or "" })
+            .ToList();
+
+        foreach (var source in machineSpecific)
+            config.Sources.Remove(source);
     }
 
     public void CoordinateNextTwoSaves() => _saveGate.Arm();

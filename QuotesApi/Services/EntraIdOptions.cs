@@ -32,6 +32,11 @@ public sealed class EntraIdOptions
     // Application permission (no user, app-only): must appear in the "roles" claim.
     public string RequiredAppRole { get; set; } = "Quotes.Write";
 
+    // Client IDs (GUIDs) of the app registrations allowed to call this API, compared
+    // with the token's "azp" claim. Required when Enabled: an empty list would let
+    // any client app in the tenant that obtains Quotes.Write call the API.
+    public List<string> AllowedClientIds { get; set; } = [];
+
     // Entra signs tokens with its own clock, so a small allowance is needed.
     public int ClockSkewSeconds { get; set; } = 120;
 

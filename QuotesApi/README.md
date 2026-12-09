@@ -328,7 +328,7 @@ For this run, the token lifetime was temporarily set to 60 seconds and the reque
 
 There are two test projects. `QuotesApi.slnx` in the repository root contains the API and both test projects.
 The Release suite has 147 passing tests: the 119 tests from the JWT step and 28 refresh-token tests (20 integration tests in `RefreshTokenApiTests`, 1 migration test in `RefreshTokenMigrationTests` and 7 domain tests in `Tests.Domain/RefreshTokenTests`).
-Day 3 added the Entra ID tests (`EntraAuthTests`, `UnvalidatedJwtReaderTests`); see [Day3/piece1/README.md](../Day3/piece1/README.md#tests) for the current counts.
+Day 3 added the Entra ID and configuration-isolation tests (`EntraAuthTests`, `UnvalidatedJwtReaderTests`, `ConfigurationIsolationTests`); see [Day3/piece1/README.md](../Day3/piece1/README.md#tests) for the current counts.
 
 | Project | What it tests | Uses |
 | --- | --- | --- |
@@ -385,7 +385,7 @@ dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-
 - **Timing is only roughly equal.** The dummy hash makes unknown-email and wrong-password logins take about the same time, but this is not a guarantee against every timing measurement.
 - **One signing key.** The key has no `kid`, and there is no key rotation. Changing the key logs everyone out.
 - **No user management.** There is no registration, password change or password reset. Users come only from the development seed.
-- **Detailed error descriptions.** `WWW-Authenticate` includes `error_description` (JwtBearer's default `IncludeErrorDetails`), which is useful for learning. Production could turn it off.
+- **Detailed error descriptions in Development only.** Since Day 3, `WWW-Authenticate` includes `error_description` only in the Development environment (setting `AuthenticationErrors:IncludeDetails`; see [Day3/piece1/README.md](../Day3/piece1/README.md#7-configuration)). Elsewhere a rejected token gets `error="invalid_token"` without a description.
 - **Empty 401 body for token failures.** A 401 caused by a missing or invalid token has an empty body, which is JwtBearer's default. Only failed logins return a problem-details body.
 - **HTTP in local runs.** Tokens and passwords must only travel over HTTPS outside local development.
 - **User Secrets are not encrypted.** They are for development only.

@@ -1,6 +1,9 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using QuotesApi.Authorization;
 using QuotesApi.Services;
 
 namespace QuotesApi.Extensions;
@@ -9,6 +12,7 @@ public static class EntraIdAuthenticationExtensions
 {
     public const string TenantIdClaim = "tid";
     public const string VersionClaim = "ver";
+    public const string AuthorizedPartyClaim = "azp"; // the client app that requested the token
 
     // Options and token validation for the "EntraId" JwtBearer scheme, which
     // AddJwtAuthentication registers.
@@ -34,16 +38,25 @@ public static class EntraIdAuthenticationExtensions
                 "EntraId:RequiredScope is required when EntraId:Enabled is true.")
             .Validate(o => !o.Enabled || !string.IsNullOrWhiteSpace(o.RequiredAppRole),
                 "EntraId:RequiredAppRole is required when EntraId:Enabled is true.")
+            // Fail closed: when enabled, at least one client app must be listed.
+            .Validate(o => !o.Enabled || o.AllowedClientIds.Count > 0,
+                "EntraId:AllowedClientIds must list at least one client app ID when EntraId:Enabled is true. " +
+                "Set it with User Secrets (EntraId:AllowedClientIds:0) or the EntraId__AllowedClientIds__0 environment variable.")
+            .Validate(o => !o.Enabled || o.AllowedClientIds.All(EntraIdOptions.IsGuid),
+                "Every EntraId:AllowedClientIds entry must be a client ID (GUID).")
             .Validate(o => !o.Enabled || o.ClockSkewSeconds is >= 0 and <= 300,
                 "EntraId:ClockSkewSeconds must be between 0 and 300.")
             .ValidateOnStart();
 
         services.AddOptions<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme)
-            .Configure<IOptions<EntraIdOptions>, IClock>((options, entraOptions, clock) =>
+            .Configure<IOptions<EntraIdOptions>, IClock, IOptions<AuthenticationErrorOptions>, IHostEnvironment>(
+                (options, entraOptions, clock, errorOptions, environment) =>
             {
                 var entra = entraOptions.Value;
 
-                options.MapInboundClaims = false; // keep "scp", "roles", "tid" as they are
+                options.MapInboundClaims = false; // keep "scp", "roles", "tid", "azp" as they are
+                // error_description in WWW-Authenticate: Development only by default.
+                options.IncludeErrorDetails = errorOptions.Value.ShouldIncludeDetails(environment);
 
                 // When disabled, no authority is set and the scheme is never selected.
                 if (!entra.Enabled)
@@ -91,9 +104,29 @@ public static class EntraIdAuthenticationExtensions
                     RoleClaimType = "roles"
                 };
 
+                // Parsed once; startup validation has checked that every entry is a GUID.
+                var allowedClients = entra.AllowedClientIds.Select(Guid.Parse).ToHashSet();
+
                 // Extra checks after signature, issuer, audience and lifetime pass.
+                // Each failure is a 401: the token is genuine, but it is not an
+                // acceptable credential for this API, so no identity is created.
                 options.Events = new JwtBearerEvents
                 {
+                    OnChallenge = async context =>
+                    {
+                        await AuthenticationExtensions.KeepInvalidTokenErrorCode(context);
+
+                        // JwtBearer writes error_description only for the library's own
+                        // exception types. Failures from OnTokenValidated below (tenant,
+                        // version, client app, permissions) would get none, so their
+                        // message is used, but only where details are enabled.
+                        if (context.Options.IncludeErrorDetails &&
+                            context.AuthenticateFailure is AuthenticationFailureException failure &&
+                            string.IsNullOrEmpty(context.ErrorDescription))
+                        {
+                            context.ErrorDescription = failure.Message;
+                        }
+                    },
                     OnTokenValidated = context =>
                     {
                         var principal = context.Principal!;
@@ -108,7 +141,26 @@ public static class EntraIdAuthenticationExtensions
 
                         // A v2 access token says so in "ver".
                         if (principal.FindFirst(VersionClaim)?.Value != "2.0")
+                        {
                             context.Fail("Only Entra ID v2.0 access tokens are accepted.");
+                            return Task.CompletedTask;
+                        }
+
+                        // Only approved client apps. "azp" is the client ID of the app
+                        // that obtained the token, in delegated and app-only tokens alike.
+                        // Compared as GUIDs, so letter case does not matter.
+                        if (!Guid.TryParse(principal.FindFirst(AuthorizedPartyClaim)?.Value, out var clientId) ||
+                            !allowedClients.Contains(clientId))
+                        {
+                            context.Fail("The token was issued to a client application that is not allowed.");
+                            return Task.CompletedTask;
+                        }
+
+                        // A token must carry at least one permission: a non-empty "scp"
+                        // (delegated) or "roles" (application). Which permission an
+                        // endpoint needs is decided later, by authorization (403).
+                        if (!HasAnyPermission(principal))
+                            context.Fail("The token carries no delegated scopes or application roles.");
 
                         return Task.CompletedTask;
                     }
@@ -117,4 +169,9 @@ public static class EntraIdAuthenticationExtensions
 
         return services;
     }
+
+    private static bool HasAnyPermission(ClaimsPrincipal principal) =>
+        principal.FindAll(QuotesWriteAuthorizationHandler.ScopeClaim)
+            .Concat(principal.FindAll(QuotesWriteAuthorizationHandler.RolesClaim))
+            .Any(claim => !string.IsNullOrWhiteSpace(claim.Value));
 }

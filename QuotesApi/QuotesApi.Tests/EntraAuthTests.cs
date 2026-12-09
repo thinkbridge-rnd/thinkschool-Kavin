@@ -4,7 +4,11 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -69,7 +73,6 @@ public sealed class EntraAuthTests : IAsyncDisposable
     [InlineData("Quotes.Write.All")]    // a longer name is a different scope
     [InlineData("Quotes")]
     [InlineData("Quotes.Write,User.Read")] // only spaces separate scopes
-    [InlineData("")]
     public async Task DelegatedToken_WithoutQuotesWriteScope_IsForbidden(string scopes)
     {
         using var response = await PostQuoteAsync(TestJwt.CreateEntra(_factory, scopes: scopes));
@@ -106,7 +109,6 @@ public sealed class EntraAuthTests : IAsyncDisposable
     [Theory]
     [InlineData("Quotes.Read")]
     [InlineData("quotes.write")]
-    [InlineData("")] // an empty "roles" array
     public async Task AppToken_WithoutQuotesWriteRole_IsForbidden(string roles)
     {
         using var response = await PostQuoteAsync(TestJwt.CreateEntra(_factory, scopes: null, roles: SplitRoles(roles)));
@@ -115,12 +117,107 @@ public sealed class EntraAuthTests : IAsyncDisposable
         Assert.Equal(0, await CountQuotesAsync());
     }
 
-    [Fact]
-    public async Task Token_WithNeitherScopesNorRoles_IsForbidden()
-    {
-        using var response = await PostQuoteAsync(TestJwt.CreateEntra(_factory, scopes: null, roles: null));
+    // ---- Tokens with no permission at all: rejected by authentication (401) ----
+    //
+    // Authentication answers "is this an acceptable credential?"; authorization
+    // answers "may it do this?". A token that carries no scope and no role grants
+    // nothing anywhere in this API, so it is not accepted as a credential at all
+    // (401). A token with some permission, just not Quotes.Write, is a valid
+    // credential that lacks this permission (403, tests above).
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    public static TheoryData<string?, string?> PermissionlessClaims() => new()
+    {
+        { null, null },     // neither "scp" nor "roles"
+        { "", null },       // empty "scp"
+        { "   ", null },    // "scp" with only spaces
+        { null, "" },       // empty "roles" array
+        { null, " ," },     // "roles": [" "]
+        { "", "" }          // both present, both empty
+    };
+
+    [Theory]
+    [MemberData(nameof(PermissionlessClaims))]
+    public async Task Token_WithNoScopesOrRoles_IsRejectedWith401(string? scopes, string? roles)
+    {
+        var token = TestJwt.CreateEntra(_factory, scopes: scopes, roles: roles is null ? null : SplitRoles(roles));
+
+        using var response = await PostQuoteAsync(token);
+
+        AssertInvalidToken(response, "no delegated scopes or application roles");
+        Assert.Equal(0, await CountQuotesAsync());
+    }
+
+    [Fact]
+    public async Task PermissionlessToken_IsNotAuthenticated_EvenOnPublicEndpoints()
+    {
+        // GET is public, so a request with this token still succeeds, but the caller
+        // stays anonymous. This protects any future endpoint that uses plain
+        // RequireAuthorization().
+        var token = TestJwt.CreateEntra(_factory, scopes: null, roles: null);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        context.Request.Headers.Authorization = $"Bearer {token}";
+        var result = await context.AuthenticateAsync();
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("no delegated scopes or application roles", result.Failure?.Message);
+    }
+
+    // ---- Client application allow-list ("azp") ----
+
+    [Fact]
+    public async Task Token_FromAnAllowedClientApp_IsAccepted_RegardlessOfGuidCase()
+    {
+        using var lower = await PostQuoteAsync(TestJwt.CreateEntra(_factory));
+        using var upper = await PostQuoteAsync(
+            TestJwt.CreateEntra(_factory, clientAppId: QuotesApiFactory.EntraClientAppId.ToUpperInvariant()));
+
+        Assert.Equal(HttpStatusCode.Created, lower.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, upper.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("11111111-2222-4333-8444-555555555555")] // a GUID that is not listed
+    [InlineData(QuotesApiFactory.EntraClientId)]         // the API itself is not a listed client
+    [InlineData("not-a-guid")]
+    [InlineData("")]
+    [InlineData(null)]                                    // no "azp" claim
+    public async Task DelegatedToken_FromAClientAppNotOnTheList_IsRejectedWith401(string? clientAppId)
+    {
+        using var response = await PostQuoteAsync(TestJwt.CreateEntra(_factory, clientAppId: clientAppId));
+
+        AssertInvalidToken(response, "client application that is not allowed");
+        Assert.Equal(0, await CountQuotesAsync());
+    }
+
+    [Fact]
+    public async Task AppToken_FromAClientAppNotOnTheList_IsRejectedWith401()
+    {
+        var token = TestJwt.CreateEntra(_factory, scopes: null, roles: ["Quotes.Write"],
+            clientAppId: "11111111-2222-4333-8444-555555555555");
+
+        using var response = await PostQuoteAsync(token);
+
+        AssertInvalidToken(response);
+        Assert.Equal(0, await CountQuotesAsync());
+    }
+
+    [Fact]
+    public async Task EveryListedClientApp_IsAccepted()
+    {
+        const string second = "22222222-3333-4444-8555-666666666666";
+        await using var factory = new QuotesApiFactory
+        {
+            EntraAllowedClientIds = [QuotesApiFactory.EntraClientAppId, second]
+        };
+        using var client = factory.CreateClient();
+
+        using var first = await SendCreateQuoteAsync(client, TestJwt.CreateEntra(factory));
+        using var other = await SendCreateQuoteAsync(client, TestJwt.CreateEntra(factory, clientAppId: second));
+
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, other.StatusCode);
     }
 
     // ---- DELETE uses the same policy; GET stays public ----
@@ -215,7 +312,7 @@ public sealed class EntraAuthTests : IAsyncDisposable
     {
         using var response = await PostQuoteAsync(TestJwt.CreateEntra(_factory, tenantId: tenantId));
 
-        AssertInvalidToken(response);
+        AssertInvalidToken(response, "The token's tenant is not the configured tenant");
     }
 
     [Theory]
@@ -225,7 +322,7 @@ public sealed class EntraAuthTests : IAsyncDisposable
     {
         using var response = await PostQuoteAsync(TestJwt.CreateEntra(_factory, version: version));
 
-        AssertInvalidToken(response);
+        AssertInvalidToken(response, "Only Entra ID v2.0 access tokens are accepted");
     }
 
     // ---- Signature and algorithm ----
@@ -411,7 +508,8 @@ public sealed class EntraAuthTests : IAsyncDisposable
         await using var factory = new QuotesApiFactory
         {
             EntraEnabled = false,
-            EntraSettingOverrides = new Dictionary<string, string?>
+            EntraAllowedClientIds = [],
+            SettingOverrides = new Dictionary<string, string?>
             {
                 ["EntraId:TenantId"] = "",
                 ["EntraId:ClientId"] = ""
@@ -451,16 +549,183 @@ public sealed class EntraAuthTests : IAsyncDisposable
     [InlineData("EntraId:RequiredScope", "", "EntraId:RequiredScope is required")]
     [InlineData("EntraId:RequiredAppRole", " ", "EntraId:RequiredAppRole is required")]
     [InlineData("EntraId:ClockSkewSeconds", "600", "EntraId:ClockSkewSeconds must be between 0 and 300")]
+    [InlineData("EntraId:AllowedClientIds:0", "not-a-guid", "Every EntraId:AllowedClientIds entry must be a client ID (GUID)")]
+    [InlineData("EntraId:AllowedClientIds:1", "", "Every EntraId:AllowedClientIds entry must be a client ID (GUID)")]
     public async Task Startup_FailsWhenEnabledAndASettingIsMissingOrInvalid(string key, string value, string message)
     {
         await using var factory = new QuotesApiFactory
         {
-            EntraSettingOverrides = new Dictionary<string, string?> { [key] = value }
+            SettingOverrides = new Dictionary<string, string?> { [key] = value }
         };
 
         var exception = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
 
         Assert.Contains(message, AllMessages(exception));
+    }
+
+    [Fact]
+    public async Task Startup_FailsWhenEnabledAndNoClientAppIsAllowed()
+    {
+        // Fail closed: an empty allow-list does not mean "allow every client".
+        await using var factory = new QuotesApiFactory { EntraAllowedClientIds = [] };
+
+        var exception = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+
+        Assert.Contains("EntraId:AllowedClientIds must list at least one client app ID", AllMessages(exception));
+    }
+
+    // ---- Error details in WWW-Authenticate ----
+
+    [Theory]
+    [InlineData("Testing")]
+    [InlineData("Production")]
+    public async Task OutsideDevelopment_ByDefault_RejectionsHaveNoErrorDescription(string environment)
+    {
+        await using var factory = new QuotesApiFactory
+        {
+            SettingOverrides = new Dictionary<string, string?> { ["AuthenticationErrors:IncludeDetails"] = "" }
+        };
+        using var app = factory.WithWebHostBuilder(builder => builder.UseEnvironment(environment));
+        using var client = app.CreateClient();
+
+        // Library checks in both handlers (wrong audience, wrong key) and one of the
+        // Entra handler's own checks (client app not allowed).
+        using var entra = await SendCreateQuoteAsync(client, TestJwt.CreateEntra(factory, audience: "wrong"));
+        using var unlistedClient = await SendCreateQuoteAsync(client,
+            TestJwt.CreateEntra(factory, clientAppId: "11111111-2222-4333-8444-555555555555"));
+        using var internalToken = await SendCreateQuoteAsync(client,
+            TestJwt.Create(factory, key: RandomNumberGenerator.GetBytes(32)));
+
+        foreach (var response in new[] { entra, unlistedClient, internalToken })
+        {
+            AssertInvalidToken(response);
+            Assert.DoesNotContain("error_description", Assert.Single(response.Headers.WwwAuthenticate).Parameter);
+        }
+    }
+
+    [Fact]
+    public async Task InDevelopment_ByDefault_RejectionsIncludeErrorDescription()
+    {
+        await using var factory = new QuotesApiFactory
+        {
+            SettingOverrides = new Dictionary<string, string?> { ["AuthenticationErrors:IncludeDetails"] = "" }
+        };
+        using var app = factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
+        using var client = app.CreateClient();
+
+        using var response = await SendCreateQuoteAsync(client, TestJwt.CreateEntra(factory, audience: "wrong"));
+
+        AssertInvalidToken(response, "error_description=\"The audience");
+    }
+
+    [Fact]
+    public async Task Startup_FailsWhenIncludeDetailsIsNotABoolean()
+    {
+        await using var factory = new QuotesApiFactory
+        {
+            SettingOverrides = new Dictionary<string, string?> { ["AuthenticationErrors:IncludeDetails"] = "maybe" }
+        };
+
+        var exception = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+
+        Assert.Contains("IncludeDetails", AllMessages(exception));
+    }
+
+    // ---- Entra metadata (JWKS) outage ----
+
+    [Fact]
+    public async Task MetadataOutage_EntraTokensGet401_InternalTokensAndPublicEndpointsStillWork()
+    {
+        var outage = new UnreachableNetwork();
+        using var app = _factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.PostConfigure<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme, options =>
+            {
+                // A real, network-backed configuration manager whose HTTP calls all
+                // fail, as when login.microsoftonline.com cannot be reached.
+                options.Configuration = null;
+                options.ConfigurationManager = new ConfigurationManager<OpenIdConnectConfiguration>(
+                    options.Authority + "/.well-known/openid-configuration",
+                    new OpenIdConnectConfigurationRetriever(),
+                    new HttpDocumentRetriever(new HttpClient(outage)));
+            })));
+        using var client = app.CreateClient();
+
+        using var entra = await SendCreateQuoteAsync(client, TestJwt.CreateEntra(_factory));
+        using var getRequest = new HttpRequestMessage(HttpMethod.Get, "/api/quotes");
+        getRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", TestJwt.CreateEntra(_factory));
+        using var publicGet = await client.SendAsync(getRequest, Ct);
+        var login = await _factory.LoginAsync(client, Ct);
+        using var internalToken = await SendCreateQuoteAsync(client, login.AccessToken);
+
+        Assert.True(outage.Attempts > 0, "The Entra handler should have tried to download its metadata.");
+        AssertInvalidToken(entra);                         // 401, not a 500
+        Assert.Equal(HttpStatusCode.OK, publicGet.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, internalToken.StatusCode);
+        Assert.Equal(1, await CountQuotesAsync());         // only the internal token's quote
+    }
+
+    private sealed class UnreachableNetwork : HttpMessageHandler
+    {
+        private int _attempts;
+        public int Attempts => Volatile.Read(ref _attempts);
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Interlocked.Increment(ref _attempts);
+            throw new HttpRequestException("Simulated outage: login.microsoftonline.com is unreachable.");
+        }
+    }
+
+    // ---- More than one Authorization header ----
+
+    [Fact]
+    public async Task TwoAuthorizationHeaders_AreRejected_EvenWhenBothTokensAreValid()
+    {
+        var login = await _factory.LoginAsync(Client, Ct);
+        var internalToken = login.AccessToken;
+        var entraToken = TestJwt.CreateEntra(_factory);
+
+        // JwtBearer joins repeated headers into one value ("Bearer a,Bearer b"), which
+        // is not a token. The selector reads the same joined value, so both agree.
+        foreach (var (first, second) in new[]
+        {
+            (internalToken, internalToken),
+            (entraToken, entraToken),
+            (internalToken, entraToken),
+            (entraToken, internalToken),
+            (entraToken, "garbage")
+        })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/quotes")
+            {
+                Content = JsonContent.Create(new CreateQuoteRequest("Ada", "Two headers."))
+            };
+            Assert.True(request.Headers.TryAddWithoutValidation("Authorization", $"Bearer {first}"));
+            Assert.True(request.Headers.TryAddWithoutValidation("Authorization", $"Bearer {second}"));
+
+            using var response = await Client.SendAsync(request, Ct);
+
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        }
+
+        Assert.Equal(0, await CountQuotesAsync());
+    }
+
+    [Fact]
+    public async Task OneAuthorizationHeaderWithTwoBearerValues_IsRejected()
+    {
+        var login = await _factory.LoginAsync(Client, Ct);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/quotes")
+        {
+            Content = JsonContent.Create(new CreateQuoteRequest("Ada", "Comma-joined."))
+        };
+        Assert.True(request.Headers.TryAddWithoutValidation("Authorization",
+            $"Bearer {login.AccessToken}, Bearer {TestJwt.CreateEntra(_factory)}"));
+
+        using var response = await Client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(0, await CountQuotesAsync());
     }
 
     // ---- Helpers ----
