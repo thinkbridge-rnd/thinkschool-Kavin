@@ -246,6 +246,12 @@ public sealed class CollectionApiTests : IAsyncLifetime
     {
         using var developmentFactory = _factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
         using var client = developmentFactory.CreateClient();
+        // POST /api/quotes requires authentication, so without a token the request
+        // stops at 401 before the body is read. The derived factory keeps the same
+        // signing key, issuer, audience and clock, so this internal token is valid
+        // and the malformed body reaches model binding.
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TestJwt.Create(_factory));
         using var invalidPage = await client.GetAsync("/api/quotes?page=abc", Ct);
         using var invalidJson = await client.PostAsync(
             "/api/quotes", new StringContent("{", Encoding.UTF8, "application/json"), Ct);
