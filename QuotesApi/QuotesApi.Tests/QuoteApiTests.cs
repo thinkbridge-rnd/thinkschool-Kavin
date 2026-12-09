@@ -143,7 +143,7 @@ public sealed class QuoteApiTests : IAsyncLifetime
         using var delete = await Client.DeleteAsync($"/api/quotes/{quote.Id}", Ct);
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
         using var created = await Client.PostAsJsonAsync(
-            "/api/collections", new CreateCollectionRequest("Favorite quotes", 42), Ct);
+            "/api/collections", new CreateCollectionRequest("Favorite quotes"), Ct);
         var collection = await ReadJsonAsync<CollectionResponse>(created);
 
         using var response = await Client.PostAsJsonAsync(

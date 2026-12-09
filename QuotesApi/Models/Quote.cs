@@ -15,7 +15,7 @@ public sealed class Quote
     public bool IsDeleted { get; private set; }
 
     // Who created the quote, as an owner key from validated claims (see
-    // QuoteOwnerResolver), for example "internal:7". null for quotes created before
+    // OwnerResolver), for example "internal:7". null for quotes created before
     // ownership was recorded: those have no known owner, so nobody owns them.
     public string? OwnerId { get; private init; }
 

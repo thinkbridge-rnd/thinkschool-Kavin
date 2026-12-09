@@ -5,12 +5,17 @@ namespace QuotesApi.Authorization;
 public static class AuthorizationPolicies
 {
     // Claim-based: the caller must hold the application permission "quotes.edit".
-    // Used for creating and deleting quotes.
+    // Used on every quote and collection mutation (collections are curated lists
+    // of quotes, so the same permission covers them).
     public const string CanEditQuotes = "can-edit-quotes";
 
     // Resource-based, custom requirement: the caller must own the quote.
     // Evaluated with IAuthorizationService after the quote has been loaded.
     public const string CanDeleteOwnQuote = "can-delete-own-quote";
+
+    // Resource-based, custom requirement: the caller must own the collection.
+    // Evaluated with IAuthorizationService after the collection has been loaded.
+    public const string CanModifyOwnCollection = "can-modify-own-collection";
 }
 
 // Claims issued or derived by this API (not by Entra ID).

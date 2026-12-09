@@ -98,7 +98,7 @@ public static class EntraIdAuthenticationExtensions
                     LifetimeValidator = (notBefore, expires, _, parameters) =>
                         JwtLifetimeValidator.Validate(notBefore, expires, parameters, clock),
 
-                    // Marks identities from this scheme, for QuoteOwnerResolver.
+                    // Marks identities from this scheme, for OwnerResolver.
                     AuthenticationType = AuthenticationExtensions.EntraIdScheme,
                     NameClaimType = "name",
                     RoleClaimType = "roles"

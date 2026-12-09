@@ -29,7 +29,7 @@ Two simultaneous `DELETE` requests for the same quote can both return `204`. Eac
 
 | Request | JSON body | Success |
 | --- | --- | --- |
-| `POST /api/collections` | `{"name":"Motivational Quotes","ownerId":1}` | `201 Created` with the collection |
+| `POST /api/collections` | `{"name":"Motivational Quotes"}` | `201 Created` with the collection |
 | `GET /api/collections/{id}` | None | `200 OK` with the collection and its items |
 | `POST /api/collections/{id}/items` | `{"quoteId":2}` | `200 OK` with the updated collection |
 | `DELETE /api/collections/{id}/items/{quoteId}` | None | `204 No Content` |
@@ -45,6 +45,8 @@ Domain rule violations, including adding a quote already present in the collecti
 > **Day 3: Microsoft Entra ID.** `POST` and `DELETE /api/quotes` also accept Entra ID v2 access tokens with the `Quotes.Write` permission, next to the internal JWT described below. Design, Azure Portal setup, configuration and verification: [Day3/piece1/README.md](../Day3/piece1/README.md).
 
 > **Day 3 piece 2: authorization policies.** `POST` and `DELETE /api/quotes` require the `can-edit-quotes` policy (claim `permission: quotes.edit`; internal tokens issued before this change get 403 until refreshed), and `DELETE` also requires `can-delete-own-quote`: only the identity that created a quote may delete it (others get 403; quotes created before ownership existed cannot be deleted). Details: [Day3/piece2/README.md](../Day3/piece2/README.md).
+
+> **Day 3 piece 3: API locked down end-to-end.** Every collection mutation now requires an access token and the `can-edit-quotes` policy; adding and removing items also requires `can-modify-own-collection` (only the identity that created the collection). The owner comes from the token: `ownerId` was removed from the request and the response, and existing collections lost their untrusted owner (they stay readable but cannot be modified). Login, refresh and logout stay anonymous. CI runs every test on GitHub Actions. Details: [Day3/piece3/README.md](../Day3/piece3/README.md).
 
 | Request | JSON body | Success |
 | --- | --- | --- |
@@ -229,15 +231,15 @@ $auth = @('-H', "Authorization: Bearer $($refreshed.access_token)")
 
 $quoteId = ('{"author":"Thinkschool","text":"Small steps count."}' |
     curl.exe -fsS @json @auth "$base/api/quotes" | ConvertFrom-Json).id
-$collectionId = ('{"name":"Motivational Quotes","ownerId":1}' |
-    curl.exe -fsS @json "$base/api/collections" | ConvertFrom-Json).id
+$collectionId = ('{"name":"Motivational Quotes"}' |
+    curl.exe -fsS @json @auth "$base/api/collections" | ConvertFrom-Json).id
 
 $item = @{ quoteId = $quoteId } | ConvertTo-Json -Compress
 $itemsUrl = "$base/api/collections/$collectionId/items"
-$item | curl.exe -sSi @json $itemsUrl               # 200
-curl.exe -sSi "$base/api/collections/$collectionId" # 200, includes the item
-$item | curl.exe -sSi @json $itemsUrl               # 400, with headers and body
-curl.exe -sSi -X DELETE "$itemsUrl/$quoteId"         # 204 (collection endpoints are public)
+$item | curl.exe -sSi @json @auth $itemsUrl         # 200
+curl.exe -sSi "$base/api/collections/$collectionId" # 200, includes the item (GET is public)
+$item | curl.exe -sSi @json @auth $itemsUrl         # 400, with headers and body
+curl.exe -sSi -X DELETE @auth "$itemsUrl/$quoteId"   # 204 (owner only since Day 3 piece 3)
 curl.exe -sSi "$base/api/quotes/$quoteId"            # 200
 ```
 
@@ -371,7 +373,7 @@ dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-
 
 ## Known limitations
 
-- `ownerId` comes from the request body. Collections are not linked to the logged-in user, and the collection endpoints are public.
+- ~~`ownerId` comes from the request body. Collections are not linked to the logged-in user, and the collection endpoints are public.~~ Fixed in Day 3 piece 3: the owner comes from the validated token and only the owner can change a collection ([Day3/piece3/README.md](../Day3/piece3/README.md)).
 
 ### Authentication limitations
 

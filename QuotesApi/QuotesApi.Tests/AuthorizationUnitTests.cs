@@ -14,9 +14,9 @@ public sealed class AuthorizationUnitTests
     private const string TenantId = "0d1e2f3a-4b5c-4d6e-8f70-112233445566";
     private const string ObjectId = "11111111-aaaa-4aaa-8aaa-000000000001";
 
-    private readonly QuoteOwnerResolver _resolver = new();
+    private readonly OwnerResolver _resolver = new();
 
-    // ---- QuoteOwnerResolver ----
+    // ---- OwnerResolver ----
 
     [Theory]
     [InlineData("7", "internal:7")]
@@ -154,6 +154,52 @@ public sealed class AuthorizationUnitTests
         var context = new AuthorizationHandlerContext([requirement], Internal(("sub", "7")), resource: "internal:7");
 
         await new CanDeleteOwnQuoteHandler(_resolver).HandleAsync(context);
+
+        Assert.False(context.HasSucceeded);
+    }
+
+    // ---- CanModifyOwnCollectionHandler ----
+
+    [Theory]
+    [InlineData("internal:7", "7", true)]
+    [InlineData("internal:7", "8", false)]
+    [InlineData(null, "7", false)] // legacy collection: owner cleared by the migration
+    public async Task CollectionHandler_SucceedsOnlyForTheOwner(string? collectionOwner, string sub, bool expected)
+    {
+        var collection = collectionOwner is null
+            ? (Collection)Activator.CreateInstance(typeof(Collection), nonPublic: true)!
+            : new Collection("Favourites", collectionOwner);
+        var requirement = new CanModifyOwnCollectionRequirement();
+        var context = new AuthorizationHandlerContext([requirement], Internal(("sub", sub)), collection);
+
+        await new CanModifyOwnCollectionHandler(_resolver).HandleAsync(context);
+
+        Assert.Equal(expected, context.HasSucceeded);
+    }
+
+    [Fact]
+    public async Task CollectionHandler_EntraOwner_MatchesByTenantAndObjectId()
+    {
+        var collection = new Collection("Favourites", $"entra:{TenantId}:{ObjectId}");
+        var requirement = new CanModifyOwnCollectionRequirement();
+        var owner = new AuthorizationHandlerContext([requirement], Entra(("tid", TenantId), ("oid", ObjectId.ToUpperInvariant())), collection);
+        var sameSubInternal = new AuthorizationHandlerContext([requirement], Internal(("sub", ObjectId)), collection);
+
+        await new CanModifyOwnCollectionHandler(_resolver).HandleAsync(owner);
+        await new CanModifyOwnCollectionHandler(_resolver).HandleAsync(sameSubInternal);
+
+        Assert.True(owner.HasSucceeded);
+        Assert.False(sameSubInternal.HasSucceeded);
+    }
+
+    [Fact]
+    public async Task CollectionHandler_IgnoresResourcesThatAreNotCollections()
+    {
+        var requirement = new CanModifyOwnCollectionRequirement();
+        var quote = Quote.Create("Ada", "Text", "internal:7").Value; // owned, but not a collection
+        var context = new AuthorizationHandlerContext([requirement], Internal(("sub", "7")), quote);
+
+        await new CanModifyOwnCollectionHandler(_resolver).HandleAsync(context);
 
         Assert.False(context.HasSucceeded);
     }

@@ -10,10 +10,10 @@ public sealed class CollectionTests
     [Fact]
     public void CreateCollection_SetsNameAndOwnerAndStartsEmpty()
     {
-        var collection = new Collection("Favorite quotes", 42);
+        var collection = new Collection("Favorite quotes", "internal:42");
 
         Assert.Equal("Favorite quotes", collection.Name);
-        Assert.Equal(42, collection.OwnerId);
+        Assert.Equal("internal:42", collection.OwnerId);
         Assert.Empty(collection.Items);
     }
 
@@ -22,7 +22,7 @@ public sealed class CollectionTests
     [InlineData("  \t")]
     public void CreateCollection_RejectsBlankName(string name)
     {
-        Assert.Throws<CollectionDomainException>(() => new Collection(name, 42));
+        Assert.Throws<CollectionDomainException>(() => new Collection(name, "internal:42"));
     }
 
     [Theory]
@@ -32,7 +32,7 @@ public sealed class CollectionTests
     {
         var name = new string('a', length);
 
-        Assert.Throws<CollectionDomainException>(() => new Collection(name, 42));
+        Assert.Throws<CollectionDomainException>(() => new Collection(name, "internal:42"));
     }
 
     [Theory]
@@ -42,14 +42,14 @@ public sealed class CollectionTests
     {
         var name = new string('a', length);
 
-        Assert.Equal(name, new Collection(name, 42).Name);
+        Assert.Equal(name, new Collection(name, "internal:42").Name);
     }
 
     [Fact]
     public void AddItem_StoresQuoteIdAndTimestamp()
     {
         var clock = new FakeClock(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero));
-        var collection = new Collection("Favorite quotes", 42);
+        var collection = new Collection("Favorite quotes", "internal:42");
 
         collection.AddItem(7, clock.UtcNow);
 
@@ -62,7 +62,7 @@ public sealed class CollectionTests
     [Fact]
     public void AddItem_NormalizesSuppliedTimestampToUtc()
     {
-        var collection = new Collection("Favorite quotes", 42);
+        var collection = new Collection("Favorite quotes", "internal:42");
         var suppliedTime = SampleTimestamp.ToOffset(TimeSpan.FromHours(5.5));
 
         collection.AddItem(7, suppliedTime);
@@ -75,7 +75,7 @@ public sealed class CollectionTests
     [Fact]
     public void AddItem_RejectsDuplicateQuoteId()
     {
-        var collection = new Collection("Favorite quotes", 42);
+        var collection = new Collection("Favorite quotes", "internal:42");
         collection.AddItem(7, SampleTimestamp);
         var original = Assert.Single(collection.Items);
 
@@ -106,7 +106,7 @@ public sealed class CollectionTests
     [Fact]
     public void RemoveItem_RemovesOnlyTheRequestedItem()
     {
-        var collection = new Collection("Favorite quotes", 42);
+        var collection = new Collection("Favorite quotes", "internal:42");
         collection.AddItem(7, SampleTimestamp);
         collection.AddItem(8, SampleTimestamp);
 
@@ -119,7 +119,7 @@ public sealed class CollectionTests
     [Fact]
     public void RemoveItem_ThrowsForMissingItem()
     {
-        var collection = new Collection("Favorite quotes", 42);
+        var collection = new Collection("Favorite quotes", "internal:42");
         collection.AddItem(7, SampleTimestamp);
 
         var ex = Assert.Throws<CollectionDomainException>(() => collection.RemoveItem(8));
@@ -141,9 +141,49 @@ public sealed class CollectionTests
         Assert.NotEqual(item, new CollectionItem(7, timestamp.AddSeconds(1)));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void CreateCollection_WithoutOwner_Throws(string? ownerId)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new Collection("Favorite quotes", ownerId!));
+        Assert.Equal("ownerId", exception.ParamName);
+    }
+
+    [Fact]
+    public void CreateCollection_WithOwnerLongerThanTheLimit_Throws()
+    {
+        var exception = Assert.Throws<ArgumentException>(
+            () => new Collection("Favorite quotes", new string('o', Collection.MaxOwnerIdLength + 1)));
+        Assert.Equal("ownerId", exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData("internal:42", true)]
+    [InlineData("internal:4", false)]
+    [InlineData("INTERNAL:42", false)]   // owner keys are compared exactly
+    [InlineData("internal:42 ", false)]
+    [InlineData("entra:internal:42", false)]
+    public void IsOwnedBy_MatchesOnlyTheExactOwnerKey(string candidate, bool expected)
+    {
+        Assert.Equal(expected, new Collection("Favorite quotes", "internal:42").IsOwnedBy(candidate));
+    }
+
+    [Fact]
+    public void LegacyCollectionWithoutOwner_IsOwnedByNobody()
+    {
+        // As loaded from a row whose OwnerId the SecureCollectionOwner migration cleared.
+        var legacy = (Collection)Activator.CreateInstance(typeof(Collection), nonPublic: true)!;
+
+        Assert.Null(legacy.OwnerId);
+        Assert.False(legacy.IsOwnedBy("internal:42"));
+        Assert.False(legacy.IsOwnedBy(""));
+    }
+
     private static Collection CreateFullCollection()
     {
-        var collection = new Collection("Favorite quotes", 42);
+        var collection = new Collection("Favorite quotes", "internal:42");
         for (var quoteId = 1; quoteId <= 50; quoteId++)
             collection.AddItem(quoteId, SampleTimestamp);
 

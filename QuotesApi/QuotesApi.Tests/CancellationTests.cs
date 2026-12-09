@@ -166,7 +166,7 @@ public sealed class CancellationTests : IAsyncLifetime
     {
         using var response = await Client.PostAsJsonAsync(
             "/api/collections",
-            new CreateCollectionRequest("Favorite quotes", 42),
+            new CreateCollectionRequest("Favorite quotes"),
             Ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return Assert.IsType<CollectionResponse>(

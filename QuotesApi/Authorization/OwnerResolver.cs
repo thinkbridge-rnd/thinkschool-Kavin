@@ -4,8 +4,8 @@ using QuotesApi.Extensions;
 
 namespace QuotesApi.Authorization;
 
-// Works out who owns what the caller creates, and whether the caller owns a quote.
-public interface IQuoteOwnerResolver
+// Works out the owner key of the caller, for quotes and collections alike.
+public interface IOwnerResolver
 {
     // The owner key for the authenticated caller, or null when it cannot be derived
     // safely (anonymous, unknown scheme, missing or malformed claims). Never throws.
@@ -23,7 +23,7 @@ public interface IQuoteOwnerResolver
 // client app's service principal (app-only token). Object IDs are unique across a
 // tenant's directory, so a user and an app never share a key. "sub" is not used for
 // Entra: it differs for the same user in every client app.
-public sealed class QuoteOwnerResolver : IQuoteOwnerResolver
+public sealed class OwnerResolver : IOwnerResolver
 {
     public const string InternalPrefix = "internal:";
     public const string EntraPrefix = "entra:";

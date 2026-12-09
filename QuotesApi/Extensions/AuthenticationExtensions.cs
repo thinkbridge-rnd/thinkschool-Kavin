@@ -87,15 +87,16 @@ public static class AuthenticationExtensions
                     // See JwtLifetimeValidator for why this is needed.
                     LifetimeValidator = (notBefore, expires, _, parameters) =>
                         JwtLifetimeValidator.Validate(notBefore, expires, parameters, clock),
-                    // Marks identities from this scheme, for QuoteOwnerResolver.
+                    // Marks identities from this scheme, for OwnerResolver.
                     AuthenticationType = InternalScheme
                 };
 
                 options.Events = new JwtBearerEvents { OnChallenge = KeepInvalidTokenErrorCode };
             });
 
-        services.AddSingleton<IQuoteOwnerResolver, QuoteOwnerResolver>();
+        services.AddSingleton<IOwnerResolver, OwnerResolver>();
         services.AddSingleton<IAuthorizationHandler, CanDeleteOwnQuoteHandler>();
+        services.AddSingleton<IAuthorizationHandler, CanModifyOwnCollectionHandler>();
         services.AddAuthorizationBuilder()
             // Claim-based. Internal tokens carry the claim from TokenService; Entra
             // tokens get it from EntraPermissionMapper after validation.
@@ -105,7 +106,11 @@ public static class AuthenticationExtensions
             // Custom requirement, evaluated against a loaded Quote (resource-based).
             .AddPolicy(AuthorizationPolicies.CanDeleteOwnQuote, policy => policy
                 .RequireAuthenticatedUser()
-                .AddRequirements(new CanDeleteOwnQuoteRequirement()));
+                .AddRequirements(new CanDeleteOwnQuoteRequirement()))
+            // Custom requirement, evaluated against a loaded Collection (resource-based).
+            .AddPolicy(AuthorizationPolicies.CanModifyOwnCollection, policy => policy
+                .RequireAuthenticatedUser()
+                .AddRequirements(new CanModifyOwnCollectionRequirement()));
 
         services.AddSingleton<TokenService>();
         services.AddScoped<IUserRepository, UserRepository>();

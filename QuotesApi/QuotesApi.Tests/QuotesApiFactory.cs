@@ -201,6 +201,17 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
             ?? throw new InvalidOperationException("Test login returned no body.");
     }
 
+    // The owner key that OwnerResolver derives for the test user's internal token.
+    public async Task<string> TestUserOwnerIdAsync(CancellationToken ct)
+    {
+        await EnsureTestUserAsync(ct);
+        await using var scope = Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        var user = await users.GetByEmailAsync(User.NormalizeEmail(TestUserEmail), ct)
+            ?? throw new InvalidOperationException("The test user does not exist.");
+        return $"internal:{user.Id}";
+    }
+
     public async Task EnsureTestUserAsync(CancellationToken ct)
     {
         await _testUserLock.WaitAsync(ct);

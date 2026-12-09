@@ -60,7 +60,7 @@ public static class QuoteEndpointExtensions
         group.MapPost("/", async (
             CreateQuoteRequest request,
             ClaimsPrincipal user,
-            IQuoteOwnerResolver owners,
+            IOwnerResolver owners,
             IQuoteRepository repository,
             CancellationToken ct) =>
         {
