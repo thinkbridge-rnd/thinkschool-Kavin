@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using QuotesApi.Authorization;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 // Guards against a new or changed endpoint that mutates data without a named
 // authorization policy. It inspects the real endpoint metadata of the running app,

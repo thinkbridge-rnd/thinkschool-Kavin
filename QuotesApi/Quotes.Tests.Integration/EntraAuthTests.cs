@@ -21,7 +21,7 @@ using QuotesApi.Extensions;
 using QuotesApi.Models;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 // Entra ID access tokens, accepted next to the internal JWT. Every token here is
 // built in memory and signed with the factory's RSA key, which the Entra handler

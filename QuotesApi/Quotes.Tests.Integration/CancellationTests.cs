@@ -9,7 +9,7 @@ using QuotesApi.Models;
 using QuotesApi.Repositories;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 public sealed class CancellationTests : IAsyncLifetime
 {

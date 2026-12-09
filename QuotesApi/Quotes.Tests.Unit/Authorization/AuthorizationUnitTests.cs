@@ -6,7 +6,7 @@ using QuotesApi.Models;
 using QuotesApi.Services;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Unit.Authorization;
 
 // The building blocks of the two policies, without HTTP.
 public sealed class AuthorizationUnitTests

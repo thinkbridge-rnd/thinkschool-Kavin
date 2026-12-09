@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/QuotesApi/">
     <Project Path="QuotesApi/Quotes.Tests.Unit/Quotes.Tests.Unit.csproj" />
-    <Project Path="QuotesApi/QuotesApi.Tests/QuotesApi.Tests.csproj" />
+    <Project Path="QuotesApi/Quotes.Tests.Integration/Quotes.Tests.Integration.csproj" />
     <Project Path="QuotesApi/Tests.Domain/Tests.Domain.csproj" />
   </Folder>
   <Project Path="QuotesApi/QuotesApi.csproj" />

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using QuotesApi.Data;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 public sealed class RefreshTokenMigrationTests : IDisposable
 {

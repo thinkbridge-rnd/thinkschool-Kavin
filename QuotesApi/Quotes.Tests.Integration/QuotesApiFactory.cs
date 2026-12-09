@@ -26,10 +26,10 @@ using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
-// QuoteDbContext is a public type in the same assembly as the API's entry point.
-internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
+// Program is the API's top-level-statements entry point; the .NET 10 Web SDK makes it public.
+internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
 {
     public const string Issuer = "quotes-api-tests";
     public const string Audience = "quotes-api-tests-clients";
@@ -44,7 +44,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     // The client app ("azp") that TestJwt.CreateEntra uses by default. Allowed by default.
     public const string EntraClientAppId = "00000000-0000-4000-8000-0000000000bb";
 
-    private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"QuotesApi.Tests-{Guid.NewGuid():N}.db");
+    private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"Quotes.Tests.Integration-{Guid.NewGuid():N}.db");
     private readonly ConcurrentSaveGate _saveGate = new();
     private readonly CommandCancellationInterceptor _commandCancellation = new();
     private readonly ConcurrencyConflictSimulator _concurrencyConflict = new();

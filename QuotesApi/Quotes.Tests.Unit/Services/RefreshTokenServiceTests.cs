@@ -19,7 +19,7 @@ namespace Quotes.Tests.Unit.Services;
 // and verify the interactions: no DbSet is mocked and no database is used. Whether the
 // transaction really holds SQLite's write lock, and what two real concurrent requests
 // do, is database behaviour and stays covered by the integration tests in
-// QuotesApi.Tests/RefreshTokenApiTests.
+// Quotes.Tests.Integration/RefreshTokenApiTests.
 public sealed class RefreshTokenServiceTests
 {
     private static readonly DateTimeOffset Now = new(2026, 4, 5, 6, 7, 8, TimeSpan.Zero);

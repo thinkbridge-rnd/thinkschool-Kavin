@@ -13,7 +13,7 @@ using QuotesApi.Repositories;
 using QuotesApi.Services;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 public sealed class RefreshTokenApiTests : IAsyncDisposable
 {

@@ -8,7 +8,7 @@ using QuotesApi.Models;
 using QuotesApi.Repositories;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 // Day 3 piece 2: the two named policies.
 //   can-edit-quotes      claim-based: "permission" = "quotes.edit"           (POST, DELETE)

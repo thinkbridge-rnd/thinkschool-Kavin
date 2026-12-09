@@ -336,9 +336,9 @@ Day 3 added the Entra ID and configuration-isolation tests (`EntraAuthTests`, `U
 
 | Project | What it tests | Uses |
 | --- | --- | --- |
-| `Quotes.Tests.Unit` | `Quote.Create` and `Quote` invariants (moved here from `Tests.Domain` on Day 3), `JwtLifetimeValidator`, `PasswordHasher` input limits, `TokenService` and `RefreshTokenService` decisions, with a substituted `IClock` and repository; no database, HTTP or file system. See [Day3/piece5/README.md](../Day3/piece5/README.md) | xUnit v3, Fluent Assertions 7.2.2, NSubstitute 6.2.0 |
+| `Quotes.Tests.Unit` | `Quote.Create` and `Quote` invariants (moved here from `Tests.Domain` on Day 3), `JwtLifetimeValidator`, `PasswordHasher` input limits, `TokenService` and `RefreshTokenService` decisions, with a substituted `IClock` and repository; no database, HTTP or file system. Since Day 3 piece 6 also the in-memory `OwnerResolver`/authorization-handler, `Collection` and `UnvalidatedJwtReader` tests moved from the integration project. See [Day3/piece5/README.md](../Day3/piece5/README.md) and [Day3/piece6/README.md](../Day3/piece6/README.md) | xUnit v3, Fluent Assertions 7.2.2, NSubstitute 6.2.0 |
 | `Tests.Domain` | `Collection`, `Result<T>`, `User` and `RefreshToken` rules, and `PasswordHasher`, in memory | xUnit v3, Fluent Assertions 7.2.2 |
-| `QuotesApi.Tests` | Domain rules, API responses, soft deletion, the `AddQuoteSoftDelete`, `AddUsers` and `AddRefreshTokens` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation, refresh-token rotation, logout, reuse detection and concurrent refresh | xUnit v3, `WebApplicationFactory`, controllable clock, isolated SQLite database |
+| `Quotes.Tests.Integration` (named `QuotesApi.Tests` before Day 3 piece 6) | API responses, soft deletion, the `AddQuoteSoftDelete`, `AddUsers` and `AddRefreshTokens` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation, refresh-token rotation, logout, reuse detection and concurrent refresh, migrations applied at startup, and host isolation. See [Day3/piece6/README.md](../Day3/piece6/README.md) | xUnit v3, `WebApplicationFactory<Program>`, Fluent Assertions 7.2.2 (new tests), controllable clock, isolated SQLite database per test |
 
 How the integration tests authenticate:
 
@@ -366,11 +366,11 @@ The domain tests use no database, HTTP client, mocks, fixtures, or setup methods
 Run only the API and integration tests from this directory:
 
 ```powershell
-dotnet build .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release
-dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
+dotnet build .\Quotes.Tests.Integration\Quotes.Tests.Integration.csproj -c Release
+dotnet test .\Quotes.Tests.Integration\Quotes.Tests.Integration.csproj -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
 ```
 
-`QuotesApi.csproj` lists both test folders in `DefaultItemExcludes`. Without that, the API project would compile the test files. A new test project inside this directory must be added there too.
+`QuotesApi.csproj` lists all three test folders in `DefaultItemExcludes`. Without that, the API project would compile the test files. A new test project inside this directory must be added there too.
 
 ## Known limitations
 
