@@ -7,7 +7,7 @@
 - An `AddPolicyScheme` "selector" looks at the token's issuer and hands the request to the right validator.
 - Entra support is switched by `EntraId:Enabled`. When it is `false` (the committed default) the API behaves exactly like Day 2.
 - All automated tests run offline; no test contacts Azure.
-- A real Entra-issued token was used successfully against the API (`201 Created`); see [section 11](#11-verification-results).
+- Real Entra-issued tokens were used successfully against the API, both before and after the review hardening (`201 Created`); see [section 11](#11-verification-results).
 
 Contents:
 
@@ -75,7 +75,7 @@ An independent GitHub Copilot review reported 0 critical, 1 high, 2 medium and 6
 
 | Finding | Assessment | Resolution |
 | --- | --- | --- |
-| **H1** Missing real verification evidence | Genuine documentation gap. | The actual `201 Created` response is recorded in [section 11](#11-verification-results), clearly marked as **before hardening**. Checks that were not recorded stay *pending*. |
+| **H1** Missing real verification evidence | Genuine documentation gap. | [Section 11](#11-verification-results) records the actual real-tenant responses **before hardening** (`201`) and **after hardening** (`201`, `401`, `200`). Checks that were not run are labelled as such; none is presented as done. |
 | **M1** Any client app in the tenant could call the API | Security hardening. Before: any client app in the tenant that obtained `Quotes.Write` was accepted. | New required setting `EntraId:AllowedClientIds`. The token's `azp` claim (the client app's ID) must be on the list, otherwise **401**. **Fail closed:** when Entra is enabled, an empty list stops startup. No IDs are hard-coded. |
 | **M2** Entra tokens with no permission were authenticated | Hardening; not exploitable before. Such tokens already got `403` on POST/DELETE, and no endpoint used plain `RequireAuthorization()`. A future endpoint could have. | A token with no non-empty `scp` and no non-empty `roles` is rejected by **authentication (401)**. A token with a permission other than `Quotes.Write` still gets **403** from authorization. Internal tokens are unaffected (separate handler). |
 | Tests read local User Secrets and environment variables | Genuine test-isolation defect. Measured: an `EntraId__Audience` environment variable reached the Testing host, and the Development-environment test loaded the developer's `secrets.json` (real Entra and seed-user keys). | The test factory removes the `secrets.json` and unprefixed environment-variable configuration sources in every environment. Regression tests assert both. |
@@ -385,23 +385,53 @@ Location: /api/quotes/1
 | D. DELETE with Entra token | `204 No Content` | not recorded |
 | E. Internal login + POST | `201 Created` | not recorded (covered by automated tests) |
 
-### After review hardening (allow-list, permission check, error details)
+### After review hardening (commit `c2a2ef3`: allow-list, permission check, error details)
 
-**Pending: not yet run against the real tenant.** The hardening adds checks, so the real flow must be repeated with `EntraId:AllowedClientIds:0` set ([step 8](#step-8-configure-the-api-user-secrets-outside-git), [section 12](#12-verify-with-a-real-entra-token-and-curlexe)). The automated suite (275 tests) passes.
+Performed by the author on 2026-12-09 with the same real Microsoft Entra ID tenant, a new access token from the device code flow, and `curl.exe`, after adding `EntraId:AllowedClientIds:0` (the CLI app's client ID). Actual responses, as reported:
+
+**Test 1: POST with the real Entra access token**
+
+```
+HTTP/1.1 201 Created
+Date: Wed, 09 Dec 2026 05:41:38 GMT
+Location: /api/quotes/2
+
+{"id":2,"author":"Kavin V","text":"Day 3 Entra ID verification after security hardening"}
+```
+
+**Test 2: POST without an access token**
+
+```
+HTTP/1.1 401 Unauthorized
+Date: Wed, 09 Dec 2026 05:42:03 GMT
+WWW-Authenticate: Bearer
+```
+
+`WWW-Authenticate: Bearer` without `error=` is correct here: RFC 6750 (section 3.1) says no error code should be sent when the request contained no token at all.
+
+**Test 3: public GET endpoint**
+
+```
+HTTP/1.1 200 OK
+Date: Wed, 09 Dec 2026 05:42:14 GMT
+```
+
+Both quotes created so far (id 1 before hardening, id 2 after) were returned.
 
 | Check | Expected | Actual |
 | --- | --- | --- |
-| Startup with `EntraId:AllowedClientIds:0` = CLI client ID | starts | _pending_ |
-| A. POST with Entra token from the CLI app | `201 Created` | _pending_ |
-| B. POST without token | `401` | _pending_ |
-| C. POST with tampered token | `401`, `error_description` present (Development) | _pending_ |
-| D. DELETE with Entra token | `204 No Content` | _pending_ |
-| E. Internal login + POST | `201 Created` | _pending_ |
-| F. (optional) `AllowedClientIds:0` set to another GUID, same token | `401` | _pending_ |
+| Startup with Entra enabled and `EntraId:AllowedClientIds:0` = CLI client ID | starts | **Started.** The API served the requests below. With this version, Entra cannot be enabled with an empty allow-list (startup refuses). |
+| A. POST with Entra token from the CLI app | `201 Created` | **`201 Created`** (Test 1). This also shows the token's `azp` matched the allow-list and that it carried `Quotes.Write`; otherwise the hardened API would have answered `401` or `403`. |
+| B. POST without token | `401` | **`401 Unauthorized`**, `WWW-Authenticate: Bearer` (Test 2) |
+| Public GET `/api/quotes` | `200 OK` | **`200 OK`**, both quotes returned (Test 3) |
+| C. POST with tampered token | `401` | not performed in this run (covered by automated tests) |
+| D. DELETE with Entra token | `204 No Content` | not performed in this run (covered by automated tests) |
+| E. Internal login + POST | `201 Created` | not performed against the real-tenant run. Verified locally after hardening (below) and by automated tests. |
+| F. (optional) allow-list rejection with a real token | `401` | not performed (covered by automated tests) |
 
 ### Local check after hardening: fail-closed startup and internal JWT (no Entra token)
 
-Run on 2026-12-09 against the Release build, as a separate local process (port 5091, Development, throwaway database). It used a random signing key and seed password generated for the run, your User Secrets' tenant and API client IDs, and a placeholder allow-list GUID. **This is not an Entra verification:** no Entra token was involved.
+Run on 2026-12-09 against the Release build, as a separate local process (port 5091, Development, throwaway database). It used a random signing key and seed password generated for the run, the author's User Secrets for tenant and API client IDs, and a placeholder allow-list GUID. **This is not an Entra verification:** no Entra token was involved.
 
 | Check | Expected | Actual |
 | --- | --- | --- |
@@ -535,7 +565,7 @@ A token lasts about 60-90 minutes. After that the API returns `401` with `The to
 - **Entra tokens cannot be revoked early** by this API. Like internal access tokens, they stay valid until `exp`. Continuous Access Evaluation is not used.
 - **Metadata outage looks like a key problem.** If Entra is unreachable and nothing is cached, Entra tokens get `401` with `The signature key was not found` (Development) rather than a dedicated "identity provider unavailable" response such as `503`. Internal tokens are unaffected.
 - **App-only path verified only with in-memory tokens.** A real client-credentials token would need a secret or certificate, which this piece deliberately avoids.
-- **Post-hardening real verification is pending** ([section 11](#11-verification-results)).
+- **Real-tenant checks were partial.** Against the real tenant, POST with a token (`201`), POST without a token (`401`) and public GET (`200`) were verified. Tampered-token, DELETE and allow-list-rejection checks were not run against the real tenant; automated tests cover them ([section 11](#11-verification-results)).
 - **Development still shows details.** `error_description` is on in Development, which is where manual runs happen. Never expose a Development instance publicly.
 
 ## 14. Explaining it to a mentor
