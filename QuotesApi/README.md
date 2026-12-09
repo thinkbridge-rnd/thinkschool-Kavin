@@ -336,7 +336,8 @@ Day 3 added the Entra ID and configuration-isolation tests (`EntraAuthTests`, `U
 
 | Project | What it tests | Uses |
 | --- | --- | --- |
-| `Tests.Domain` | `Collection`, `Quote`, `Result<T>`, `User` and `RefreshToken` rules, and `PasswordHasher`, in memory | xUnit v3, Fluent Assertions 7.2.2 |
+| `Quotes.Tests.Unit` | `Quote.Create` and `Quote` invariants (moved here from `Tests.Domain` on Day 3), `JwtLifetimeValidator`, `PasswordHasher` input limits, `TokenService` and `RefreshTokenService` decisions, with a substituted `IClock` and repository; no database, HTTP or file system. See [Day3/piece5/README.md](../Day3/piece5/README.md) | xUnit v3, Fluent Assertions 7.2.2, NSubstitute 6.2.0 |
+| `Tests.Domain` | `Collection`, `Result<T>`, `User` and `RefreshToken` rules, and `PasswordHasher`, in memory | xUnit v3, Fluent Assertions 7.2.2 |
 | `QuotesApi.Tests` | Domain rules, API responses, soft deletion, the `AddQuoteSoftDelete`, `AddUsers` and `AddRefreshTokens` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation, refresh-token rotation, logout, reuse detection and concurrent refresh | xUnit v3, `WebApplicationFactory`, controllable clock, isolated SQLite database |
 
 How the integration tests authenticate:
@@ -360,7 +361,7 @@ dotnet build .\Tests.Domain\Tests.Domain.csproj -c Release
 dotnet test .\Tests.Domain\Tests.Domain.csproj -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
 ```
 
-The domain tests use no database, HTTP client, mocks, fixtures, or setup methods. Each test builds its own `Collection` or `Quote`; collection tests use the fixed timestamp `DateTimeOffset.UnixEpoch`. To see per-test timings, run the test executable directly with `.\Tests.Domain\bin\Release\net10.0\Tests.Domain.exe -xml result.xml`.
+The domain tests use no database, HTTP client, mocks, fixtures, or setup methods. Each test builds its own `Collection`; collection tests use the fixed timestamp `DateTimeOffset.UnixEpoch`. To see per-test timings, run the test executable directly with `.\Tests.Domain\bin\Release\net10.0\Tests.Domain.exe -xml result.xml`.
 
 Run only the API and integration tests from this directory:
 

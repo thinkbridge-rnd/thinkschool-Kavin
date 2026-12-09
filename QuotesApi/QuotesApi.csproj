@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DefaultItemExcludes>$(DefaultItemExcludes);QuotesApi.Tests/**;Tests.Domain/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);QuotesApi.Tests/**;Tests.Domain/**;Quotes.Tests.Unit/**</DefaultItemExcludes>
     <UserSecretsId>2fa74ea6-cf7f-4c82-a553-9702744b7135</UserSecretsId>
   </PropertyGroup>
 
