@@ -9,7 +9,7 @@ Run the API's integration tests against a **real SQL Server 2022**, not only SQL
 - give every test its own data and database, and remove the container afterwards;
 - run these tests in GitHub Actions.
 
-Docker is not installed on my Windows laptop (a deliberate decision for now). So the SQL Server tests are **compiled locally and executed only in CI**. This README keeps the two kinds of evidence apart: local results are in section 11, and CI results (section 12) stay **PENDING** until a real run exists.
+Docker is not installed on my Windows laptop (a deliberate decision for now). So the SQL Server tests are **compiled locally and executed only in CI**. This README keeps the two kinds of evidence apart: local results are in section 11, and CI results are in section 12. The first CI run found one real defect, fixed in section 17; the fix still awaits its own CI run.
 
 ## 2. Implementation summary
 
@@ -644,11 +644,7 @@ public async Task Refresh_SameTokenThreeTimesConcurrently_OneSucceedsTheOthersAr
 }
 ```
 
-**Expected CI result: I expect this test to fail** with one 409, per the analysis above. As instructed, the service is unchanged until a real run shows it. If it fails, the smallest safe correction I would propose:
-
-- In the reuse-detection path only, when the family revocation's save hits a concurrency conflict, roll back, re-read the family, and revoke whatever is still active, repeating within a small bound.
-- Return 401 only when no token in the family is active.
-- Never swallow the exception, and never return 401 without the family being revoked. `CommitFailureInjector` throws at `COMMIT`, after the `UPDATE` and `INSERT` have already run on the server, so the rollback test checks a real rollback.
+I predicted this test would fail with one 409. **CI run #13 confirmed it** (section 12). The correction is in section 17; the test's expected outcomes are unchanged. `CommitFailureInjector` throws at `COMMIT`, after the `UPDATE` and `INSERT` have already run on the server, so the rollback test checks a real rollback.
 
 ## 9. SQL Server test coverage
 
@@ -888,28 +884,37 @@ Results on 2026-12-09:
 | Check | Result |
 | --- | --- |
 | Restore | succeeded |
-| Release build, whole solution, `--no-incremental` | **0 warnings, 0 errors**, 5 projects including `Quotes.Tests.SqlServer` (4.02 s) |
+| Release build, whole solution, `--no-incremental` | **0 warnings, 0 errors**, 5 projects including `Quotes.Tests.SqlServer` (4.05 s) |
 | "Check every test project is run" (same script as CI) | OK |
-| `Quotes.Tests.Unit` | 177 passed, 0 failed, 0 skipped |
+| `Quotes.Tests.Unit` | 184 passed, 0 failed, 0 skipped (177 + 7 refresh-recovery tests, section 17) |
 | `Tests.Domain` | 26 passed, 0 failed, 0 skipped |
 | `Quotes.Tests.Integration` | 305 passed, 0 failed, 0 skipped (15 s test run) |
-| Total Docker-free | **508 passed**: the 481-test baseline + 27 new Docker-free tests (11 + 13 provider and connection-string cases, 3 provider-isolation cases). The three test steps took 28.02 s |
-| Three repeated integration runs | 305/305 each; 17.03 s, 17.41 s, 16.68 s wall |
+| Total Docker-free | **515 passed**: the 481-test baseline + 27 Docker-free tests from the review corrections (11 + 13 provider and connection-string cases, 3 provider-isolation cases) + 7 unit tests for the refresh fix. The three test steps took 28.91 s |
+| Three repeated integration runs (before the refresh fix) | 305/305 each; 17.03 s, 17.41 s, 16.68 s wall |
+| `dotnet list package --vulnerable --include-transitive` | no vulnerable packages in any of the 5 projects |
 | `check_trx.py` on the three reports | passed (exit 0) |
-| `Quotes.Tests.SqlServer` discovery (`--list-tests`) | 17 tests, no Docker access (4.82 s) |
-| SQL Server runtime | **PENDING CI** |
+| `Quotes.Tests.SqlServer` discovery (`--list-tests`) | 17 tests, no Docker access (3.18 s) |
+| SQL Server runtime | CI only (section 12) |
 
 The local commands never start the SQL Server fixture: they do not run that project, and this machine has no Docker to start it with.
 
 ## 12. CI verification
 
-**PENDING.** The branch has not been pushed yet. The results of the first real `sqlserver-integration` run will be recorded here:
+**CI run #13 (PR #14, commit `c1b4b8d`), as reported from GitHub Actions:**
 
-- test counts;
-- duration, including the image pull;
-- the run's URL.
+| Job | Result |
+| --- | --- |
+| `build-and-test` (Docker-free suites) | passed |
+| `sqlserver-integration` (real SQL Server 2022) | 17 total, **16 passed, 1 failed**, 0 skipped; 23 s test duration |
 
-Until then, SQL Server compatibility is **compiled and designed, not verified**.
+The failing test was `SqlServerRefreshTokenTests.Refresh_SameTokenThreeTimesConcurrently_OneSucceedsTheOthersAre401AndNoActiveTokenRemains` (`SqlServerRefreshTokenTests.cs:108`):
+
+- expected statuses: `200, 401, 401`;
+- actual statuses: `200, 401, 409`.
+
+This was the case predicted in section 8. The other 16 tests passed on real SQL Server, including the duplicate-item 409 (H1) and the two-request refresh (H2).
+
+**Re-verification of the fix: PENDING** a new CI run. Nothing in this README claims the fix passes on SQL Server.
 
 ## 13. What did I learn?
 
@@ -930,6 +935,7 @@ Until then, SQL Server compatibility is **compiled and designed, not verified**.
 - Microsoft withdrawing the pinned image digest from MCR. The container would not start, so the job fails loudly, not silently.
 - Running `dotnet test .\QuotesApi.slnx` on a machine without Docker. Every SQL Server test fails, by design.
 - Setting `Database:Provider=SqlServer` without a valid connection string naming a non-system database: startup stops with a clear message.
+- Catching the family-revocation conflict and returning 401 without re-reading and committing: a request could report reuse as handled while a descendant token is still active. The unit tests in section 17 fail.
 - Removing the `UseSetting` pins from `QuotesApiFactory`: a developer's `Database__Provider=SqlServer` would redirect the SQLite tests. `SqliteProviderIsolationTests` fails.
 - Running `dotnet ef migrations add --context QuoteDbContext` without `-- --Database:Provider=Sqlite` on a machine where `Database__Provider=SqlServer` is set: the tools resolve the SQL Server context.
 
@@ -943,7 +949,8 @@ Until then, SQL Server compatibility is **compiled and designed, not verified**.
 - With SQL Server's case-insensitive collation, the unique `Users.Email` index treats case variants as equal. That matches `NormalizeEmail`, but non-ASCII case rules can differ between `ToLowerInvariant` and the collation (not exercised: there is no sign-up endpoint).
 - Entra ID tests run on SQLite only (no database-specific behaviour).
 - `dotnet ef` reports tools version 10.0.15 against runtime 10.0.16 (a warning only; generation and listing worked).
-- **M1 is expected to fail in CI** with one 409 (section 8). The correction is proposed, not implemented, until a real run confirms it.
+- The refresh-recovery fix (section 17) is verified by unit tests and the SQLite suite only; **SQL Server re-verification is pending CI**.
+- Recovery is bounded at 3 attempts. Under contention that outlasts them, the request still fails with 409 (never a false 401). Each conflict means another request committed a change to the same family, so this needs sustained parallel abuse of one leaked token.
 - The image pull step and Testcontainers' "pull only if missing" policy should make the fixture find the pulled image. If Testcontainers did not match the `tag@digest` reference, it would pull again; the layers are already present, so that pull would only be slower, not wrong. Confirmed only by a real CI run.
 
 ## 16. Review corrections (independent review of `b96b53b`, CONDITIONAL PASS)
@@ -951,10 +958,168 @@ Until then, SQL Server compatibility is **compiled and designed, not verified**.
 | Finding | Resolution | Evidence (local unless marked CI) |
 | --- | --- | --- |
 | **H1** SQLite factory could be redirected by machine configuration | `QuotesApiFactory` pins `Database:Provider=Sqlite` and its connection string with `UseSetting` (section 6) | The new test failed before the fix (the unfixed factory tried to open a SQL Server connection) and passes after it. Removing either `UseSetting` makes the tests fail again |
-| **M1** Three-way refresh concurrency | Bounded multi-group `ConcurrentSaveGate`, plus a three-request SQL Server test of the worst case; service unchanged | Gate grouping probed locally. **CI: expected to fail with one 409**; proposed correction in section 8 |
+| **M1** Three-way refresh concurrency | Bounded multi-group `ConcurrentSaveGate`, plus a three-request SQL Server test of the worst case | Gate grouping probed locally. **CI #13: failed with one 409, as predicted**; fixed in section 17 |
 | **M2** SQL Server connection-string validation | `SqlConnectionStringBuilder` parse; the database name must be explicit and not `master`/`model`/`msdb`/`tempdb` (any case); sanitized errors; the string itself is passed on unchanged | 13 new Docker-free cases: missing name ×3, system names ×6, malformed ×3 (the sentinel password is absent from the exception, and there is no inner exception), and a valid string with options preserved |
 | **M3** Fast CI report validation | `check_trx.py` takes several reports, and missing or invalid reports fail; new "Check test reports" step | Real valid and invalid TRX inputs (section 10) |
 | **L1** Start-up versus hang timeout | Image pulled first (10-minute step, guarded to equal the fixture constant); hang timeout 10 minutes, above the 8-minute start-up limit; test step 20 minutes, job 35 minutes | YAML parsed; the image guard matches and detects a changed reference |
 | **L2** Cleanup replacing a start-up failure | Original exception rethrown; if cleanup also fails, an `AggregateException` holds both (start-up first) | Code review; cannot be triggered locally without Docker |
 | **L3** Floating EF Core versions | `Design`, `Sqlite` and `SqlServer` pinned to 10.0.16; no other project references EF Core directly | Restore and clean build succeeded; every project resolves 10.0.16; migration listing per context unchanged |
 | **L4** Migration documentation | Both commands name their provider; the SQL Server command uses `Database=QuotesApiDesignTime`; collation wording corrected | `dotnet ef dbcontext info`, `migrations list` and `has-pending-model-changes` for both contexts with a hostile `Database__Provider` environment variable (section 4) |
+
+## 17. Fix: refresh-token reuse under SQL Server concurrency (after CI #13)
+
+**Root cause.** The trace below follows `RefreshTokenService` with three concurrent refreshes of token t1:
+
+1. **Initial rotation.** Each request opens a transaction (`BeginWriteTransactionAsync`; READ COMMITTED on SQL Server, so nothing is locked up front) and reads t1 as active. Request A rotates t1 to t2 and commits.
+2. **First conflict.** B's and C's rotation `UPDATE ... WHERE RevokedAt IS NULL` waits for A's row lock, then matches no row. EF Core throws `DbUpdateConcurrencyException`, because `RevokedAt` is a concurrency token (`QuoteDbContext`). `TryRotateAsync` rolls back; `RotateAsync` discards tracked entities and retries once.
+3. **Retry and reuse detection.** B and C both re-read t1, see `WasReplaced`, load the family, and both find t2 active.
+4. **Second conflict.** Both revoke t2. B's `UPDATE` commits; C's waits for it, matches no row, and throws a second `DbUpdateConcurrencyException`, now inside the retry. Nothing above it caught that exception, so `ExceptionMiddleware` mapped it to **409** (`DbUpdateConcurrencyException => 409 Conflict`).
+
+The family was fully revoked by B, so no active token remained. C's response broke the refresh contract that every failure is the same 401.
+
+**Why SQLite never showed it.** On SQLite, `BeginWriteTransactionAsync` starts with `BEGIN IMMEDIATE`, which takes the database write lock **before** the token is read (`RefreshTokenRepository`). Concurrent refreshes are serialized: a later request reads only after the earlier one commits. So it never reads stale state, and neither the rotation nor the family revocation can conflict. SQL Server READ COMMITTED allows the stale reads, and the `RevokedAt` token detects them at `UPDATE` time. Concurrency behaviour must be tested on each real provider.
+
+**Correction (smallest targeted change, `RefreshTokenService` only).** Only a conflict **while revoking a family after reuse detection** is recovered. It is caught inside the reuse branch, the transaction is rolled back, and it is rethrown as a private `FamilyRevocationConflictException` carrying only the user id and family id. That type is not a `DbUpdateConcurrencyException`, so the existing single rotation retry can never catch it:
+
+```csharp
+if (token.WasReplaced)
+{
+    int revoked;
+    try
+    {
+        revoked = await RevokeFamilyAsync(token.FamilyId, now, ct);
+        await transaction.CommitAsync(ct);
+    }
+    catch (DbUpdateConcurrencyException ex)
+    {
+        // Only a conflict while revoking the family is recovered (in
+        // RotateAsync); a conflict while rotating keeps its existing handling.
+        await transaction.RollbackAsync(CancellationToken.None);
+        throw new FamilyRevocationConflictException(token.UserId, token.FamilyId, ex);
+    }
+
+    LogReuseDetected(token.UserId, revoked, token.FamilyId);
+    return null;
+}
+```
+
+`RotateAsync` handles it outside the rotation retry, after the failed transaction is rolled back and disposed:
+
+```csharp
+// Returns null for every failure (unknown, expired, revoked, reused), so the
+// caller gives one answer and reveals nothing about which case it was.
+public async Task<RefreshTokenRotation?> RotateAsync(string rawToken, CancellationToken ct)
+{
+    var hash = TokenService.HashRefreshToken(rawToken);
+
+    try
+    {
+        try
+        {
+            return await TryRotateAsync(hash, ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another write changed the token between our read and our update.
+            // The transaction has been rolled back. Read the token again from the
+            // database: if it was replaced meanwhile, this second attempt runs reuse
+            // detection and revokes the family.
+            _repository.DiscardChanges();
+            return await TryRotateAsync(hash, ct);
+        }
+    }
+    catch (FamilyRevocationConflictException conflict)
+    {
+        // Reuse was detected, but revoking the family conflicted with another
+        // transaction that revoked part of it at the same moment (SQL Server READ
+        // COMMITTED; on SQLite the write lock prevents this). That transaction has
+        // been rolled back. Finish the revocation from fresh database state before
+        // reporting the reuse.
+        _repository.DiscardChanges();
+        var revoked = await RevokeFamilyAfterConflictAsync(conflict.FamilyId, ct);
+        LogReuseDetected(conflict.UserId, revoked, conflict.FamilyId);
+        return null;
+    }
+}
+```
+
+Recovery uses a new transaction per attempt and re-reads the family from the database:
+
+```csharp
+// Each attempt runs in a new transaction and re-reads the family, then revokes what is
+// still active. When another request has already revoked everything, the attempt
+// saves nothing and commits: the revocation is idempotent. Any exception other than a
+// concurrency conflict propagates at once; `await using` rolls the transaction back.
+private async Task<int> RevokeFamilyAfterConflictAsync(Guid familyId, CancellationToken ct)
+{
+    for (var attempt = 1; ; attempt++)
+    {
+        ct.ThrowIfCancellationRequested();
+        await using var transaction = await _repository.BeginWriteTransactionAsync(ct);
+        try
+        {
+            var revoked = await RevokeFamilyAsync(familyId, _clock.UtcNow, ct);
+            await transaction.CommitAsync(ct);
+            return revoked;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+            if (attempt == FamilyRevocationAttempts)
+                throw;
+
+            _repository.DiscardChanges();
+        }
+    }
+}
+```
+
+**Retry and transaction behaviour:**
+
+- **Failed transaction:** rolled back explicitly (`RollbackAsync(CancellationToken.None)`, so a cancelled request still rolls back), then disposed. `DiscardChanges()` forgets the stale tracked tokens before the re-read.
+- **Each recovery attempt:** opens a fresh transaction, re-reads the family, revokes what is still active, and commits.
+  - If another request already revoked everything, the attempt saves nothing and commits: idempotent, and earlier `RevokedAt` values are kept.
+  - Reuse is logged and reported (401) **only after** that commit.
+- **Bounded:** at most 3 attempts (`FamilyRevocationAttempts`). After the last conflict the exception propagates as before (409). Reuse is never reported as handled without a committed revocation.
+- **Cancellation:** checked before each attempt and passed to every database call.
+- **Unexpected database errors:** any exception that is not `DbUpdateConcurrencyException` (for example a deadlock or a lost connection) propagates immediately, with no recovery. `await using` rolls back the open transaction.
+- **Unchanged:**
+  - the `RevokedAt` concurrency token;
+  - isolation levels;
+  - the single retry of a rotation conflict;
+  - `ExceptionMiddleware`'s global 409 mapping;
+  - no `EnableRetryOnFailure`;
+  - no in-process lock.
+
+**Security invariants preserved:**
+
+- **One rotation:** the same token is rotated successfully once. The recovery path never rotates and never adds a token.
+- **No duplicate replacements:** a losing request's replacement exists only in its rolled-back transaction.
+- **No active token after reported reuse:** the 401 for reuse comes only after a committed transaction that observed no active token left in the family.
+- **Atomicity:** every write still happens inside one transaction, rolled back on failure.
+- **Safe logs:** ids only, never tokens or hashes.
+- **SQLite:** behaviour is unchanged; the 305 SQLite integration tests pass.
+
+**Tests.**
+
+- **The SQL Server test is unchanged:** it still expects `200, 401, 401`, the persisted family state, and the same `Arm(3, 2)` gate.
+- **The existing unit test `RotateAsync_ConcurrencyConflictOnTheRetryToo_PropagatesAfterRollingBackBothTransactions` is unchanged and still passes.** Its second conflict happens while *rotating* (the token is still active on the retry), and that contract did not change: it still propagates.
+
+Seven new unit tests in `RefreshTokenServiceTests`:
+
+| Test | Verifies |
+| --- | --- |
+| `RotateAsync_ReuseRevocationConflictsAndTheFamilyIsAlreadyRevoked_CommitsIdempotentlyAndReturnsNull` | Conflict; the re-read family is already revoked. The first transaction is rolled back and disposed, recovery commits, the other request's `RevokedAt` is kept, and "Revoked 0" is logged once |
+| `RotateAsync_ReuseRevocationConflictsAndATokenIsStillActive_RevokesItInAFreshTransaction` | The token still active on the re-read is revoked and committed in the recovery transaction |
+| `RotateAsync_RotationConflictThenReuseRevocationConflict_RecoversWithoutADuplicateReplacement` | The exact CI sequence: rotation conflict, reuse, revocation conflict, recovery. One `Add`, never committed; the two failed transactions are rolled back; three transactions in all |
+| `RotateAsync_ReuseRevocationKeepsConflicting_PropagatesTheConflictAfterTheBoundWithoutReportingReuse` | After 1 + 3 conflicts, `DbUpdateConcurrencyException` propagates (409). Every transaction is rolled back and disposed, none committed, and no reuse is logged |
+| `RotateAsync_CancelledAfterAReuseRevocationConflict_StopsBeforeStartingRecovery` | Cancellation stops recovery before a new transaction is opened |
+| `RotateAsync_ReuseRevocationFailsWithAnotherDatabaseError_PropagatesWithoutRecovery` | A non-concurrency `DbUpdateException` is not recovered |
+| `RotateAsync_RecoveryFailsWithAnotherDatabaseError_PropagatesAndRollsBackByDisposal` | A different error during recovery stops further attempts; nothing is committed and the transaction is disposed |
+
+**Mutation checks (local, restored afterwards):**
+
+- With recovery made to return 401 without revoking anything, 6 of the new tests failed.
+- With the reuse-path catch widened to every `DbUpdateException`, the "another database error" test failed.
+
+**SQL Server re-verification: PENDING** the next CI run.
