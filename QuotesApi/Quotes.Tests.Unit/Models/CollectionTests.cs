@@ -1,7 +1,9 @@
+using NSubstitute;
 using QuotesApi.Models;
+using QuotesApi.Services;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Unit.Models;
 
 public sealed class CollectionTests
 {
@@ -48,7 +50,8 @@ public sealed class CollectionTests
     [Fact]
     public void AddItem_StoresQuoteIdAndTimestamp()
     {
-        var clock = new FakeClock(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero));
+        var clock = Substitute.For<IClock>();
+        clock.UtcNow.Returns(new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero));
         var collection = new Collection("Favorite quotes", "internal:42");
 
         collection.AddItem(7, clock.UtcNow);

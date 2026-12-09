@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 // The tests must give the same result on every machine. The developer's User Secrets
 // (real Entra IDs, seed user) and environment variables must not reach the app under test.

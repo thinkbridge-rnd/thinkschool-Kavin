@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 // Keeps every log line in memory so a test can check what the app wrote.
 internal sealed class CapturingLoggerProvider : ILoggerProvider

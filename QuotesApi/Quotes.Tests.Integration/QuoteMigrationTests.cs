@@ -7,7 +7,7 @@ using QuotesApi.Data;
 using QuotesApi.Repositories;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 public sealed class QuoteMigrationTests : IDisposable
 {

@@ -1,6 +1,6 @@
 using QuotesApi.Services;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 internal sealed class FakeClock : IClock
 {

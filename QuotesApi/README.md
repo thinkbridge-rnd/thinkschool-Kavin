@@ -336,9 +336,9 @@ Day 3 added the Entra ID and configuration-isolation tests (`EntraAuthTests`, `U
 
 | Project | What it tests | Uses |
 | --- | --- | --- |
-| `Quotes.Tests.Unit` | `Quote.Create` and `Quote` invariants (moved here from `Tests.Domain` on Day 3), `JwtLifetimeValidator`, `PasswordHasher` input limits, `TokenService` and `RefreshTokenService` decisions, with a substituted `IClock` and repository; no database, HTTP or file system. See [Day3/piece5/README.md](../Day3/piece5/README.md) | xUnit v3, Fluent Assertions 7.2.2, NSubstitute 6.2.0 |
+| `Quotes.Tests.Unit` | `Quote.Create` and `Quote` invariants (moved here from `Tests.Domain` on Day 3), `JwtLifetimeValidator`, `PasswordHasher` input limits, `TokenService` and `RefreshTokenService` decisions, with a substituted `IClock` and repository; no database, HTTP or file system. Since Day 3 piece 6 also the in-memory `OwnerResolver`/authorization-handler, `Collection` and `UnvalidatedJwtReader` tests moved from the integration project. See [Day3/piece5/README.md](../Day3/piece5/README.md) and [Day3/piece6/README.md](../Day3/piece6/README.md) | xUnit v3, Fluent Assertions 7.2.2, NSubstitute 6.2.0 |
 | `Tests.Domain` | `Collection`, `Result<T>`, `User` and `RefreshToken` rules, and `PasswordHasher`, in memory | xUnit v3, Fluent Assertions 7.2.2 |
-| `QuotesApi.Tests` | Domain rules, API responses, soft deletion, the `AddQuoteSoftDelete`, `AddUsers` and `AddRefreshTokens` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation, refresh-token rotation, logout, reuse detection and concurrent refresh | xUnit v3, `WebApplicationFactory`, controllable clock, isolated SQLite database |
+| `Quotes.Tests.Integration` (named `QuotesApi.Tests` before Day 3 piece 6) | API responses, soft deletion, the `AddQuoteSoftDelete`, `AddUsers` and `AddRefreshTokens` migrations on existing data, concurrent updates, dependency lifetimes, JWT login and validation, refresh-token rotation, logout, reuse detection and concurrent refresh, migrations applied at startup, and host isolation. See [Day3/piece6/README.md](../Day3/piece6/README.md) | xUnit v3, `WebApplicationFactory<Program>`, Fluent Assertions 7.2.2 (new tests), controllable clock, isolated SQLite database per test: a named shared-cache in-memory database by default, a temporary file only for the locking/concurrency and file-cleanup tests marked `[FileDatabase]` |
 
 How the integration tests authenticate:
 
@@ -346,6 +346,7 @@ How the integration tests authenticate:
 - The test user is inserted with a BCrypt work factor of 4 to keep the tests fast. BCrypt stores the work factor inside the hash, so the login code is the same as in production.
 - Login happens before any test arms the cancellation interceptor or the concurrent-save gate, so it does not affect those tests.
 - Each migration test migrates to an exact migration name, so a later migration does not change what an older test checks.
+- Each test gets its own `QuotesApiFactory` and its own database. By default it is `Data Source=quotes-<guid>;Mode=Memory;Cache=Shared;Pooling=False`: the name is unique per factory, every `DbContext` opens its own connection, and a keep-alive connection opened before startup keeps the database alive until the factory is disposed (SQLite deletes a named in-memory database when its last connection closes). Tests that check SQLite's file write lock or concurrent writers use `[FileDatabase("reason")]` and a temporary file, because shared-cache in-memory databases lock per table (`SQLITE_LOCKED`) rather than per database file (`SQLITE_BUSY`) as production does. The migration upgrade tests use their own `DbContext` and temporary file, not the factory.
 
 Run every test from the repository root:
 
@@ -366,11 +367,11 @@ The domain tests use no database, HTTP client, mocks, fixtures, or setup methods
 Run only the API and integration tests from this directory:
 
 ```powershell
-dotnet build .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release
-dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
+dotnet build .\Quotes.Tests.Integration\Quotes.Tests.Integration.csproj -c Release
+dotnet test .\Quotes.Tests.Integration\Quotes.Tests.Integration.csproj -c Release --no-build --no-restore -p:TestingPlatformDotnetTestSupport=true
 ```
 
-`QuotesApi.csproj` lists both test folders in `DefaultItemExcludes`. Without that, the API project would compile the test files. A new test project inside this directory must be added there too.
+`QuotesApi.csproj` lists all three test folders in `DefaultItemExcludes`. Without that, the API project would compile the test files. A new test project inside this directory must be added there too.
 
 ## Known limitations
 

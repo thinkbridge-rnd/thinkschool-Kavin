@@ -7,7 +7,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using QuotesApi.Authorization;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 // Builds tokens for negative tests: wrong key, issuer, audience, algorithm or times.
 internal static class TestJwt

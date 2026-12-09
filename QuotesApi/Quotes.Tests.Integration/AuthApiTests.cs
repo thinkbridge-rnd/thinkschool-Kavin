@@ -14,7 +14,7 @@ using QuotesApi.Models;
 using QuotesApi.Services;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 public sealed class AuthApiTests : IAsyncDisposable
 {

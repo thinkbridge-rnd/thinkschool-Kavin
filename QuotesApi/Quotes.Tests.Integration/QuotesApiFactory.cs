@@ -25,11 +25,13 @@ using QuotesApi.Extensions;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
+using Xunit;
+using Xunit.v3;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
-// QuoteDbContext is a public type in the same assembly as the API's entry point.
-internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
+// Program is the API's top-level-statements entry point; the .NET 10 Web SDK makes it public.
+internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
 {
     public const string Issuer = "quotes-api-tests";
     public const string Audience = "quotes-api-tests-clients";
@@ -44,7 +46,12 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     // The client app ("azp") that TestJwt.CreateEntra uses by default. Allowed by default.
     public const string EntraClientAppId = "00000000-0000-4000-8000-0000000000bb";
 
-    private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"QuotesApi.Tests-{Guid.NewGuid():N}.db");
+    // Each factory gets its own database, named after a new GUID. In-memory by default;
+    // UseFileDatabase switches to a temporary file (see DatabaseConnectionString).
+    private readonly string _databaseName = $"quotes-{Guid.NewGuid():N}";
+    private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"Quotes.Tests.Integration-{Guid.NewGuid():N}.db");
+    private readonly Lock _keepAliveLock = new();
+    private SqliteConnection? _keepAlive;
     private readonly ConcurrentSaveGate _saveGate = new();
     private readonly CommandCancellationInterceptor _commandCancellation = new();
     private readonly ConcurrencyConflictSimulator _concurrencyConflict = new();
@@ -58,6 +65,15 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     {
         SigningKey = RandomNumberGenerator.GetBytes(signingKeyBytes);
         _signingKeySetting = Convert.ToBase64String(SigningKey);
+    }
+
+    // For classes that create their factory per test: file-backed only when the running
+    // test method has [FileDatabase]; every other test gets the in-memory default.
+    public static QuotesApiFactory ForCurrentTest()
+    {
+        var method = (TestContext.Current.TestMethod as IXunitTestMethod)?.Method
+            ?? throw new InvalidOperationException("ForCurrentTest must be called while an xUnit test is running.");
+        return new QuotesApiFactory { UseFileDatabase = method.IsDefined(typeof(FileDatabaseAttribute), inherit: false) };
     }
 
     // For startup-validation tests: the exact Jwt:SigningKey value, or null for a missing key.
@@ -87,8 +103,32 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
     // Sends every log message, at every level, to Logs.
     public bool CaptureAllLogs { get; init; }
 
+    // False (default): a named, shared-cache in-memory SQLite database that lives as long
+    // as this factory. True: a temporary SQLite file, for tests that need file-level
+    // behaviour: SQLite's database write lock (SQLITE_BUSY between connections),
+    // concurrent writers on separate connections, or deleting the file on dispose.
+    public bool UseFileDatabase { get; init; }
+
+    // Every DbContext opens its own connection with this string; none is shared.
+    // Pooling=False: a pooled connection would keep an in-memory database alive (and a
+    // file open) after the host is disposed.
+    public string DatabaseConnectionString => UseFileDatabase
+        ? new SqliteConnectionStringBuilder { DataSource = _databasePath, Pooling = false }.ToString()
+        : new SqliteConnectionStringBuilder
+        {
+            DataSource = _databaseName,
+            Mode = SqliteOpenMode.Memory,
+            Cache = SqliteCacheMode.Shared,
+            Pooling = false
+        }.ToString();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // A named in-memory database exists only while at least one connection to it is
+        // open. Open the keep-alive connection before the host starts, so the database
+        // survives between the startup migration and every later request.
+        EnsureKeepAliveConnectionOpen();
+
         // Not Development: the development user seed must never run in tests. User
         // Secrets and environment variables are removed below in every environment.
         builder.UseEnvironment("Testing");
@@ -139,14 +179,10 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
             });
 
             services.RemoveAll<IDbContextOptionsConfiguration<QuoteDbContext>>();
-            var connection = new SqliteConnectionStringBuilder
-            {
-                DataSource = _databasePath,
-                Pooling = false
-            };
+            var connectionString = DatabaseConnectionString;
 
             services.AddDbContext<QuoteDbContext>(options =>
-                options.UseSqlite(connection.ToString())
+                options.UseSqlite(connectionString)
                     .AddInterceptors(_saveGate, _commandCancellation, _concurrencyConflict));
         });
     }
@@ -234,12 +270,51 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<QuoteDbContext>
         }
     }
 
+    // Called for this factory and again for every host derived with WithWebHostBuilder;
+    // they share this factory's database, so the connection is opened only once.
+    private void EnsureKeepAliveConnectionOpen()
+    {
+        if (UseFileDatabase)
+            return;
+
+        lock (_keepAliveLock)
+        {
+            if (_keepAlive is not null)
+                return;
+
+            var connection = new SqliteConnection(DatabaseConnectionString);
+            connection.Open();
+            _keepAlive = connection;
+        }
+    }
+
     public override async ValueTask DisposeAsync()
     {
-        await base.DisposeAsync();
-        _testUserLock.Dispose();
-        EntraSigningKey.Rsa.Dispose();
-        File.Delete(_databasePath);
+        try
+        {
+            // Disposes this host and every host derived with WithWebHostBuilder. Also
+            // reached when startup failed, because the tests always dispose the factory.
+            await base.DisposeAsync();
+        }
+        finally
+        {
+            _testUserLock.Dispose();
+            EntraSigningKey.Rsa.Dispose();
+
+            // Closing the last connection ends the in-memory database.
+            SqliteConnection? keepAlive;
+            lock (_keepAliveLock)
+            {
+                keepAlive = _keepAlive;
+                _keepAlive = null;
+            }
+
+            if (keepAlive is not null)
+                await keepAlive.DisposeAsync();
+
+            if (UseFileDatabase)
+                File.Delete(_databasePath);
+        }
     }
 
     private sealed class ConcurrentSaveGate : SaveChangesInterceptor

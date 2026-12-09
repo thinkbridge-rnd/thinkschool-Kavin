@@ -9,7 +9,7 @@ using QuotesApi.Models;
 using QuotesApi.Repositories;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 // Day 3 piece 3: every collection mutation is protected by named policies.
 //   POST   /api/collections                          can-edit-quotes            (201)

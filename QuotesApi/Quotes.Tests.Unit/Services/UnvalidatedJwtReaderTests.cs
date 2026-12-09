@@ -4,7 +4,7 @@ using Microsoft.Extensions.Primitives;
 using QuotesApi.Services;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Unit.Services;
 
 // The routing helper used by the policy scheme. It must never throw, whatever it is given.
 public sealed class UnvalidatedJwtReaderTests

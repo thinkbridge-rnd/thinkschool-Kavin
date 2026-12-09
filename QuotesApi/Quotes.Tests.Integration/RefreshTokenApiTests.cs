@@ -13,13 +13,13 @@ using QuotesApi.Repositories;
 using QuotesApi.Services;
 using Xunit;
 
-namespace QuotesApi.Tests;
+namespace Quotes.Tests.Integration;
 
 public sealed class RefreshTokenApiTests : IAsyncDisposable
 {
     private static readonly TimeSpan RefreshLifetime = TimeSpan.FromDays(7);
 
-    private readonly QuotesApiFactory _factory = new();
+    private readonly QuotesApiFactory _factory = QuotesApiFactory.ForCurrentTest();
     private HttpClient? _client;
 
     private HttpClient Client => _client ??= _factory.CreateClient();
@@ -305,6 +305,7 @@ public sealed class RefreshTokenApiTests : IAsyncDisposable
     // ---- Concurrency ----
 
     [Fact]
+    [FileDatabase("Concurrent requests write on separate connections; the result must reflect SQLite's database write lock, as in production, not shared-cache table locking.")]
     public async Task ConcurrentRefreshes_WithTheSameToken_OneSucceedsOneDetectsReuseAndNoActiveTokenRemains()
     {
         var login = await LoginAsync();
@@ -328,6 +329,7 @@ public sealed class RefreshTokenApiTests : IAsyncDisposable
     }
 
     [Fact]
+    [FileDatabase("Asserts SQLite's database write lock between connections (SQLITE_BUSY), as in production; a shared-cache in-memory database uses table locks (SQLITE_LOCKED).")]
     public async Task WriteTransaction_HoldsTheSqliteWriteLockBeforeTheTokenIsRead()
     {
         await using var scope = _factory.Services.CreateAsyncScope();
