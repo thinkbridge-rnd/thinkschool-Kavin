@@ -1,0 +1,26 @@
+﻿// Deployed alert configuration, read back with az rest GET (api-version 2021-08-01), 2026-12-10T18:05:17.5948279+05:30
+name:                alert-quotesapi-post-quotes-latency
+kind / location:     LogAlert / centralindia
+enabled:             True
+severity:            2
+evaluationFrequency: PT5M
+windowSize:          PT5M
+scope:               /subscriptions/<subscription>/resourceGroups/rg-quotesapi-dev-cin/providers/microsoft.insights/components/appi-quotesapi-dev-cin
+query:
+requests
+| where timestamp > ago(5m)
+| where name == "POST /api/quotes/"
+| summarize AverageResponseTimeMs = avg(duration)
+| where AverageResponseTimeMs > 500
+timeAggregation:     Count  (number of result rows)
+condition:           GreaterThan 0.0  (fires when the query returns at least one row)
+failingPeriods:      1 of 1
+autoMitigate:        True
+actionGroups:        /subscriptions/<subscription>/resourceGroups/rg-quotesapi-dev-cin/providers/microsoft.insights/actionGroups/ag-quotesapi-dev
+
+// Action group, read back with az monitor action-group show
+name / location:     ag-quotesapi-dev / Global
+enabled:             True
+shortName:           quotesapi
+emailReceivers:      1 (kavin-email: v***@gmail.com, status Enabled)
+smsReceivers:        0; webhookReceivers: 0

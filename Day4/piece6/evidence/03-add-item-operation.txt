@@ -1,0 +1,46 @@
+// 03-add-item-operation
+// query (run 2026-12-10T17:18:24.3140158+05:30):
+union requests, dependencies, traces
+| where operation_Id == "e0275b81948fb6e70fdf88689b4b452d"
+| project timestamp, item = itemType, what = substring(coalesce(name, message), 0, 80), type, dur = duration, id, operation_ParentId
+| order by timestamp asc
+
+
+timestamp                    item       what                                                                             type        dur id               operation_ParentId
+---------                    ----       ----                                                                             ----        --- --               ------------------
+2026-12-10T11:47:15.2063472Z request    POST /api/collections/{id:int}/items                                                    101.2274 3e97b0d66ed50604 bb9bb07fbf178803
+2026-12-10T11:47:15.2099535Z dependency collections.add_item                                                             InProc  95.8889 7b99033de9850633 3e97b0d66ed50604
+2026-12-10T11:47:15.2724223Z trace      Creating DbCommand for '"ExecuteReader"'.                                                                         7b99033de9850633
+2026-12-10T11:47:15.2724934Z trace      Created DbCommand for '"ExecuteReader"' (0ms).                                                                    7b99033de9850633
+2026-12-10T11:47:15.272521Z  dependency main                                                                             sqlite   0.4574 38fe66533dcf49ce 7b99033de9850633
+2026-12-10T11:47:15.2725905Z trace      Initialized DbCommand for '"ExecuteReader"' (0ms).                                                                38fe66533dcf49ce
+2026-12-10T11:47:15.2726427Z trace      Executing DbCommand [Parameters=["@id='?' (DbType = Int32)"], CommandType='Text'                                  38fe66533dcf49ce
+2026-12-10T11:47:15.2729426Z trace      Executed DbCommand ("0"ms) [Parameters=["@id='?' (DbType = Int32)"], CommandType                                  38fe66533dcf49ce
+2026-12-10T11:47:15.2782619Z trace      Closing data reader to '"main"' on server '"C:\Users\<user>\thinkschool-<user>\Quo                                  7b99033de9850633
+2026-12-10T11:47:15.2783182Z trace      A data reader for '"main"' on server '"C:\Users\<user>\thinkschool-<user>\QuotesAp                                  7b99033de9850633
+2026-12-10T11:47:15.2795236Z trace      Creating DbCommand for '"ExecuteReader"'.                                                                         7b99033de9850633
+2026-12-10T11:47:15.2795664Z trace      Created DbCommand for '"ExecuteReader"' (0ms).                                                                    7b99033de9850633
+2026-12-10T11:47:15.2795901Z dependency main                                                                             sqlite   0.2894 6940e8f5b42c813d 7b99033de9850633
+2026-12-10T11:47:15.2796479Z trace      Initialized DbCommand for '"ExecuteReader"' (0ms).                                                                6940e8f5b42c813d
+2026-12-10T11:47:15.279694Z  trace      Executing DbCommand [Parameters=["@id='?' (DbType = Int32)"], CommandType='Text'                                  6940e8f5b42c813d
+2026-12-10T11:47:15.2798345Z trace      Executed DbCommand ("0"ms) [Parameters=["@id='?' (DbType = Int32)"], CommandType                                  6940e8f5b42c813d
+2026-12-10T11:47:15.2799615Z trace      Closing data reader to '"main"' on server '"C:\Users\<user>\thinkschool-<user>\Quo                                  7b99033de9850633
+2026-12-10T11:47:15.2799973Z trace      A data reader for '"main"' on server '"C:\Users\<user>\thinkschool-<user>\QuotesAp                                  7b99033de9850633
+2026-12-10T11:47:15.3000933Z trace      Creating DbCommand for '"ExecuteReader"'.                                                                         7b99033de9850633
+2026-12-10T11:47:15.3001576Z trace      Created DbCommand for '"ExecuteReader"' (0ms).                                                                    7b99033de9850633
+2026-12-10T11:47:15.3001932Z dependency main                                                                             sqlite   0.4032 5ba3c1939302955b 7b99033de9850633
+2026-12-10T11:47:15.3002878Z trace      Initialized DbCommand for '"ExecuteReader"' (0ms).                                                                5ba3c1939302955b
+2026-12-10T11:47:15.3003429Z trace      Executing DbCommand [Parameters=["@p0='?' (DbType = Int32), @p1='?' (DbType = In                                  5ba3c1939302955b
+2026-12-10T11:47:15.3005469Z trace      Executed DbCommand ("0"ms) [Parameters=["@p0='?' (DbType = Int32), @p1='?' (DbTy                                  5ba3c1939302955b
+2026-12-10T11:47:15.3006536Z trace      Closing data reader to '"main"' on server '"C:\Users\<user>\thinkschool-<user>\Quo                                  7b99033de9850633
+2026-12-10T11:47:15.3006934Z trace      A data reader for '"main"' on server '"C:\Users\<user>\thinkschool-<user>\QuotesAp                                  7b99033de9850633
+2026-12-10T11:47:15.3024154Z trace      Creating DbCommand for '"ExecuteReader"'.                                                                         7b99033de9850633
+2026-12-10T11:47:15.3024571Z trace      Created DbCommand for '"ExecuteReader"' (0ms).                                                                    7b99033de9850633
+2026-12-10T11:47:15.3024772Z dependency main                                                                             sqlite   0.2929 a8fc91be6aad0342 7b99033de9850633
+2026-12-10T11:47:15.3025175Z trace      Initialized DbCommand for '"ExecuteReader"' (0ms).                                                                a8fc91be6aad0342
+2026-12-10T11:47:15.3025571Z trace      Executing DbCommand [Parameters=["@p1='?' (DbType = Int32), @p0='?' (DbType = Gu                                  a8fc91be6aad0342
+2026-12-10T11:47:15.3027389Z trace      Executed DbCommand ("0"ms) [Parameters=["@p1='?' (DbType = Int32), @p0='?' (DbTy                                  a8fc91be6aad0342
+2026-12-10T11:47:15.3035531Z trace      Closing data reader to '"main"' on server '"C:\Users\<user>\thinkschool-<user>\Quo                                  7b99033de9850633
+2026-12-10T11:47:15.3036025Z trace      A data reader for '"main"' on server '"C:\Users\<user>\thinkschool-<user>\QuotesAp                                  7b99033de9850633
+2026-12-10T11:47:15.3053355Z trace      Updated collection 1                                                                                              7b99033de9850633
+2026-12-10T11:47:15.30741Z   trace      HTTP "POST" "/api/collections/1/items" responded 200 in 100.9102 ms                                               3e97b0d66ed50604

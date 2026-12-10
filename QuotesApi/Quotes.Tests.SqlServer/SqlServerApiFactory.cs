@@ -10,6 +10,8 @@ using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Azure.Security.KeyVault.Secrets;
+using OpenTelemetry.Trace;
 using Quotes.Tests.Integration;
 using QuotesApi.Data;
 using QuotesApi.Extensions;
@@ -48,6 +50,14 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
 
     public CommitFailureInjector CommitFailure { get; } = new();
 
+    // Set by telemetry tests: turns Azure Monitor on with this fake Key Vault client, so no
+    // test reads a real vault.
+    public SecretClient? AzureMonitorSecrets { get; init; }
+
+    // True adds Spans to this host's TracerProvider.
+    public bool CollectSpans { get; init; }
+    public SpanCollector Spans { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Not Development: the development user seed must never run in tests.
@@ -56,6 +66,16 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
         // Host settings, visible to AddInfrastructure when Program registers services.
         builder.UseSetting(InfrastructureExtensions.ProviderSetting, InfrastructureExtensions.SqlServerProvider);
         builder.UseSetting("ConnectionStrings:DefaultConnection", _sqlServer.ConnectionStringFor(DatabaseName));
+
+        // Telemetry is off unless a test turns it on: no OTLP export and no Azure Monitor,
+        // whatever the developer's environment variables say.
+        builder.UseSetting(TelemetryExtensions.OtlpEndpointSetting, string.Empty);
+        builder.UseSetting(AzureMonitorExtensions.EnabledSetting, AzureMonitorSecrets is null ? "false" : "true");
+        if (AzureMonitorSecrets is not null)
+        {
+            builder.UseSetting(AzureMonitorExtensions.KeyVaultUriSetting, "https://kv-tests.vault.azure.net/");
+            builder.UseSetting(AzureMonitorExtensions.SecretNameSetting, "appinsights-connection-string");
+        }
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
@@ -75,6 +95,15 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
+
+            if (AzureMonitorSecrets is not null)
+            {
+                services.RemoveAll<SecretClient>();
+                services.AddSingleton(AzureMonitorSecrets);
+            }
+
+            if (CollectSpans)
+                services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(Spans));
 
             // Adds interceptors to the production options instead of replacing them:
             // UseSqlServer and the SQL Server migrations stay as configured by the API.

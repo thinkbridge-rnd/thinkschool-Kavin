@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSerilogLogging();
 builder.Services.AddOpenTelemetryTracing(builder.Configuration);
+builder.Services.AddAzureMonitorExport(builder.Configuration, builder.Environment);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 

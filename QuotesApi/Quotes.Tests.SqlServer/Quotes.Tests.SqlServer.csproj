@@ -30,6 +30,8 @@
     <!-- Shared with Quotes.Tests.Integration instead of copied. -->
     <Compile Include="../Quotes.Tests.Integration/FakeClock.cs" Link="Shared/FakeClock.cs" />
     <Compile Include="../Quotes.Tests.Integration/ConcurrentSaveGate.cs" Link="Shared/ConcurrentSaveGate.cs" />
+    <Compile Include="../Quotes.Tests.Integration/FakeSecretClient.cs" Link="Shared/FakeSecretClient.cs" />
+    <Compile Include="../Quotes.Tests.Integration/SpanCollector.cs" Link="Shared/SpanCollector.cs" />
   </ItemGroup>
 
   <ItemGroup>

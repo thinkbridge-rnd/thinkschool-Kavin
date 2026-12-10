@@ -9,6 +9,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Azure Monitor distro (UseAzureMonitor). Its OpenTelemetry dependencies are minimums
+         (1.15.x), so the 1.20.x packages below stay as they are. Key Vault: one secret read
+         directly with SecretClient. -->
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" Version="1.6.0" />
+    <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.12.0" />
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <!-- The EF Core packages are pinned together to one verified patch (10.0.16); upgrade them together. -->

@@ -1,0 +1,10 @@
+// Jaeger trace e0275b81948fb6e70fdf88689b4b452d (GET http://localhost:16686/api/v3/traces/e0275b81948fb6e70fdf88689b4b452d, 2026-12-10T17:19:17.8261244+05:30)
+
+service   scope                                             name                                 spanId           parentSpanId          ms
+-------   -----                                             ----                                 ------           ------------          --
+QuotesApi Microsoft.AspNetCore                              POST /api/collections/{id:int}/items 3e97b0d66ed50604 bb9bb07fbf178803 101.227
+QuotesApi QuotesApi                                         collections.add_item                 7b99033de9850633 3e97b0d66ed50604  95.889
+QuotesApi OpenTelemetry.Instrumentation.EntityFrameworkCore main                                 38fe66533dcf49ce 7b99033de9850633   0.457
+QuotesApi OpenTelemetry.Instrumentation.EntityFrameworkCore main                                 5ba3c1939302955b 7b99033de9850633   0.403
+QuotesApi OpenTelemetry.Instrumentation.EntityFrameworkCore main                                 a8fc91be6aad0342 7b99033de9850633   0.293
+QuotesApi OpenTelemetry.Instrumentation.EntityFrameworkCore main                                 6940e8f5b42c813d 7b99033de9850633   0.289
