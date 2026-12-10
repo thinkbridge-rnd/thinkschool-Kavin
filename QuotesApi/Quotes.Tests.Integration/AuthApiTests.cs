@@ -357,7 +357,8 @@ public sealed class AuthApiTests : IAsyncDisposable
         string[] secrets =
         [
             factory.TestUserPassword, wrongPassword, passwordHash, Convert.ToBase64String(factory.SigningKey),
-            login.AccessToken, login.AccessToken.Split('.')[2], login.RefreshToken, badToken, badToken.Split('.')[2]
+            login.AccessToken, login.AccessToken.Split('.')[2], login.RefreshToken,
+            TokenService.HashRefreshToken(login.RefreshToken), badToken, badToken.Split('.')[2]
         ];
         foreach (var (category, text) in entries)
         foreach (var secret in secrets)
