@@ -19,6 +19,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using OpenTelemetry.Trace;
 using QuotesApi.Data;
 using QuotesApi.Extensions;
 using QuotesApi.Models;
@@ -110,6 +111,15 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     // concurrent writers on separate connections, or deleting the file on dispose.
     public bool UseFileDatabase { get; init; }
 
+    // OpenTelemetry:Otlp:Endpoint. Empty (default) means no exporter, so tests never send
+    // spans anywhere, even in the Development environment, whose appsettings sets one.
+    public string OtlpEndpoint { get; init; } = string.Empty;
+
+    // True adds Spans to this host's TracerProvider (the real registration, not a separate
+    // listener), so a test can check the spans the app produced.
+    public bool CollectSpans { get; init; }
+    public SpanCollector Spans { get; } = new();
+
     // Every DbContext opens its own connection with this string; none is shared.
     // Pooling=False: a pooled connection would keep an in-memory database alive (and a
     // file open) after the host is disposed.
@@ -141,6 +151,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
         // SqliteProviderIsolationTests checks this.
         builder.UseSetting(InfrastructureExtensions.ProviderSetting, InfrastructureExtensions.SqliteProvider);
         builder.UseSetting("ConnectionStrings:DefaultConnection", DatabaseConnectionString);
+        builder.UseSetting(TelemetryExtensions.OtlpEndpointSetting, OtlpEndpoint);
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
@@ -170,6 +181,9 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
         {
             // AddSerilogLogging's ReadFrom.Services adds this sink to the host's logger.
             services.AddSingleton<ILogEventSink>(Logs);
+
+            if (CollectSpans)
+                services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(Spans));
 
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
