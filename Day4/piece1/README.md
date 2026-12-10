@@ -12,13 +12,14 @@ Extend the existing Day 3 CI pipeline (not replace it) so that every change is b
 - keep the existing pinned actions, read-only permissions, concurrency, timeouts, SQL Server Testcontainers job and TRX validation;
 - do not exclude valid production code to raise the number.
 
-**Evidence status.** Everything in section 9 was verified **locally** on Windows on 2026-12-10. Docker is not installed on this machine, so the SQL Server tests did not run locally. The following are **pending verification** until a GitHub Actions run exists:
+**Evidence status.** Section 9 is **local** evidence (Windows, 2026-12-10, no Docker, so no SQL Server tests). Section 10 is **GitHub Actions** evidence.
 
 | Item | Status |
 | --- | --- |
-| GitHub Actions run of this workflow | **pending** (not pushed yet) |
-| `Quotes.Tests.SqlServer` with coverage (real SQL Server 2022) | **pending** (CI only) |
-| Complete four-project coverage percentage | **pending** (local figure covers three projects) |
+| GitHub Actions run of this workflow | **passed**: all three jobs ([run 48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682), section 10) |
+| `Quotes.Tests.SqlServer` with coverage (real SQL Server 2022) | **passed in CI**; the exact test count is **pending** (not read from the test log yet) |
+| Complete four-project coverage percentage | **97.7%** in CI (2517 of 2574 lines); local three-project figure 87.95% |
+| `pull_request` trigger into `main` | **pending** (not yet confirmed which event started the verified run) |
 | Branch protection on `main` | **pending** (repository setting, section 8) |
 
 ## 2. Implementation summary
@@ -172,12 +173,39 @@ After the workflow has run once on GitHub (check names only appear after a run):
 
 ## 10. CI verification
 
-**Pending.** No GitHub Actions run of this workflow exists yet. To be recorded after the first run:
+**GitHub Actions run [48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682), as reported from GitHub Actions: all three jobs passed.**
 
-- overall status and the three jobs' results;
-- the four-project coverage percentage from the gate's job summary. It cannot be lower than the local three-project 87.95%, because merging adds the SQL Server project's covered lines (expected, not measured);
-- `Quotes.Tests.SqlServer` counters (17 tests discovered on Day 3);
-- the four artifacts: `test-results`, `sqlserver-test-results`, `coverage-fast`, `coverage-sqlserver`.
+| Job | Result |
+| --- | --- |
+| Build and test (.NET 10, Release) | **passed**, 1 min 14 s |
+| SQL Server 2022 integration tests (Testcontainers) | **passed**, 1 min 23 s |
+| Coverage gate (QuotesApi line coverage) | **passed**, 32 s |
+
+Coverage gate summary (ReportGenerator, from the gate's job summary):
+
+| Item | CI (four projects) | Local (three projects, section 9) |
+| --- | --- | --- |
+| Parser | MultiReport (4x Cobertura) | MultiReport (3x Cobertura) |
+| Assemblies / classes / files | 1 / 56 / 56 | 1 / 56 / 56 |
+| **Line coverage** | **97.7%** | **87.95%** (ReportGenerator: 87.9%) |
+| Covered lines | 2517 | 2264 |
+| Uncovered lines | 57 | 310 |
+| Coverable lines | 2574 | 2574 |
+| Branch coverage | 93.6% (249 of 266) | 93.6% (249 of 266) |
+| Required minimum line coverage | 70% | 70% |
+
+Reading the numbers:
+
+- **4x Cobertura** confirms that all four reports reached the gate and were merged.
+- The coverable lines are the same on both sides (2574), so the CI build measured the same production code. The 253 extra covered lines (2517 − 2264) come from the SQL Server job, which is the only report the local run lacks. For example, the SQL Server migration (`InitialSqlServer`) was at 0% locally and only runs in that job. The per-class CI breakdown was not reviewed.
+- 2517 / 2574 = 97.79%. ReportGenerator truncates to one decimal (97.7%), as it showed 87.956% as 87.9% locally.
+- Branch coverage did not change: the SQL Server tests covered new lines but no additional branches.
+
+**Still pending:**
+
+- **The `Quotes.Tests.SqlServer` test count.** It has not been read from the test log or TRX artifact yet. The job passing means `check_trx.py` found at least one test, every test executed and passed, and none were skipped. It does not give the count.
+- **`pull_request` trigger verification.** It is not yet confirmed whether this run came from `push` or `pull_request`.
+- **Branch protection** (section 8).
 
 ## 11. What did I learn?
 
@@ -202,8 +230,9 @@ After the workflow has run once on GitHub (check names only appear after a run):
 
 ## 13. Known limitations
 
-- **GitHub CI, the SQL Server tests with coverage, the complete four-project coverage and branch protection are all pending** (sections 1, 8 and 10).
-- The local coverage figure covers three of four projects.
+- **Still pending:** the `Quotes.Tests.SqlServer` test count from the CI log, confirmation of the `pull_request` trigger, and branch protection (sections 8 and 10). GitHub CI itself passed (section 10).
+- The local coverage figure (87.95%) covers three of four projects; only CI measures all four (97.7%).
+- The CI results in section 10 are as reported from the GitHub Actions run page. I have not opened the run's artifacts here (no GitHub CLI on this machine).
 - A commit pushed to a branch with an open PR into `main` runs CI twice (once for `push`, once for `pull_request`).
 - A cancelled run's gate starts and fails. This is intentional, but it shows a red job on superseded runs.
 - Line coverage only; branch coverage (93.6% locally) is reported in the job summary but not enforced.
