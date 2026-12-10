@@ -6,6 +6,7 @@ using QuotesApi.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSerilogLogging();
+builder.Services.AddOpenTelemetryTracing(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 

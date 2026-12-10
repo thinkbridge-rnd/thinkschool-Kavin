@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using QuotesApi.Authorization;
@@ -103,6 +104,13 @@ public static class CollectionEndpointExtensions
 
 public sealed class AddCollectionItemEndpoint
 {
+    // The custom span around this workflow. Tags hold only resource IDs and the outcome:
+    // never the owner key (it contains Entra tenant and object IDs) or exception messages.
+    public const string ActivityName = "collections.add_item";
+    public const string CollectionIdTag = "quotes.collection.id";
+    public const string QuoteIdTag = "quotes.quote.id";
+    public const string OutcomeTag = "quotes.add_item.outcome";
+
     private readonly ICollectionRepository _collections;
     private readonly IQuoteRepository _quotes;
     private readonly IClock _clock;
@@ -123,23 +131,46 @@ public sealed class AddCollectionItemEndpoint
     public async Task<IResult> HandleAsync(
         int id, AddCollectionItemRequest request, ClaimsPrincipal user, CancellationToken ct)
     {
-        var collection = await _collections.GetByIdAsync(id, ct);
-        if (collection is null)
-            return Results.NotFound();
+        // A child of the request span; the EF Core command spans below nest under it.
+        // Null when no listener samples it, so every use is null-conditional.
+        using var activity = TelemetryExtensions.ActivitySource.StartActivity(ActivityName);
+        activity?.SetTag(CollectionIdTag, id);
+        activity?.SetTag(QuoteIdTag, request.QuoteId);
 
-        // Resource-based check on the loaded collection. Forbid returns before any write.
-        var ownership = await _authorization.AuthorizeAsync(
-            user, collection, AuthorizationPolicies.CanModifyOwnCollection);
-        if (!ownership.Succeeded)
-            return Results.Forbid();
+        try
+        {
+            var collection = await _collections.GetByIdAsync(id, ct);
+            if (collection is null)
+                return Complete(activity, "collection_not_found", Results.NotFound());
 
-        var quote = await _quotes.GetByIdAsync(request.QuoteId, ct);
-        if (quote is null)
-            return Results.NotFound();
+            // Resource-based check on the loaded collection. Forbid returns before any write.
+            var ownership = await _authorization.AuthorizeAsync(
+                user, collection, AuthorizationPolicies.CanModifyOwnCollection);
+            if (!ownership.Succeeded)
+                return Complete(activity, "forbidden", Results.Forbid());
 
-        collection.AddItem(request.QuoteId, _clock.UtcNow);
-        await _collections.UpdateAsync(collection, ct);
+            var quote = await _quotes.GetByIdAsync(request.QuoteId, ct);
+            if (quote is null)
+                return Complete(activity, "quote_not_found", Results.NotFound());
 
-        return Results.Ok(CollectionEndpointExtensions.ToResponse(collection));
+            collection.AddItem(request.QuoteId, _clock.UtcNow);
+            await _collections.UpdateAsync(collection, ct);
+
+            return Complete(activity, "added", Results.Ok(CollectionEndpointExtensions.ToResponse(collection)));
+        }
+        catch (Exception ex)
+        {
+            // The type only: exception messages can include SQL or data values.
+            // ExceptionMiddleware still decides the response.
+            activity?.SetStatus(ActivityStatusCode.Error);
+            activity?.SetTag("error.type", ex.GetType().FullName);
+            throw;
+        }
+    }
+
+    private static IResult Complete(Activity? activity, string outcome, IResult result)
+    {
+        activity?.SetTag(OutcomeTag, outcome);
+        return result;
     }
 }
