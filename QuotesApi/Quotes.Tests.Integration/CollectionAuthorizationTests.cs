@@ -319,6 +319,22 @@ public sealed class CollectionAuthorizationTests : IAsyncDisposable
         Assert.Equal(0, await CountCollectionsAsync());
     }
 
+    // Authenticated and holding quotes.edit, but "sub" is not a user ID, so no owner
+    // can be derived. The collection must not be created (403, not 500).
+    [Theory]
+    [InlineData("not-a-user-id")]
+    [InlineData("0")]
+    [InlineData("-7")]
+    [InlineData("1.5")]
+    public async Task CreateCollection_InternalTokenWhoseSubjectIsNotAUserId_Returns403AndSavesNothing(string subject)
+    {
+        using var response = await CreateCollectionAsync(TestJwt.Create(_factory, subject: subject));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Empty(response.Headers.WwwAuthenticate);
+        Assert.Equal(0, await CountCollectionsAsync());
+    }
+
     // ---- Helpers ----
 
     private string EntraUser(string objectId) => TestJwt.CreateEntra(_factory, objectId: objectId);

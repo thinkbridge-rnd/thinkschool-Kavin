@@ -26,6 +26,18 @@ public sealed class UserTests
         create.Should().Throw<ArgumentException>();
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Constructor_MissingPasswordHash_ThrowsForThePasswordHash(string? passwordHash)
+    {
+        // A user without a hash could never log in: BCrypt cannot verify against it.
+        var create = () => new User("ada@example.com", passwordHash!);
+
+        create.Should().Throw<ArgumentException>().WithParameterName("passwordHash");
+    }
+
     [Fact]
     public void PasswordHasher_UsesWorkFactor12AndVerifiesOnlyTheRightPassword()
     {

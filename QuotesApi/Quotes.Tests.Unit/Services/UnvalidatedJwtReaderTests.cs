@@ -1,6 +1,9 @@
 using System.Buffers.Text;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Primitives;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using QuotesApi.Services;
 using Xunit;
 
@@ -66,6 +69,27 @@ public sealed class UnvalidatedJwtReaderTests
     [MemberData(nameof(UnreadableTokens))]
     public void TryReadIssuer_ReturnsFalseAndNeverThrows_ForUnreadableTokens(string token)
     {
+        Assert.False(UnvalidatedJwtReader.TryReadIssuer(token, out var issuer));
+        Assert.Null(issuer);
+    }
+
+    [Fact]
+    public void TryReadIssuer_WellFormedEncryptedToken_ReturnsFalseAndNeverThrows()
+    {
+        // A real JWE (the five-part row above is malformed and fails earlier). Its
+        // encrypted payload names the Entra issuer, but without the key the claims
+        // cannot be read, so the token must never be routed by issuer.
+        var handler = new JsonWebTokenHandler();
+        var key = new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32));
+        var token = handler.CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = "https://login.microsoftonline.com/0d1e2f3a-4b5c-4d6e-8f70-112233445566/v2.0",
+            EncryptingCredentials = new EncryptingCredentials(
+                key, SecurityAlgorithms.Aes256KW, SecurityAlgorithms.Aes128CbcHmacSha256)
+        });
+        Assert.True(handler.CanReadToken(token));
+        Assert.True(new JsonWebToken(token).IsEncrypted);
+
         Assert.False(UnvalidatedJwtReader.TryReadIssuer(token, out var issuer));
         Assert.Null(issuer);
     }
