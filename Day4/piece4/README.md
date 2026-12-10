@@ -2,7 +2,7 @@
 
 ## 1. Assessment requirements and status
 
-**Evidence status.** All results below are **local** (Windows, Docker Desktop, 2026-12-10). No GitHub Actions run has verified this branch yet.
+**Evidence status.** Test counts, coverage percentages, mutation results and the log evidence below are **local** (Windows, Docker Desktop, 2026-12-10). **GitHub Actions** passed all three CI jobs on [PR #17](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/17) (section 6.1). The CI run proves every job and the 70% overall coverage gate passed; its exact coverage percentage and test counts were not read, so they are not claimed here.
 
 | # | Requirement | Status |
 | --- | --- | --- |
@@ -188,6 +188,26 @@ How to read them:
 - **Build.** Release: 0 errors. The 5 warnings are the existing NU1903 advisory for the transitive `Microsoft.Bcl.Cryptography` 10.0.2, unrelated to this piece.
 - **Containers.** Testcontainers left 0 containers behind.
 
+### 6.1 GitHub Actions verification
+
+**[Run #32](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48507899910), branch `day4-serilog-correlation`, triggered by `pull_request` for [PR #17](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/17): success**, as reported from the GitHub Actions run page.
+
+| Job | Result |
+| --- | --- |
+| Build and test (.NET 10, Release) | **passed**, 1 min 7 s |
+| SQL Server 2022 integration tests (Testcontainers) | **passed**, 1 min 15 s |
+| Coverage gate (QuotesApi line coverage) | **passed**, 20 s |
+| Total duration | 1 min 40 s |
+| Artifacts | 4 |
+
+What this proves, through the existing workflow's checks (Piece 1):
+
+- the solution builds in Release on Linux;
+- in all four test projects, every test executed and passed, none was skipped, and at least one test ran (`check_trx.py`);
+- all four coverage reports were present, and the merged overall `QuotesApi` line coverage was at least 70% (coverage gate).
+
+**Not read from CI, so not claimed:** the exact coverage percentage in the gate's job summary, the per-project test counts, and the commit SHA shown on the run page. The only commit on this branch when PR #17 was opened was `9379535`, so the run tested that commit (merged with `main`); this is inferred, not read from the run page. The figures in section 6 (567 tests, 98.38% lines, 97.04% branches) are **local**.
+
 | Coverage (merged, ReportGenerator 5.6.3) | Piece 2 | Piece 4 |
 | --- | --- | --- |
 | Overall lines | 98.36% (2532/2574) | **98.38% (2555/2597)**; 70% gate passed |
@@ -265,7 +285,7 @@ P1 to P6 ran before the independent review. They were not repeated because the r
 - **Logs are not durable.** Console is the only sink. Production would add a durable sink or collector; out of scope.
 - **Changed defaults.** JwtBearer Information events (for example the reason for a 401) are now hidden outside Development, by the required `Microsoft.AspNetCore` Warning level. Successful SQL commands are no longer logged in Production; failed commands still are, at Error, with masked parameters.
 - **Noisier test output.** Test hosts also write JSON to the console, which `dotnet test` shows only for failed tests.
-- **Local only.** All evidence here is local; not yet verified in CI.
+- **CI evidence is limited to job results.** GitHub Actions passed all three jobs (section 6.1), but the exact CI test counts and coverage were not read. The log evidence (section 5) and mutation checks (section 7) were run locally only.
 
 ## 10. Verification commands
 
