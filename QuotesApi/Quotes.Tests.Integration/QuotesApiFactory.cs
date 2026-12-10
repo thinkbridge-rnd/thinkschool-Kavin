@@ -19,6 +19,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+using Azure.Security.KeyVault.Secrets;
+using OpenTelemetry.Logs;
 using OpenTelemetry.Trace;
 using QuotesApi.Data;
 using QuotesApi.Extensions;
@@ -120,6 +122,23 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     public bool CollectSpans { get; init; }
     public SpanCollector Spans { get; } = new();
 
+    // ApplicationInsights:* host settings. Azure Monitor is forced off unless a test sets
+    // ApplicationInsights:Enabled here, so a developer's environment variables can never
+    // make the tests export to Azure.
+    public IReadOnlyDictionary<string, string?> ApplicationInsightsSettings { get; init; } =
+        new Dictionary<string, string?>();
+
+    // Replaces the API's Key Vault client. Required when a test enables Azure Monitor, so
+    // no test reads a real vault.
+    public SecretClient? SecretClient { get; init; }
+
+    // With Azure Monitor enabled: every log record that reaches the OpenTelemetry pipeline.
+    public LogRecordCollector LogRecords { get; } = new();
+
+    private bool AzureMonitorEnabled =>
+        ApplicationInsightsSettings.TryGetValue(AzureMonitorExtensions.EnabledSetting, out var enabled)
+        && bool.TryParse(enabled, out var value) && value;
+
     // Every DbContext opens its own connection with this string; none is shared.
     // Pooling=False: a pooled connection would keep an in-memory database alive (and a
     // file open) after the host is disposed.
@@ -152,6 +171,11 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
         builder.UseSetting(InfrastructureExtensions.ProviderSetting, InfrastructureExtensions.SqliteProvider);
         builder.UseSetting("ConnectionStrings:DefaultConnection", DatabaseConnectionString);
         builder.UseSetting(TelemetryExtensions.OtlpEndpointSetting, OtlpEndpoint);
+        builder.UseSetting(AzureMonitorExtensions.EnabledSetting, "false");
+        foreach (var (key, value) in ApplicationInsightsSettings)
+            builder.UseSetting(key, value);
+        if (AzureMonitorEnabled && SecretClient is null)
+            throw new InvalidOperationException("A test that enables Azure Monitor must set SecretClient.");
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
@@ -184,6 +208,15 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
 
             if (CollectSpans)
                 services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(Spans));
+
+            if (SecretClient is not null)
+            {
+                services.RemoveAll<SecretClient>();
+                services.AddSingleton(SecretClient);
+            }
+
+            if (AzureMonitorEnabled)
+                services.ConfigureOpenTelemetryLoggerProvider(logging => logging.AddProcessor(LogRecords));
 
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);

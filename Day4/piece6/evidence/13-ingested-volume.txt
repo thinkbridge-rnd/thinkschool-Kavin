@@ -1,0 +1,7 @@
+﻿// Ingested volume since 2026-12-10T11:00Z (sum of _BilledSize), 2026-12-10T17:31:37.8051319+05:30
+traces               items=  145 billed_bytes=   186154
+customMetrics        items=   56 billed_bytes=    33766
+dependencies         items=   18 billed_bytes=    17290
+requests             items=   17 billed_bytes=    14944
+performanceCounters  items=   15 billed_bytes=     6823
+TOTAL billed bytes: 258977 (= about 0.247 MiB or 0.259 MB; free allowance 5 GB/month)

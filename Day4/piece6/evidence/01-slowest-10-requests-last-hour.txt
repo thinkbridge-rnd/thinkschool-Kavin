@@ -1,0 +1,20 @@
+// 01-slowest-10-requests-last-hour
+// query (run 2026-12-10T17:17:48.9133864+05:30):
+requests
+| where timestamp > ago(1h)
+| top 10 by duration desc
+| project timestamp, name, resultCode, success, duration, operation_Id, cloud_RoleName
+
+
+timestamp                    name                                 resultCode success duration operation_Id                     cloud_RoleName
+---------                    ----                                 ---------- ------- -------- ------------                     --------------
+2026-12-10T11:46:52.7259934Z POST /api/auth/login                 200        True    641.7177 530d6a59084f418fd75bbad72363261d QuotesApi
+2026-12-10T11:47:14.6767254Z POST /api/auth/login                 200        True    249.4825 d88178419660b5055b5c5aa7152d0b49 QuotesApi
+2026-12-10T11:47:15.2063472Z POST /api/collections/{id:int}/items 200        True    101.2274 e0275b81948fb6e70fdf88689b4b452d QuotesApi
+2026-12-10T11:47:15.0031389Z POST /api/quotes/                    201        True      58.359 073675df617b949345942fa2e43c291b QuotesApi
+2026-12-10T11:47:15.1605923Z POST /api/collections/               201        True     25.3821 acb422e554ab0bda268ef07bb7eb3416 QuotesApi
+2026-12-10T11:46:53.6461492Z GET /api/quotes/{id:int}             404        False     12.083 b4f25b1743de3d51ff34cb788bd0a17a QuotesApi
+2026-12-10T11:46:53.4556438Z POST /api/quotes/                    401        False     9.0384 1ef6d8b2c1b8013813be7726e7cef017 QuotesApi
+2026-12-10T11:47:15.093664Z  POST /api/quotes/                    201        True      4.7031 7ca22e4e3ac676c32a4be8b360c64d18 QuotesApi
+2026-12-10T11:47:15.1177171Z POST /api/quotes/                    201        True      4.2119 bb5e0e64a708b5c2a97ad15f24fe37a3 QuotesApi
+2026-12-10T11:46:53.6119754Z GET /api/quotes/                     200        True       2.722 60314671383d07cb0601131cad81762c QuotesApi

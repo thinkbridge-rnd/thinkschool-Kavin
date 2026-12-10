@@ -1,0 +1,4 @@
+﻿// az monitor metrics list --interval PT1H (standard metrics), 2026-12-10T17:19:04.2754972+05:30
+requests/count: timeStamp=2026-12-10T10:49:00Z count=17.0
+requests/duration: timeStamp=2026-12-10T10:49:00Z count=17.0
+dependencies/count: timeStamp=2026-12-10T10:49:00Z count=18.0

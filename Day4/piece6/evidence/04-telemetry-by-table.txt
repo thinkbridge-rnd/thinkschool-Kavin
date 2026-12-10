@@ -1,0 +1,14 @@
+// 04-telemetry-by-table
+// query (run 2026-12-10T17:18:08.7434194+05:30):
+union withsource = table requests, dependencies, traces, customMetrics, performanceCounters, exceptions
+| where timestamp > ago(1h)
+| summarize items = count() by table
+| order by table asc
+
+
+table         items
+-----         -----
+customMetrics    27
+dependencies     17
+requests         16
+traces          133

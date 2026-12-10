@@ -1,0 +1,17 @@
+// 07-metrics
+// query (run 2026-12-10T17:18:26.8247838+05:30):
+customMetrics
+| where timestamp > ago(1h)
+| summarize samples = count(), total = sum(valueSum) by name
+| order by name asc
+
+
+name                              samples              total
+----                              -------              -----
+_APPRESOURCEPREVIEW_                    2                  0
+http.client.active_requests             3                  0
+http.client.open_connections            4                  3
+http.client.request.duration            3 3.0832572000000003
+http.client.request.time_in_queue       3          2.1581409
+http.server.active_requests             2                  0
+http.server.request.duration           10          1.3508686

@@ -1,0 +1,14 @@
+// 06-serilog-traces-per-operation
+// query (run 2026-12-10T17:18:25.5270626+05:30):
+traces
+| where timestamp > ago(1h)
+| summarize traces = count(), with_operation = countif(isnotempty(operation_Id)), levels = make_set(severityLevel) by category = tostring(customDimensions.CategoryName)
+| order by traces desc
+
+
+category                                       traces with_operation levels
+--------                                       ------ -------------- ------
+Microsoft.EntityFrameworkCore.Database.Command    112            112 [0,1]
+Serilog.AspNetCore.RequestLoggingMiddleware        16             16 [1]
+QuotesApi.Repositories.QuoteRepository              3              3 [1]
+QuotesApi.Repositories.CollectionRepository         2              2 [1]

@@ -1,0 +1,12 @@
+// 05-dependencies-by-type
+// query (run 2026-12-10T17:18:09.9062093+05:30):
+dependencies
+| where timestamp > ago(1h)
+| summarize count = count(), avg_ms = round(avg(duration), 2) by type, target = substring(target, 0, 40)
+| order by count desc
+
+
+type   target               count avg_ms
+----   ------               ----- ------
+sqlite Users | main            16   0.53
+InProc collections.add_item     1  95.89
