@@ -1,12 +1,16 @@
 # Third-party actions are pinned to full commit SHAs (verified against the official
 # repositories' release tags on 2026-12-09); the comment names the release.
 #
-# Two jobs, on each push to main or a Day 3 branch and on each pull request into main.
-# Any build or test failure fails its job.
+# Three jobs, on each push to any branch and on each pull request into main.
+# Any build, test or coverage failure fails its job.
 #   build-and-test:        builds the whole solution and runs the unit, domain and
 #                          SQLite integration tests (no Docker needed, as on a laptop).
 #   sqlserver-integration: runs Quotes.Tests.SqlServer against a real SQL Server 2022
 #                          container started by Testcontainers (needs Docker).
+#   coverage-gate:         merges the four projects' coverlet reports and fails when
+#                          QuotesApi line coverage is below MIN_LINE_COVERAGE. It fails
+#                          too when either test job did not succeed, so it can be the
+#                          single required status check on main.
 #
 # No secrets are used. Entra ID stays disabled by configuration; the tests enable it
 # with a fake tenant, sign tokens with an in-memory RSA key and never contact Azure.
@@ -17,9 +21,7 @@ name: CI
 on:
   push:
     branches:
-      - main
-      - day3
-      - "day3-*"
+      - "**"
   pull_request:
     branches:
       - main
@@ -35,6 +37,8 @@ env:
     QuotesApi/Tests.Domain/Tests.Domain.csproj
     QuotesApi/Quotes.Tests.Integration/Quotes.Tests.Integration.csproj
   SQLSERVER_TEST_PROJECT: QuotesApi/Quotes.Tests.SqlServer/Quotes.Tests.SqlServer.csproj
+  # Combined line coverage of the QuotesApi assembly, in percent, that the gate requires.
+  MIN_LINE_COVERAGE: "70"
 
 # A newer push to the same branch or PR replaces the run that is still in progress.
 concurrency:
@@ -88,7 +92,10 @@ jobs:
       # --blame-hang-dump-type none: no memory dump is written, because a dump of the
       # test process can contain in-memory keys and tokens and is not needed to identify
       # the test.
+      # Each project writes to its own TestResults/<project> folder, so its coverlet
+      # report (TestResults/<project>/<guid>/coverage.cobertura.xml) is known by name.
       - name: Test (unit, domain, SQLite integration)
+        id: test
         run: |
           status=0
           for project in $FAST_TEST_PROJECTS; do
@@ -97,7 +104,8 @@ jobs:
               --configuration Release \
               --no-build \
               --logger "trx;LogFileName=$name.trx" \
-              --results-directory TestResults \
+              --results-directory "TestResults/$name" \
+              --collect:"XPlat Code Coverage" \
               --blame-hang-timeout 5m \
               --blame-hang-dump-type none || status=1
           done
@@ -109,9 +117,21 @@ jobs:
         run: |
           reports=()
           for project in $FAST_TEST_PROJECTS; do
-            reports+=("TestResults/$(basename "$project" .csproj).trx")
+            name="$(basename "$project" .csproj)"
+            reports+=("TestResults/$name/$name.trx")
           done
           python3 .github/scripts/check_trx.py "${reports[@]}"
+
+      # Also after a test failure (for diagnosis), but not when the tests never ran.
+      # Fails unless every project produced exactly one coverage report.
+      - name: Collect coverage reports
+        if: ${{ always() && steps.test.outcome != 'skipped' }}
+        run: |
+          names=()
+          for project in $FAST_TEST_PROJECTS; do
+            names+=("$(basename "$project" .csproj)")
+          done
+          bash .github/scripts/collect_coverage.sh "${names[@]}"
 
       # Runs even when the tests fail, so the TRX reports are available for diagnosis.
       # Only *.trx files are uploaded, never other diagnostics from TestResults.
@@ -121,6 +141,17 @@ jobs:
         with:
           name: test-results
           path: TestResults/**/*.trx
+          if-no-files-found: warn
+          retention-days: 14
+
+      # One Cobertura file per project, named after it. A missing report is already an
+      # error in "Collect coverage reports" and again in the coverage gate.
+      - name: Upload coverage reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-fast
+          path: TestResults/coverage/*.cobertura.xml
           if-no-files-found: warn
           retention-days: 14
 
@@ -179,19 +210,25 @@ jobs:
       # valid start-up is reported by the fixture, not killed as a hang; the step timeout
       # bounds the whole run.
       - name: Test (SQL Server 2022)
+        id: test
         timeout-minutes: 20
         run: >-
           dotnet test "$SQLSERVER_TEST_PROJECT"
           --configuration Release
           --no-build
           --logger "trx;LogFileName=Quotes.Tests.SqlServer.trx"
-          --results-directory TestResults
+          --results-directory TestResults/Quotes.Tests.SqlServer
+          --collect:"XPlat Code Coverage"
           --blame-hang-timeout 10m
           --blame-hang-dump-type none
 
       # dotnet test also succeeds when no test ran at all; this step does not.
       - name: Check SQL Server tests ran
-        run: python3 .github/scripts/check_trx.py TestResults/Quotes.Tests.SqlServer.trx
+        run: python3 .github/scripts/check_trx.py TestResults/Quotes.Tests.SqlServer/Quotes.Tests.SqlServer.trx
+
+      - name: Collect coverage report
+        if: ${{ always() && steps.test.outcome != 'skipped' }}
+        run: bash .github/scripts/collect_coverage.sh "$(basename "$SQLSERVER_TEST_PROJECT" .csproj)"
 
       - name: Upload test results
         if: ${{ always() }}
@@ -201,3 +238,92 @@ jobs:
           path: TestResults/**/*.trx
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Upload coverage report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-sqlserver
+          path: TestResults/coverage/*.cobertura.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Required status check for main. Runs after both test jobs whatever their result
+  # (always(), not the default success()): GitHub reports a skipped job as passing for a
+  # required check, so a gate skipped after a failed, skipped or cancelled test job would
+  # let a broken change through. Here the first step fails instead.
+  coverage-gate:
+    name: Coverage gate (QuotesApi line coverage)
+    needs: [build-and-test, sqlserver-integration]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      REPORTGENERATOR_VERSION: "5.6.3"
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+    steps:
+      - name: Check test jobs succeeded
+        env:
+          BUILD_AND_TEST: ${{ needs.build-and-test.result }}
+          SQLSERVER_INTEGRATION: ${{ needs.sqlserver-integration.result }}
+        run: |
+          echo "build-and-test: $BUILD_AND_TEST; sqlserver-integration: $SQLSERVER_INTEGRATION"
+          if [ "$BUILD_AND_TEST" != "success" ] || [ "$SQLSERVER_INTEGRATION" != "success" ]; then
+            echo "::error::A test job did not succeed, so coverage is not evaluated."
+            exit 1
+          fi
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Download coverage reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+          path: TestResults/coverage
+
+      # Only the expected reports are merged, one per test project named in the solution
+      # check above; a missing one fails here instead of lowering the coverage silently.
+      - name: Check coverage reports
+        run: |
+          reports=()
+          for project in $FAST_TEST_PROJECTS $SQLSERVER_TEST_PROJECT; do
+            report="TestResults/coverage/$(basename "$project" .csproj).cobertura.xml"
+            [ -s "$report" ] || { echo "::error::Missing coverage report: $report"; exit 1; }
+            reports+=("$report")
+          done
+          echo "REPORTS=$(IFS=';'; echo "${reports[*]}")" >> "$GITHUB_ENV"
+
+      - name: Install ReportGenerator
+        run: >-
+          dotnet tool install dotnet-reportgenerator-globaltool
+          --version "$REPORTGENERATOR_VERSION"
+          --tool-path "$RUNNER_TEMP/reportgenerator"
+
+      # ReportGenerator merges the reports per source line, so a line that several test
+      # projects cover is counted once. Only the production assembly is measured.
+      - name: Merge coverage reports
+        run: >-
+          "$RUNNER_TEMP/reportgenerator/reportgenerator"
+          "-reports:$REPORTS"
+          -targetdir:TestResults/coverage-report
+          "-reporttypes:Cobertura;MarkdownSummaryGithub"
+          -assemblyfilters:+QuotesApi
+
+      - name: Check line coverage
+        run: |
+          cat TestResults/coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/scripts/check_coverage.py \
+            TestResults/coverage-report/Cobertura.xml "$MIN_LINE_COVERAGE" QuotesApi
