@@ -5,11 +5,14 @@ using QuotesApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSerilogLogging();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 
 var app = builder.Build();
 
+// Outermost: the TraceId scope and request completion logging wrap everything below.
+app.UseCorrelatedRequestLogging();
 app.UseMiddleware<ExceptionMiddleware>();
 
 // Authentication reads the token and sets the user; authorization then checks

@@ -16,7 +16,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
@@ -25,6 +24,7 @@ using QuotesApi.Extensions;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
+using Serilog.Core;
 using Xunit;
 using Xunit.v3;
 
@@ -83,7 +83,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     public CommandCancellationInterceptor CommandCancellation => _commandCancellation;
     public byte[] SigningKey { get; }
     public string TestUserPassword { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
-    public CapturingLoggerProvider Logs { get; } = new();
+    public CapturingLogSink Logs { get; } = new();
 
     // Stands in for Entra's signing key. Created per factory; the private key
     // never leaves memory.
@@ -100,7 +100,8 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     public IReadOnlyDictionary<string, string?> SettingOverrides { get; init; } =
         new Dictionary<string, string?>();
 
-    // Sends every log message, at every level, to Logs.
+    // Logs always receives the events the configured Serilog levels allow. True lowers
+    // every level to Verbose, so framework and SQL logs are captured too.
     public bool CaptureAllLogs { get; init; }
 
     // False (default): a named, shared-cache in-memory SQLite database that lives as long
@@ -160,18 +161,16 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
             });
             config.AddInMemoryCollection(EntraAllowedClientIds.Select((id, index) =>
                 KeyValuePair.Create<string, string?>($"EntraId:AllowedClientIds:{index}", id)));
+            if (CaptureAllLogs)
+                config.AddInMemoryCollection(AllSerilogLevelsVerbose(config));
             config.AddInMemoryCollection(SettingOverrides);
         });
 
-        if (CaptureAllLogs)
-        {
-            builder.ConfigureLogging(logging => logging
-                .AddProvider(Logs)
-                .AddFilter<CapturingLoggerProvider>(category: null, LogLevel.Trace));
-        }
-
         builder.ConfigureTestServices(services =>
         {
+            // AddSerilogLogging's ReadFrom.Services adds this sink to the host's logger.
+            services.AddSingleton<ILogEventSink>(Logs);
+
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
 
@@ -208,6 +207,22 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
 
         foreach (var source in machineSpecific)
             config.Sources.Remove(source);
+    }
+
+    // The default level and every override that the configuration sources so far
+    // define (appsettings.json and appsettings.{Environment}.json), set to Verbose.
+    private static Dictionary<string, string?> AllSerilogLevelsVerbose(IConfigurationBuilder config)
+    {
+        // Read from a copy: under minimal hosting, config is the app's ConfigurationManager,
+        // whose Build() returns itself. Disposing the copy releases its file watchers.
+        var copy = new ConfigurationBuilder();
+        foreach (var source in config.Sources)
+            copy.Add(source);
+        using var current = (ConfigurationRoot)copy.Build();
+        var levels = current.GetSection("Serilog:MinimumLevel:Override").GetChildren()
+            .ToDictionary(child => child.Path, string? (_) => "Verbose");
+        levels["Serilog:MinimumLevel:Default"] = "Verbose";
+        return levels;
     }
 
     public void CoordinateNextTwoSaves() => _saveGate.Arm();
