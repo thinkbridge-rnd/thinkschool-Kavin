@@ -53,7 +53,7 @@ Merged from the four projects' Cobertura reports with ReportGenerator 5.6.3 (the
 | **Auth branches** | **93.60% (161/172)** | **100% (172/172)** |
 | Auth methods fully covered | 106 of 111 | 110 of 111 |
 
-Per file, before → after (only the files that changed; every other auth file was already at 100%):
+Per file, before → after: the five files whose coverage changed, plus `RefreshTokenService.cs`, the only authentication file still below 100% of its lines. The other 14 authentication files were at 100% of their lines before and after. Five of those 14 (`AuthEndpointExtensions`, `TokenService`, `AuthDtos` and both repositories) have no measured branches (section 9), so for them the branch figure is "not measured", not 100%.
 
 | File | Lines | Branches |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Per file, before → after (only the files that changed; every other auth file w
 | `User.cs` | 92.86% → 100% (14/14) | 75.00% → 100% (4/4) |
 | `EntraIdOptions.cs` | 100% (14/14) | 75.00% → 100% (4/4) |
 | `UnvalidatedJwtReader.cs` | 95.24% → 100% (21/21) | 91.67% → 100% (12/12) |
-| `RefreshTokenService.cs` | 98.86% (87/88), unchanged | 100% (20/20) |
+| `RefreshTokenService.cs` | 98.86% (87/88), **unchanged**: line 74 is a compiler sequence point (section 5) | 100% (20/20), unchanged |
 
 Actual auth-scope ReportGenerator summary (after):
 
@@ -160,6 +160,7 @@ Coverage said `SeedDevelopmentUserAsync` was only "partly covered": its first li
 - **Endpoint lambdas have no branch data.** Coverlet records no branches for the async state machines of minimal-API handlers, so `AuthEndpointExtensions` shows "0 of 0 branches". Its validation paths are verified by HTTP tests (for example `Login_MissingEmailOrPassword_Returns400`), but coverage cannot prove it.
 - **Coverage cannot see validations that never fail.** `EntraIdAuthenticationExtensions.cs:35` ("Audience must not be blank") is reported as covered but can never fail on its own: a blank `Audience` falls back to `ClientId`, which line 30 already requires to be a GUID. It is redundant but harmless, and left unchanged.
 - **The `IsEncrypted` guard is redundant** with the current IdentityModel version (section 7).
+- **A whitespace-only seed password is accepted.** `SeedDevelopmentUserAsync` treats a null or empty `SeedUser:Password` as "not configured" (`IsNullOrEmpty`), but not `"   "`. That matches the rest of the API: passwords are opaque secrets that are never trimmed, so login (`AuthEndpointExtensions.cs`, `IsNullOrEmpty`) and `PasswordHasher` (`ThrowIfNullOrEmpty`) accept any non-empty password, including spaces. Only emails are trimmed. No Day 2 or Day 3 document states this rule explicitly; it is inferred from the code. There is no password-strength policy anywhere in the API, so a weak development password (whitespace or otherwise) is the developer's choice, limited to Development. It is left unchanged: rejecting whitespace only in the seed would make the seed stricter than login. A strength policy (for example a minimum length) would be a separate requirement, applied to every place a password is set.
 - **Local evidence only.** The CI run of this branch is pending.
 - **The global CI threshold stays at 70%.** The 80% auth requirement is checked with the auth-scope command in section 10, not enforced by CI.
 - **Separate issue, not fixed here:** `dotnet` still reports `Microsoft.Bcl.Cryptography` 10.0.2 (High, GHSA-jhxf-6qff-p2jg), a transitive dependency of `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.15 that was already recorded in Piece 1. It needs its own change.
