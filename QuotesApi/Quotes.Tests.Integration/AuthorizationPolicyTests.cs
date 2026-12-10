@@ -358,6 +358,26 @@ public sealed class AuthorizationPolicyTests : IAsyncDisposable
         Assert.Equal(0, await CountQuotesAsync(includeDeleted: true));
     }
 
+    // ---- Internal tokens whose subject is not a user ID ----
+
+    // Signed with the API's key and carrying quotes.edit, so authentication and
+    // can-edit-quotes both pass, but OwnerResolver cannot derive an owner from "sub".
+    // TokenService never issues such a token; a holder of the signing key could. The
+    // endpoint must refuse it instead of failing (500) or creating an unowned quote.
+    [Theory]
+    [InlineData("not-a-user-id")]
+    [InlineData("0")]
+    [InlineData("-7")]
+    [InlineData("1.5")]
+    public async Task CreateQuote_InternalTokenWhoseSubjectIsNotAUserId_Returns403AndSavesNothing(string subject)
+    {
+        using var response = await PostQuoteAsync(TestJwt.Create(_factory, subject: subject));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Empty(response.Headers.WwwAuthenticate); // authenticated: not a token problem
+        Assert.Equal(0, await CountQuotesAsync(includeDeleted: true));
+    }
+
     // ---- Helpers ----
 
     private string EntraUser(string objectId) => TestJwt.CreateEntra(_factory, objectId: objectId);

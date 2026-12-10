@@ -294,6 +294,26 @@ public sealed class EntraAuthTests : IAsyncDisposable
         Assert.Equal(0, await CountQuotesAsync());
     }
 
+    [Fact]
+    public async Task ConfiguredAudience_ReplacesTheClientId_AsTheOnlyAcceptedAudience()
+    {
+        // EntraId:Audience, when set, is the exact "aud" required; the client ID
+        // (the default) is then no longer accepted.
+        const string configuredAudience = "api://quotes-api-tests";
+        await using var factory = new QuotesApiFactory
+        {
+            SettingOverrides = new Dictionary<string, string?> { ["EntraId:Audience"] = configuredAudience }
+        };
+        using var client = factory.CreateClient();
+
+        using var accepted = await SendCreateQuoteAsync(client, TestJwt.CreateEntra(factory, audience: configuredAudience));
+        using var rejected = await SendCreateQuoteAsync(client, TestJwt.CreateEntra(factory, audience: ClientId));
+
+        Assert.Equal(HttpStatusCode.Created, accepted.StatusCode);
+        AssertInvalidToken(rejected, "The audience");
+        Assert.Equal(1, await CountQuotesAsync(factory));
+    }
+
     // ---- Issuer: only this tenant's v2 issuer reaches the Entra handler ----
 
     [Theory]
@@ -541,6 +561,28 @@ public sealed class EntraAuthTests : IAsyncDisposable
         AssertInvalidToken(response, $"The issuer '{QuotesApiFactory.EntraIssuer}' is invalid");
     }
 
+    [Fact]
+    public async Task WhenDisabled_EntraSchemeInvokedDirectly_FailsClosedWithNoAuthority()
+    {
+        // The selector never routes here when disabled. This checks the scheme itself,
+        // in case something ever names it directly: every other Entra setting is still
+        // present and the token is signed with the key the test metadata trusts, so
+        // only EntraId:Enabled = false stands between this token and a sign-in.
+        await using var factory = new QuotesApiFactory { EntraEnabled = false };
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        context.Request.Headers.Authorization = $"Bearer {TestJwt.CreateEntra(factory)}";
+
+        var result = await context.AuthenticateAsync(AuthenticationExtensions.EntraIdScheme);
+
+        Assert.False(result.Succeeded);
+        // No authority and no metadata address: nothing that could contact Entra ID.
+        var options = factory.Services.GetRequiredService<IOptionsMonitor<JwtBearerOptions>>()
+            .Get(AuthenticationExtensions.EntraIdScheme);
+        Assert.Null(options.Authority);
+        Assert.Null(options.MetadataAddress);
+    }
+
     // ---- Startup validation when enabled ----
 
     [Theory]
@@ -555,6 +597,7 @@ public sealed class EntraAuthTests : IAsyncDisposable
     [InlineData("EntraId:RequiredScope", "", "EntraId:RequiredScope is required")]
     [InlineData("EntraId:RequiredAppRole", " ", "EntraId:RequiredAppRole is required")]
     [InlineData("EntraId:ClockSkewSeconds", "600", "EntraId:ClockSkewSeconds must be between 0 and 300")]
+    [InlineData("EntraId:ClockSkewSeconds", "-1", "EntraId:ClockSkewSeconds must be between 0 and 300")]
     [InlineData("EntraId:AllowedClientIds:0", "not-a-guid", "Every EntraId:AllowedClientIds entry must be a client ID (GUID)")]
     [InlineData("EntraId:AllowedClientIds:1", "", "Every EntraId:AllowedClientIds entry must be a client ID (GUID)")]
     public async Task Startup_FailsWhenEnabledAndASettingIsMissingOrInvalid(string key, string value, string message)
@@ -766,9 +809,11 @@ public sealed class EntraAuthTests : IAsyncDisposable
         return (await response.Content.ReadFromJsonAsync<QuoteResponse>(Ct))!;
     }
 
-    private async Task<int> CountQuotesAsync()
+    private Task<int> CountQuotesAsync() => CountQuotesAsync(_factory);
+
+    private static async Task<int> CountQuotesAsync(QuotesApiFactory factory)
     {
-        await using var scope = _factory.Services.CreateAsyncScope();
+        await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
         return await db.Quotes.IgnoreQueryFilters().CountAsync(Ct);
     }
