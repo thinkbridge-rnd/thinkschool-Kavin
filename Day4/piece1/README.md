@@ -12,14 +12,15 @@ Extend the existing Day 3 CI pipeline (not replace it) so that every change is b
 - keep the existing pinned actions, read-only permissions, concurrency, timeouts, SQL Server Testcontainers job and TRX validation;
 - do not exclude valid production code to raise the number.
 
-**Evidence status.** Section 9 is **local** evidence (Windows, 2026-12-10, no Docker, so no SQL Server tests). Section 10 is **GitHub Actions** evidence.
+**Evidence status.** Section 9 is **local** evidence: first without Docker (three projects), then with Docker Desktop (all four projects, section 9.1). Section 10 is **GitHub Actions** evidence.
 
 | Item | Status |
 | --- | --- |
 | GitHub Actions run of this workflow | **passed**: all three jobs ([run 48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682), section 10) |
-| `Quotes.Tests.SqlServer` with coverage (real SQL Server 2022) | **passed in CI**; the exact test count is **pending** (not read from the test log yet) |
-| Complete four-project coverage percentage | **97.7%** in CI (2517 of 2574 lines); local three-project figure 87.95% |
-| `pull_request` trigger into `main` | **pending** (not yet confirmed which event started the verified run) |
+| `Quotes.Tests.SqlServer` with coverage (real SQL Server 2022) | **passed in CI**; **17 passed, 0 failed, 0 skipped locally** with Docker (section 9.1). The CI test count is **pending** (CI log not read yet) |
+| Complete four-project coverage percentage | **97.7%** in CI and **97.7%** locally (both 2517 of 2574 lines, section 9.1); the earlier local three-project figure was 87.95% |
+| `push` trigger (any branch) | **verified**: run 48464645682 was push-triggered (section 10) |
+| `pull_request` trigger into `main` | **pending** (no PR-triggered run verified yet) |
 | Branch protection on `main` | **pending** (repository setting, section 8) |
 
 ## 2. Implementation summary
@@ -171,9 +172,47 @@ After the workflow has run once on GitHub (check names only appear after a run):
 
 **Workflow checks (local, structural).** The YAML parses. Every `uses:` is pinned to a full commit SHA. Every `steps.<id>` and `needs.<job>` reference resolves. All 18 `run:` blocks pass `bash -n`. The four uploads use `if: always()`. The download pattern `coverage-*` matches exactly `coverage-fast` and `coverage-sqlserver`. The committed scripts are LF (the index normalises them), as the Ubuntu runners need. `actionlint` was **not** run: it is not installed on this machine.
 
+### 9.1 Local verification with Docker, all four projects (2026-12-10)
+
+Docker Desktop 4.102.0 with WSL 2 was installed after the first local run: Docker Engine 29.10.1, Linux containers on amd64. The SQL Server tests used the existing Testcontainers fixture unchanged. No container was started by hand. The pinned image was pulled first, as in CI, after checking that it equals `SqlServerContainerFixture.Image` (220 s).
+
+The commands were the same as in section 7, plus `Quotes.Tests.SqlServer` with `--blame-hang-timeout 10m`, as in CI. Each run started from fresh `TestResults/<project>` folders after a Release build (**0 warnings, 0 errors**, 12.06 s).
+
+| Project | Passed | Failed | Skipped | Total | Wall time |
+| --- | --- | --- | --- | --- | --- |
+| `Quotes.Tests.Unit` | 184 | 0 | 0 | 184 | 6 s |
+| `Tests.Domain` | 26 | 0 | 0 | 26 | 6 s |
+| `Quotes.Tests.Integration` (SQLite) | 305 | 0 | 0 | 305 | 23 s |
+| `Quotes.Tests.SqlServer` (SQL Server 2022) | 17 | 0 | 0 | 17 | 56 s (29 s test run) |
+| **Total** | **532** | **0** | **0** | **532** | |
+
+The `check_trx.py` counters agree for all four reports (`total = executed = passed`). `collect_coverage.sh` found exactly one report per project, and the gate's "Check coverage reports" step found all four.
+
+**Coverage, four projects merged locally (ReportGenerator 5.6.3, `+QuotesApi`), compared with CI:**
+
+| Item | Local, four projects | GitHub CI (section 10) |
+| --- | --- | --- |
+| Parser | MultiReport (4x Cobertura) | MultiReport (4x Cobertura) |
+| Assemblies / classes / files | 1 / 56 / 56 | 1 / 56 / 56 |
+| **Line coverage** | **97.7% (2517 of 2574)**; exact 97.78% | **97.7% (2517 of 2574)** |
+| Uncovered lines | 57 | 57 |
+| **Branch coverage** | **93.6% (249 of 266)** | **93.6% (249 of 266)** |
+| `check_coverage.py` at 70% | passed: "97.78% (2517 of 2574 lines)" | passed |
+
+The local and CI results are identical, on Windows and on Ubuntu. Where the 57 uncovered lines are, by method in the merged report:
+
+- 29 in the `Down` methods of the six migrations. Rollback never runs, because startup only migrates up.
+- 10 in `AuthenticationExtensions.SeedDevelopmentUserAsync`.
+- 9 in `CollectionRepository` (`DeleteAsync` 8, `UpdateAsync` 1).
+- 9 lines spread over eight other methods, including `SystemClock.UtcNow`. No tests were added or changed to raise coverage.
+
+The gate's threshold boundary on this report: it passes at 70% and at 97.78%, and fails at 97.79% and at 100%.
+
+**Testcontainers cleanup.** Before the run there were no containers and no volumes, and only the three default networks. During the SQL Server tests, Docker showed exactly one `mssql/server:2022-CU27-GDR2-ubuntu-22.04` container plus the Testcontainers `ryuk` reaper. Afterwards there were **0 containers** (running or stopped), **0 volumes**, the same three default networks, and **0 resources with the `org.testcontainers` label**. Only the cached images remain: SQL Server 2.2 GB and `ryuk` 4.83 MB.
+
 ## 10. CI verification
 
-**GitHub Actions run [48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682), as reported from GitHub Actions: all three jobs passed.**
+**GitHub Actions run [48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682), as reported from GitHub Actions: all three jobs passed.** The run was **push-triggered**, as shown on the run page (screenshot checked by Kavin).
 
 | Job | Result |
 | --- | --- |
@@ -204,7 +243,7 @@ Reading the numbers:
 **Still pending:**
 
 - **The `Quotes.Tests.SqlServer` test count.** It has not been read from the test log or TRX artifact yet. The job passing means `check_trx.py` found at least one test, every test executed and passed, and none were skipped. It does not give the count.
-- **`pull_request` trigger verification.** It is not yet confirmed whether this run came from `push` or `pull_request`.
+- **`pull_request` trigger verification.** Run 48464645682 verifies the `push` trigger only. A run triggered by a pull request into `main` has not been verified yet.
 - **Branch protection** (section 8).
 
 ## 11. What did I learn?
@@ -230,8 +269,8 @@ Reading the numbers:
 
 ## 13. Known limitations
 
-- **Still pending:** the `Quotes.Tests.SqlServer` test count from the CI log, confirmation of the `pull_request` trigger, and branch protection (sections 8 and 10). GitHub CI itself passed (section 10).
-- The local coverage figure (87.95%) covers three of four projects; only CI measures all four (97.7%).
+- **Still pending:** the `Quotes.Tests.SqlServer` test count from the CI log (17 locally, section 9.1), a verified `pull_request`-triggered run (the verified run was push-triggered), and branch protection (sections 8 and 10). GitHub CI itself passed (section 10).
+- The first local coverage figure (87.95%) covers three of four projects. With Docker, the local four-project figure (97.7%, section 9.1) equals CI.
 - The CI results in section 10 are as reported from the GitHub Actions run page. I have not opened the run's artifacts here (no GitHub CLI on this machine).
 - A commit pushed to a branch with an open PR into `main` runs CI twice (once for `push`, once for `pull_request`).
 - A cancelled run's gate starts and fails. This is intentional, but it shows a red job on superseded runs.
