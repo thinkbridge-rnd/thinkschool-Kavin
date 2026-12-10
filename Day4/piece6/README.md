@@ -1,6 +1,6 @@
 # Day 4 Piece 6 - Azure Application Insights
 
-**Evidence status.** Every figure below is **local** (Windows 11, Docker Desktop, .NET 10, 2026-12-10). The telemetry is **real**: it was exported from a local Development run to the Application Insights resource created in Phase 2B. No GitHub Actions run has been made for this piece yet, so no CI result is claimed.
+**Evidence status.** Every figure below is **local** (Windows 11, Docker Desktop, .NET 10, 2026-12-10). The telemetry is **real**: it was exported from a local Development run to the Application Insights resource created in Phase 2B. **Update (Day 4 Piece 7 review):** this piece was merged through PR #19 (merge commit `6b5b713`), and GitHub CI run #40 succeeded with all three required jobs (reported by Kavin). The CI run's exact test counts and coverage were not read, so the test and coverage figures here remain local results. Alert firing and email delivery were not verified.
 
 ## Mentor note
 

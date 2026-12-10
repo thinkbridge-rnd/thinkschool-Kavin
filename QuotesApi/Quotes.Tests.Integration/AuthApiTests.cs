@@ -324,6 +324,51 @@ public sealed class AuthApiTests : IAsyncDisposable
         Assert.Contains("must decode to at least 32 bytes", AllMessages(exception));
     }
 
+    [Theory]
+    [InlineData("Jwt:AccessTokenMinutes", "0", "Jwt:AccessTokenMinutes must be between 1 and 60")]
+    [InlineData("Jwt:AccessTokenMinutes", "61", "Jwt:AccessTokenMinutes must be between 1 and 60")]
+    [InlineData("Jwt:RefreshTokenDays", "0", "Jwt:RefreshTokenDays must be between 1 and 90")]
+    [InlineData("Jwt:RefreshTokenDays", "91", "Jwt:RefreshTokenDays must be between 1 and 90")]
+    [InlineData("Jwt:Issuer", "", "Jwt:Issuer is required")]
+    [InlineData("Jwt:Audience", " ", "Jwt:Audience is required")]
+    public async Task Startup_FailsWhenARequiredJwtSettingIsMissingOrOutOfRange(
+        string key, string value, string expectedMessage)
+    {
+        await using var factory = new QuotesApiFactory
+        {
+            SettingOverrides = new Dictionary<string, string?> { [key] = value }
+        };
+
+        var exception = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+
+        Assert.Contains(expectedMessage, AllMessages(exception));
+    }
+
+    // ---- Configuration reload ----
+
+    // A reload of Jwt:SigningKey (for example a rotated Key Vault secret) must not split
+    // the app: TokenService and JwtBearer both read IOptions<JwtOptions>, so they keep
+    // signing and validating with the startup key until the app restarts.
+    [Fact]
+    public async Task SigningKeyReloadedAtRuntime_TokensAreStillIssuedAndValidatedWithTheStartupKey()
+    {
+        var before = await _factory.LoginAsync(Client, Ct);
+        var reloadedKey = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
+        var configuration = (Microsoft.Extensions.Configuration.IConfigurationRoot)
+            _factory.Services.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
+        configuration["Jwt:SigningKey"] = Convert.ToBase64String(reloadedKey);
+        configuration.Reload();
+
+        var after = await _factory.LoginAsync(Client, Ct);
+        using var beforeResponse = await PostQuoteWithTokenAsync(before.AccessToken);
+        using var afterResponse = await PostQuoteWithTokenAsync(after.AccessToken);
+        using var reloadedKeyResponse = await PostQuoteWithTokenAsync(TestJwt.Create(_factory, key: reloadedKey));
+
+        Assert.Equal(HttpStatusCode.Created, beforeResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, afterResponse.StatusCode);
+        AssertInvalidToken(reloadedKeyResponse);
+    }
+
     // ---- Logging ----
 
     [Fact]
@@ -425,7 +470,8 @@ public sealed class AuthApiTests : IAsyncDisposable
         return body.ToJsonString();
     }
 
-    private static string AllMessages(Exception exception)
+    // Also used by StartupValidationOrderTests.
+    internal static string AllMessages(Exception exception)
     {
         var messages = new List<string>();
         for (Exception? current = exception; current is not null; current = current.InnerException)

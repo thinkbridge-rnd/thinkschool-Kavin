@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using QuotesApi.Data;
 using QuotesApi.Extensions;
 using QuotesApi.Middleware;
@@ -21,6 +22,11 @@ app.UseMiddleware<ExceptionMiddleware>();
 // endpoint rules such as RequireAuthorization(). Both must run before the endpoints.
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Settings registered with ValidateOnStart (Jwt, EntraId, AuthenticationErrors) are
+// otherwise checked only inside app.Run(), after the migration below. Checking them here
+// first means invalid settings stop the app before it touches the database.
+app.Services.GetRequiredService<IStartupValidator>().Validate();
 
 // Apply database migrations at startup
 using (var scope = app.Services.CreateScope())
