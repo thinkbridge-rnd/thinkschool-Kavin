@@ -16,12 +16,12 @@ Extend the existing Day 3 CI pipeline (not replace it) so that every change is b
 
 | Item | Status |
 | --- | --- |
-| GitHub Actions run of this workflow | **passed**: all three jobs ([run 48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682), section 10) |
-| `Quotes.Tests.SqlServer` with coverage (real SQL Server 2022) | **passed in CI**; **17 passed, 0 failed, 0 skipped locally** with Docker (section 9.1). The CI test count is **pending** (CI log not read yet) |
-| Complete four-project coverage percentage | **97.7%** in CI and **97.7%** locally (both 2517 of 2574 lines, section 9.1); the earlier local three-project figure was 87.95% |
+| GitHub Actions runs of this workflow | **passed**: all three jobs in both the push run ([48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682)) and the PR run ([48473550100](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48473550100)) (section 10) |
+| `Quotes.Tests.SqlServer` with coverage (real SQL Server 2022) | **passed in CI** (both runs); **17 passed, 0 failed, 0 skipped locally** with Docker (section 9.1). The CI test count is **unconfirmed** (CI logs not read yet) |
+| Complete four-project coverage percentage | **97.7%** in the push run and **97.7%** locally (both 2517 of 2574 lines, section 9.1); the earlier local three-project figure was 87.95%. The PR run's percentage is **unconfirmed** (its gate passed, so it is at least 70%) |
 | `push` trigger (any branch) | **verified**: run 48464645682 was push-triggered (section 10) |
-| `pull_request` trigger into `main` | **pending** (no PR-triggered run verified yet) |
-| Branch protection on `main` | **pending** (repository setting, section 8) |
+| `pull_request` trigger into `main` | **verified**: run 48473550100 was triggered by [PR #15](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/15) (section 10) |
+| Branch protection on `main` | **verified**: ruleset "Main Branch Protection", Active, all three CI checks required (section 8) |
 
 ## 2. Implementation summary
 
@@ -127,9 +127,20 @@ python .github/scripts/check_coverage.py TestResults/coverage-report/Cobertura.x
 
 `collect_coverage.sh` expects a fresh `TestResults/<project>` folder. A second local run finds two reports and fails, by design. Delete those folders between runs.
 
-## 8. Branch protection (pending: repository setting, not yet configured)
+## 8. Branch protection
 
-After the workflow has run once on GitHub (check names only appear after a run):
+**Configured and verified** (ruleset creation confirmed by Kavin's screenshot):
+
+| Setting | Value |
+| --- | --- |
+| Ruleset name | Main Branch Protection |
+| Enforcement status | Active |
+| Target branch | `main` |
+| Required status checks | all three CI checks, with GitHub Actions as the source |
+
+The confirmed evidence covers the items in this table only. The other recommended settings below (pull request required, up-to-date branches, blocked force pushes and deletions) are recorded as recommendations, not as verified configuration.
+
+The setup steps, after the workflow has run once on GitHub (check names only appear after a run):
 
 1. **Settings → Rules → Rulesets → New branch ruleset.** Target: the default branch (`main`); enforcement status **Active**.
 2. Enable **Require a pull request before merging**.
@@ -151,7 +162,7 @@ After the workflow has run once on GitHub (check names only appear after a run):
 | `Tests.Domain` | **26 passed**, 0 failed, 0 skipped (8 s wall) |
 | `Quotes.Tests.Integration` (SQLite) | **305 passed**, 0 failed, 0 skipped (24 s wall) |
 | Total Docker-free | **515 passed** (the same counts as Day 3 piece 7; no test added or removed) |
-| `Quotes.Tests.SqlServer` | **pending**: not run locally (no Docker); runs in CI only |
+| `Quotes.Tests.SqlServer` | **pending**: not run locally (no Docker); runs in CI only. Later run locally with Docker: 17 passed (section 9.1) |
 | `check_trx.py` on the three reports | passed |
 | `collect_coverage.sh` | one report per project collected; TRX attachment copies ignored |
 | **Local line coverage, three projects** | **87.95% (2264 of 2574 lines)**, `QuotesApi` only, nothing excluded. ReportGenerator shows it rounded to 87.9%; the exact value is 87.9565% |
@@ -240,11 +251,22 @@ Reading the numbers:
 - 2517 / 2574 = 97.79%. ReportGenerator truncates to one decimal (97.7%), as it showed 87.956% as 87.9% locally.
 - Branch coverage did not change: the SQL Server tests covered new lines but no additional branches.
 
-**Still pending:**
+**Pull-request-triggered run [48473550100](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48473550100), for [PR #15](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/15), as reported from GitHub Actions: all three jobs passed.**
 
-- **The `Quotes.Tests.SqlServer` test count.** It has not been read from the test log or TRX artifact yet. The job passing means `check_trx.py` found at least one test, every test executed and passed, and none were skipped. It does not give the count.
-- **`pull_request` trigger verification.** Run 48464645682 verifies the `push` trigger only. A run triggered by a pull request into `main` has not been verified yet.
-- **Branch protection** (section 8).
+| Job | Result |
+| --- | --- |
+| Build and test (.NET 10, Release) | **passed**, 1 min 31 s |
+| SQL Server 2022 integration tests (Testcontainers) | **passed**, 1 min 14 s |
+| Coverage gate (QuotesApi line coverage) | **passed**, 21 s |
+| Total duration | 1 min 58 s |
+| Artifacts | 4 (expected: `test-results`, `sqlserver-test-results`, `coverage-fast`, `coverage-sqlserver`; names not checked) |
+
+This verifies the `pull_request` trigger. The gate passing means all four coverage reports were present and line coverage was at least 70%. **The exact percentage of this run was not read** from its job summary.
+
+**Unconfirmed, until the CI logs are checked:**
+
+- **The CI `Quotes.Tests.SqlServer` test count** (both runs). The job passing means `check_trx.py` found at least one test, every test executed and passed, and none were skipped. It does not give the count. Locally the count is 17 (section 9.1).
+- **The PR run's exact coverage percentage.**
 
 ## 11. What did I learn?
 
@@ -269,7 +291,8 @@ Reading the numbers:
 
 ## 13. Known limitations
 
-- **Still pending:** the `Quotes.Tests.SqlServer` test count from the CI log (17 locally, section 9.1), a verified `pull_request`-triggered run (the verified run was push-triggered), and branch protection (sections 8 and 10). GitHub CI itself passed (section 10).
+- **Unconfirmed:** the CI `Quotes.Tests.SqlServer` test count (17 locally, section 9.1) and the PR run's exact coverage percentage (section 10). The push and PR runs both passed, and branch protection is active (sections 8 and 10).
+- Branch protection is verified for the ruleset name, enforcement, target and the three required checks only (section 8).
 - The first local coverage figure (87.95%) covers three of four projects. With Docker, the local four-project figure (97.7%, section 9.1) equals CI.
 - The CI results in section 10 are as reported from the GitHub Actions run page. I have not opened the run's artifacts here (no GitHub CLI on this machine).
 - A commit pushed to a branch with an open PR into `main` runs CI twice (once for `push`, once for `pull_request`).
