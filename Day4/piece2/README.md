@@ -7,13 +7,14 @@
 - For each gap: add a meaningful regression test, remove genuinely dead code (after approval), or document why it stays.
 - No artificial tests, no excluding valid code, no weakening authentication or authorization, no real Azure calls, no real secrets, no change to the global 70% CI gate.
 
-**Evidence status.** All results below are **local** (Windows, Docker Desktop, 2026-12-10). This branch has not run in GitHub Actions yet.
+**Evidence status.** Test counts, coverage percentages and mutation results below are **local** (Windows, Docker Desktop, 2026-12-10). **GitHub Actions** passed all three CI jobs on [PR #16](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/16) (section 4.1). The CI run proves that every job and the 70% overall coverage gate passed. Its exact coverage percentage and test counts were not read, so they are not claimed here.
 
 | Item | Result |
 | --- | --- |
 | Authentication line coverage | **97.97% before, 99.85% after** (676 → 689 of 690 lines); requirement 80%: **met** (it was already met before this piece) |
 | Authentication branch coverage | **93.60% before, 100% after** (161 → 172 of 172) |
-| Overall `QuotesApi` line coverage | 97.78% → **98.36%** (2517 → 2532 of 2574); CI gate 70%: **passes**, unchanged |
+| Overall `QuotesApi` line coverage | 97.78% → **98.36%** (2517 → 2532 of 2574) locally; the 70% gate is unchanged and **passed in CI** |
+| GitHub Actions | **Passed**: [run #27](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48487798840) (`pull_request`, PR #16), all three jobs (section 4.1) |
 | Tests | 532 → **556 passed**, 0 failed, 0 skipped (24 new test cases) |
 | Production code | **Unchanged** (no bug found; no code removed) |
 | Mutation checks | **7 of 8 mutations detected**; the one survivor is a documented redundant guard (section 7) |
@@ -91,6 +92,26 @@ Full method coverage: 99% (110 of 111)
 
 All passed, 0 failed, 0 skipped. `check_trx.py` agreed for all four reports (`total = executed = passed`). No existing test or assertion was removed or weakened; one existing theory gained a data row (`-1`), and one helper (`CountQuotesAsync`) gained an overload. Release build: 0 warnings, 0 errors. Testcontainers left 0 containers behind.
 
+### 4.1 GitHub Actions verification
+
+**[Run #27](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48487798840), branch `day4-auth-coverage`, triggered by `pull_request` for [PR #16](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/16): success**, as reported from the GitHub Actions run page.
+
+| Job | Result |
+| --- | --- |
+| Build and test (.NET 10, Release) | **passed**, 1 min 21 s |
+| SQL Server 2022 integration tests (Testcontainers) | **passed**, 1 min 26 s |
+| Coverage gate (QuotesApi line coverage) | **passed**, 16 s |
+| Total duration | 1 min 47 s |
+| Artifacts | 4 |
+
+What this proves, through the existing workflow's checks (Piece 1):
+
+- the solution builds in Release on Linux;
+- in all four test projects, every test executed and passed, none was skipped, and at least one test ran (`check_trx.py`);
+- all four coverage reports were present, and the merged overall `QuotesApi` line coverage was at least 70% (coverage gate).
+
+**Not read from CI, so not claimed:** the exact overall percentage in the gate's job summary, the per-project test counts, and the commit SHA shown on the run page. The only commit pushed to this branch before PR #16 was opened is `15593ff`, so the run tested that commit (merged with `main`); this is inferred, not read from the run page. CI measures overall coverage only: the **authentication-specific figures (99.85% of lines, 172 of 172 branches) are local**, from the auth-scope command in section 10.
+
 ## 5. Uncovered code found, and the decision for each
 
 | Location | What it does | Decision |
@@ -161,7 +182,7 @@ Coverage said `SeedDevelopmentUserAsync` was only "partly covered": its first li
 - **Coverage cannot see validations that never fail.** `EntraIdAuthenticationExtensions.cs:35` ("Audience must not be blank") is reported as covered but can never fail on its own: a blank `Audience` falls back to `ClientId`, which line 30 already requires to be a GUID. It is redundant but harmless, and left unchanged.
 - **The `IsEncrypted` guard is redundant** with the current IdentityModel version (section 7).
 - **A whitespace-only seed password is accepted.** `SeedDevelopmentUserAsync` treats a null or empty `SeedUser:Password` as "not configured" (`IsNullOrEmpty`), but not `"   "`. That matches the rest of the API: passwords are opaque secrets that are never trimmed, so login (`AuthEndpointExtensions.cs`, `IsNullOrEmpty`) and `PasswordHasher` (`ThrowIfNullOrEmpty`) accept any non-empty password, including spaces. Only emails are trimmed. No Day 2 or Day 3 document states this rule explicitly; it is inferred from the code. There is no password-strength policy anywhere in the API, so a weak development password (whitespace or otherwise) is the developer's choice, limited to Development. It is left unchanged: rejecting whitespace only in the seed would make the seed stricter than login. A strength policy (for example a minimum length) would be a separate requirement, applied to every place a password is set.
-- **Local evidence only.** The CI run of this branch is pending.
+- **CI evidence is pass/fail only.** GitHub Actions passed (section 4.1), but its exact coverage percentage and test counts were not read. The test counts, coverage figures and mutation results in this document are local.
 - **The global CI threshold stays at 70%.** The 80% auth requirement is checked with the auth-scope command in section 10, not enforced by CI.
 - **Separate issue, not fixed here:** `dotnet` still reports `Microsoft.Bcl.Cryptography` 10.0.2 (High, GHSA-jhxf-6qff-p2jg), a transitive dependency of `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.15 that was already recorded in Piece 1. It needs its own change.
 
