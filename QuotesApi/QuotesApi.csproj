@@ -23,10 +23,12 @@
        The Alpine base image is musl, and Microsoft.Data.Sqlite loads a native library
        (libe_sqlite3.so) that must match: the glibc build fails at startup with "fcntl64:
        symbol not found". For an Alpine base image, publish the musl runtime identifier
-       instead. Only a linux-x64 request is changed, so plain builds and tests (no
-       RuntimeIdentifier) are not affected. TreatAsLocalProperty on the Project element lets
-       this file override the command-line value. -->
-  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' and $(ContainerBaseImage.Contains('alpine'))">
+       instead. Only a linux-x64 request made together with the PublishContainer target is
+       changed (the target name is read from the process command line), so plain builds,
+       tests and an ordinary "dotnet publish -r linux-x64" are not affected.
+       TreatAsLocalProperty on the Project element lets this file override the
+       command-line value. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' and $(ContainerBaseImage.Contains('alpine')) and $([System.Environment]::CommandLine.Contains('PublishContainer'))">
     <RuntimeIdentifier>linux-musl-x64</RuntimeIdentifier>
   </PropertyGroup>
 

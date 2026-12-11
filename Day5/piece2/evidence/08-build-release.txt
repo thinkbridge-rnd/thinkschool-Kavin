@@ -1,5 +1,5 @@
   Determining projects to restore...
-  Restored C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj (in 736 ms).
+  Restored C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj (in 708 ms).
   4 of 5 projects are up-to-date for restore.
   QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\QuotesApi.dll
   Tests.Domain -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\Tests.Domain\bin\Release\net10.0\Tests.Domain.dll
@@ -11,4 +11,4 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:08.93
+Time Elapsed 00:00:08.55

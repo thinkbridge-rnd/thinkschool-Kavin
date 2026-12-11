@@ -15,7 +15,7 @@ Build a runnable Linux x64 container image of QuotesApi with the .NET 10 SDK's b
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-alpine</ContainerBaseImage>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' and $(ContainerBaseImage.Contains('alpine'))">
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' and $(ContainerBaseImage.Contains('alpine')) and $([System.Environment]::CommandLine.Contains('PublishContainer'))">
     <RuntimeIdentifier>linux-musl-x64</RuntimeIdentifier>
   </PropertyGroup>
 ```
@@ -25,6 +25,14 @@ Three differences from the assessment text, each with evidence:
 1. **`ContainerRepository` instead of `ContainerImageName`.** SDK 10.0.404 reports `warning CONTAINER003: The property 'ContainerImageName' was set but is obsolete - please use 'ContainerRepository' instead` (`evidence/01a-publish-with-ContainerImageName-warning.txt`). The image name is still exactly `quotes-api`.
 2. **The musl runtime identifier.** This is the only change that affects how the app works. See section 11.
 3. **A `/health` endpoint was added.** See section 7.
+
+**The musl override applies only to container publishing.** My first version of the override also switched an ordinary `dotnet publish -r linux-x64` to `linux-musl-x64`, because `ContainerBaseImage` is always set. I found this by testing it (`evidence/15a-…`) and added a third condition: the process command line must contain `PublishContainer`. After the change:
+
+- `dotnet publish -c Release -r linux-x64 --self-contained false` stays `linux-x64` (`evidence/15b-…`).
+- The assessment command still publishes `linux-musl-x64` and the resulting container serves `/health` with 200 (`evidence/15c-…`, run on a temporary tag that I removed afterwards).
+- Plain `dotnet build` and the tests set no runtime identifier, so they never matched the condition.
+
+Limits of this approach: it reads the command line, which is a convenience, not a contract. A different way of invoking the container target, for example `dotnet publish -p:PublishContainer=true` without the target name, would not match and would publish glibc. In that case pass `-r linux-musl-x64` explicitly.
 
 ## 3. Publish command and output
 
@@ -51,7 +59,7 @@ From `evidence/02-image-inspect-full.json` and `evidence/03-image-config.json`. 
 |---|---|
 | Name and tag | `quotes-api:0.1.0` |
 | Image ID | `sha256:2b150f2a1fb281c3970f7d017828f2d198a15321eb52ff77088249ef4bc1569e` |
-| Size | 266,527,343 bytes (about 267 MB) |
+| Size | 266,527,343 bytes (about 267 MB uncompressed). Docker Desktop's `docker images` shows `DISK USAGE 267MB` and `CONTENT SIZE 78.6MB` (compressed content), see the screenshot. |
 | OS / architecture | `linux` / `amd64` |
 | Runtime user | `1654` (the base image's non-root `app` user) |
 | Entrypoint | `["dotnet", "/app/QuotesApi.dll"]` |
@@ -123,6 +131,27 @@ All requests used `http://localhost:8080` (files `09` to `11`):
 
 I did not insert quotes. The Production environment has no seeded user and creating a quote needs a token, so the data check is an empty list.
 
+### Screenshots
+
+Taken by Kavin from his own PowerShell terminal. The container ID and the `Up` times differ from the text files because the commands were rerun later.
+
+| File | Shows |
+|---|---|
+| [01-docker-image-and-health.png](evidence/01-docker-image-and-health.png) | `docker ps` with `quotes-api-day5-test` (`quotes-api:0.1.0`, `127.0.0.1:8080->8080/tcp`) and the unrelated Jaeger container. `docker images quotes-api` (ID `2b150f2a1fb2`, 267 MB disk usage). `curl.exe -i http://localhost:8080/health` returning `200 OK` and `Healthy`. |
+| [02-quotes-api-response.png](evidence/02-quotes-api-response.png) | `curl.exe -i http://localhost:8080/api/quotes` returning `200 OK`, JSON content type and `[]`. |
+| [03-container-logs.png](evidence/03-container-logs.png) | `docker logs --tail 40 quotes-api-day5-test`: migrations applied, `Now listening on: http://[::]:8080`, `Production`, and the request log lines (`/health` 200, `/api/quotes` 200 / 401 / 400). Two later lines are Kavin's own screenshot requests. |
+
+## Runtime warnings in the container log
+
+Three warnings appear in the startup log, plus one deployment note. None stops the application, and I left all of them alone.
+
+| Warning | Meaning | Decision |
+|---|---|---|
+| `NonTransactionalMigrationOperationWarning` (`PRAGMA foreign_keys = 0` in migration `SecureCollectionOwner`) | A SQLite migration step cannot run inside a transaction. | Existing migration from an earlier piece. Not changed here. |
+| `UsingEphemeralFileSystemLocationInContainer` | ASP.NET Data Protection keys are stored in `/home/app/.aspnet/DataProtection-Keys` and lost with the container. | The API uses JWT and no cookies or antiforgery, so nothing depends on these keys. |
+| `NoXMLEncryptorConfiguredKeyMayBePersistedToStorageInUnencryptedForm` | Those keys are not encrypted at rest. | Same reason. If cookies, antiforgery or `IDataProtector` are added later, configure persisted, protected keys first. |
+| (Not a log line) `ASPNETCORE_URLS` / HTTPS | The container serves plain HTTP on 8080 and the app has no HTTPS redirect. | TLS is expected at a proxy or ingress. Not configured here. |
+
 ## 9. Build and tests (local, Release)
 
 - Build: `evidence/08-build-release.txt`, **0 warnings, 0 errors**.
@@ -146,7 +175,7 @@ I did not insert quotes. The Production environment has no seeded user and creat
 
 | Concern | Finding |
 |---|---|
-| **SQLite native library** | The real problem. `--os linux --arch x64` publishes `linux-x64`, which ships the **glibc** `libe_sqlite3.so`. On Alpine (musl) the container crashed at startup: `Error relocating /app/libe_sqlite3.so: fcntl64: symbol not found` (`evidence/05a-baseline-crash-glibc-sqlite.txt`). The `.csproj` override above publishes `linux-musl-x64` for an Alpine base image, and the container then ran. The override only applies to a `linux-x64` request, so ordinary builds and tests are unchanged. |
+| **SQLite native library** | The real problem. `--os linux --arch x64` publishes `linux-x64`, which ships the **glibc** `libe_sqlite3.so`. On Alpine (musl) the container crashed at startup: `Error relocating /app/libe_sqlite3.so: fcntl64: symbol not found` (`evidence/05a-baseline-crash-glibc-sqlite.txt`). The `.csproj` override above publishes `linux-musl-x64` for an Alpine base image, and the container then ran. It applies only to container publishing (section 2), so ordinary builds, tests and a plain `dotnet publish -r linux-x64` are unchanged. |
 | **Globalization** | The base image sets `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true` (no ICU). I did not audit the code for culture-specific formatting or sorting. The container ran correctly for the requests above, and non-English cultures were not tested. |
 | **Non-root** | The image runs as UID 1654. `/app` is not writable, which is why the database path must be configured (section 5). |
 | **Database path** | The default `quotes.db` is relative to `/app`. Set `ConnectionStrings__DefaultConnection` to a writable path. A `tmpfs` or a volume owned by UID 1654 works. |
@@ -195,5 +224,7 @@ docker stop quotes-api-day5-test && docker rm quotes-api-day5-test
 
 - Tested on one Windows machine with Docker Desktop. `linux/amd64` only; arm64 was not built.
 - The final run used an empty database, so I did not read real quotes through the container.
+- Sensitive-data check: I read all three screenshots and scanned every text file. No tokens, signing keys, passwords or connection secrets appear. The screenshots do show the local Windows user folder (`C:\Users\Kavin`), a terminal tab title and a Data Protection key ID (an identifier, not key material). The signing key was never written anywhere.
 - The image is 267 MB. I did not try trimming or ReadyToRun.
-- Evidence was captured before the last edit to this file's `.csproj` comment (comment text only).
+- The image shown in the evidence and screenshots (ID `2b150f2a…`) was built before I narrowed the musl condition. I rebuilt on a temporary tag afterwards (`evidence/15c-…`), confirmed it ran, and removed that tag. A rebuild always produces a new image ID, so the ID in this document is the one that was inspected and screenshotted.
+- The build output (`08`) and test results (`12`) were rerun on the final `.csproj` and are the latest. The other evidence files come from the earlier run of the same code apart from the narrowed condition.
