@@ -18,12 +18,12 @@ Reproduce a performance problem, diagnose it from real distributed traces, fix i
 | Role | Hash | Where |
 |---|---|---|
 | Base (`main`, Day 4 Piece 7 merged) | `a8c8ad5` | remote |
-| Experiment: introduce N+1 | `f0b46ed` | local branch `day5-observability-diagnosis` only, **not pushed** |
-| Regression test (on the evidence branch) | `c934416` | local only |
-| Fix: single query | `c9f4828` | local only |
-| Regression test (this PR branch) | `5dfb58c` | `day5-observability-pr`, cherry-picked onto `a8c8ad5` |
+| Experiment: introduce N+1 | `f0b46ed` | evidence-only branch `day5-experiment-n-plus-1` (**never merge**) |
+| Regression test (on the evidence branch) | `c934416` | `day5-experiment-n-plus-1` |
+| Fix: single query | `c9f4828` | `day5-experiment-n-plus-1` |
+| Regression test (this PR branch) | `5dfb58c` | `day5-observability-diagnosis`, cherry-picked onto `a8c8ad5` |
 
-`main` already contained the single-query form, so the fix commit `c9f4828` restores it and the PR branch needs no production change. The PR branch carries only the test infrastructure, the test and these documents. The experiment and fix commits exist only in the local evidence branch so that the experiment never reaches the remote history.
+`main` already contained the single-query form, so the fix commit `c9f4828` restores it and this PR branch needs no production change. This branch carries only the test infrastructure, the test and these documents. The experiment and fix commits are on the separate branch `day5-experiment-n-plus-1`, pushed as evidence only. The experiment commit is not in this branch's history and must not reach `main`.
 
 ## Key source files
 
@@ -110,7 +110,7 @@ python -I Day5/piece1/scripts/analyze_traces.py <results.tsv> <app.log> > analys
 - `GET /api/quotes` is public, so authentication and authorization were not part of this experiment. They are covered by existing tests.
 - The KQL queries (`KQL.md`) were not executed against Azure.
 - The "Incomplete" warning comes from the experiment script's made-up parent span ID, not from the application (see `DIAGNOSIS.md`).
-- The experiment and fix hashes are not on the remote.
+- The experiment and fix commits are on the evidence-only branch `day5-experiment-n-plus-1`, not in this PR. The experiment commit's message still says "local only" because it was written before the branch was pushed.
 
 ## What I learned
 
