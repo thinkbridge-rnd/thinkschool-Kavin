@@ -1,0 +1,18 @@
+FINAL BUILD AND REGRESSION (local, Release, re-run on the final code, after the independent-review changes (T3 assertion widened, README))
+
+$ dotnet build QuotesApi.slnx -c Release --no-incremental   (exit 0)
+    0 Warning(s)
+    0 Error(s)
+
+$ dotnet test QuotesApi.slnx -c Release --no-build --blame-hang-timeout 5m --blame-hang-dump-type none   (exit 0)
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 1 s - Tests.Domain.dll (net10.0)
+Passed!  - Failed:     0, Passed:   255, Skipped:     0, Total:   255, Duration: 3 s - Quotes.Tests.Unit.dll (net10.0)
+Passed!  - Failed:     0, Passed:   417, Skipped:     0, Total:   417, Duration: 26 s - Quotes.Tests.Integration.dll (net10.0)
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 37 s - Quotes.Tests.SqlServer.dll (net10.0)
+
+Total: 29 + 255 + 417 + 19 = 720 passed, 0 failed, 0 skipped.
+Baseline: 691 (reported at the end of Piece 5 on the same code). 720 - 29 new = 691. The suite was not re-run separately on a clean checkout of main before this change; the unit project went 226 -> 255 (+29), all other projects unchanged.
+
+Stability: the final 29 resilience tests were run 20 times in a row, no build in between: 20 of 20 passed (0 failed). An earlier 27-test version also passed 15 of 15.
+
+Vulnerability check: dotnet list QuotesApi.slnx package --vulnerable --include-transitive -> no vulnerable packages in any of the 5 projects (run after adding the packages).

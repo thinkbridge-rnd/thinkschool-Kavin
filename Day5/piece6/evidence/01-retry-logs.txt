@@ -1,0 +1,18 @@
+GENUINE RETRY LOGS captured from the test run (local, Release). Command:
+  dotnet test QuotesApi/Quotes.Tests.Unit/Quotes.Tests.Unit.csproj -c Release --no-build --filter "FullyQualifiedName~HttpResilienceTests" --logger "console;verbosity=detailed"
+Source: the real ILogger output of the registered pipeline (category QuotesApi.HttpResilience), written to the test output by the tests. Delays are random (jitter), so a rerun prints different numbers.
+
+--- Send_TransientFailuresThenSuccess_RetriesAndLogsEachRetry  (handler script: 503, 502, 200)
+  Passed Send_TransientFailuresThenSuccess_RetriesAndLogsEachRetry [92 ms]
+  Standard Output Messages:
+ [Warning] QuotesApi.HttpResilience: HTTP retry 1 of 3 for client test-client in 364.0956 ms after HTTP 503
+ [Warning] QuotesApi.HttpResilience: HTTP retry 2 of 3 for client test-client in 997.0433 ms after HTTP 502
+
+
+
+--- Send_ThreeRetries_UsesJitteredDelaysThatGrowOnAverage  (100 independent runs, all failing with 503, 3 retries each)
+  Passed Send_ThreeRetries_UsesJitteredDelaysThatGrowOnAverage [690 ms]
+  Standard Output Messages:
+ mean delay over 100 runs (ms): retry1=442 retry2=571 retry3=1039
+
+One earlier single run of three retries (not from this file; seen during development, shows the decorrelated jitter is not strictly increasing): 200.1, 643.1, 781.1 ms.

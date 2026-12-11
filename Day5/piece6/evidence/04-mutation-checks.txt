@@ -1,0 +1,23 @@
+TARGETED MUTATION CHECKS on the new guarantees (local). Each line: one deliberate edit to HttpResilienceExtensions.cs, then the 29 resilience tests. After every check the file was restored and compared byte for byte with the backup (identical).
+The results are transcribed from the console output of this session; the raw outputs were not saved as files.
+
+Mutation                                              Result (tests that failed)
+UseJitter = false                                     1  (JitteredDelaysThatGrowOnAverage)
+Constant backoff instead of Exponential               1  (JitteredDelaysThatGrowOnAverage)
+Retry unsafe methods (method check removed)           6  (POST/PUT/PATCH/DELETE not-retried, throw case, failure-ratio 5/5)
+Retry a permanent error too (404 added)               1  (PermanentClientError NotFound)
+FailureRatio 0.5 -> 0.6                               1  (FailureRatio 5/5 opens)
+MaxRetryAttempts 3 -> 2                               5  (settings, exhausted, transient-then-success, exceptions, jitter)
+SamplingDuration 30 s -> 60 s                         2  (settings, FailuresOlderThanSamplingDuration)
+MinimumThroughput 10 -> 5                             4  (ratio 4/6, ratio 5/5, sampling window, consecutive failures)
+TotalTimeout 10 s -> 20 s                             2  (settings, TotalTimeoutBoundsTheWholeOperation)
+Total timeout removed                                 1  (TotalTimeoutBoundsTheWholeOperation)
+Circuit breaker moved outside the retry               2  (ConsecutiveFailures..., AfterBreakDuration...)
+Polly logger no longer silenced (message leak)        2  (NeverContainUrlSecretsOrHeaders, NetworkExceptionsExhausted)
+Per-attempt timeout (3 s) removed                     1  (TotalTimeoutBoundsTheWholeOperation: only 1 call is made, the test needs at least 2; run after the independent review, finding T2)
+
+All 13 mutations were caught.
+Note on the counts: the rows UseJitter, Constant backoff, unsafe methods, permanent error, FailureRatio 0.6, total timeout removed and Polly logger were run on the earlier 27-test set. The pinned-values test (Settings_MatchTheAssessmentRequirements) and the sampling-window test were added afterwards, so mutating a constant (for example FailureRatio 0.6) would now fail one test more than listed. MaxRetryAttempts, SamplingDuration, MinimumThroughput, TotalTimeout 20 s and the breaker-order swap were run on the 29-test set. The per-attempt timeout row was run after the independent review, also on the 29-test set.
+Two weaknesses were found and fixed during this work, both in my own tests:
+ 1. Some tests compared against the same constant they were checking, so changing the constant changed both sides. The assessment's fixed values are now literals in the tests.
+ 2. The first mutation of the breaker order was invalid (it added a second breaker instead of moving the first); the real swap was then run and is the line above.
