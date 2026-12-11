@@ -1,0 +1,35 @@
+RESOURCE VERIFICATION after provisioning (read-only; GUIDs redacted).
+
+$ az resource list -g thinkschool-rg
+Name                     AssessmentTag
+-----------------------  ---------------
+thinkschool-env
+thinkschoolkavinacr      day5-piece4
+id-quotes-api            day5-piece4
+quotes-api               day5-piece4
+log-thinkschool-quotes   day5-piece5
+appi-thinkschool-quotes  day5-piece5
+
+$ az monitor log-analytics workspace show
+{
+  "dailyQuotaGb": 0.1,
+  "location": "centralindia",
+  "retentionInDays": 30,
+  "sku": "PerGB2018",
+  "state": "Succeeded"
+}
+
+$ az resource show (Application Insights component)
+{
+  "appId": "<GUID-REDACTED>",
+  "ingestionMode": "LogAnalytics",
+  "kind": "web",
+  "linkedToWorkspace": true,
+  "retentionInDays": 30,
+  "state": "Succeeded"
+}
+
+Piece 4 resources still present: registry, identity, container app, role assignment, thinkschool-env (see list above). Connection string: not printed.
+
+$ az role assignment list (registry scope): AcrPull count
+1

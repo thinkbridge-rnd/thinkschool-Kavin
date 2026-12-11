@@ -4,8 +4,9 @@
 // the resource group or the Container Apps environment; it only references the environment.
 //
 // New resources: a Basic container registry, a user-assigned managed identity, an AcrPull role
-// assignment on the registry, and the container app. No Log Analytics workspace, Application
-// Insights or Key Vault is created.
+// assignment on the registry, the container app, and (Day 5 piece 5) a Log Analytics workspace
+// with a workspace-based Application Insights component that the app exports telemetry to.
+// No Key Vault is created: the connection string reaches the app as a Container Apps secret.
 //
 // Two stages, because the app needs an image that already exists in the registry:
 //   1. quotesApiImageName empty  -> registry, identity and role assignment only (no app).
@@ -50,6 +51,12 @@ param jwtSigningKey string
 @description('Real image in the registry. Empty means stage 1: do not create the app yet.')
 param quotesApiImageName string = ''
 
+@description('Name of the Log Analytics workspace that stores the Application Insights data.')
+param logAnalyticsWorkspaceName string = 'log-thinkschool-quotes'
+
+@description('Name of the Application Insights component.')
+param applicationInsightsName string = 'appi-thinkschool-quotes'
+
 var deployApp = !empty(quotesApiImageName)
 var targetPort = 8080
 
@@ -61,6 +68,12 @@ var tags = {
   assessment: 'day5-piece4'
   'managed-by': 'azd'
 }
+
+// Monitoring resources belong to Day 5 piece 5, so the piece 4 cleanup query
+// (tag assessment=day5-piece4) keeps returning only the piece 4 resources.
+var monitoringTags = union(tags, {
+  assessment: 'day5-piece5'
+})
 
 // Built-in role: AcrPull (pull images only). It is honored only in the registry's legacy
 // permissions mode, which is pinned below.
@@ -84,6 +97,42 @@ resource registry 'Microsoft.ContainerRegistry/registries@2025-11-01' = {
     // Pinned so the choice is explicit: AcrPull for pulling, and Owner/Contributor can push.
     // The ABAC mode would ignore AcrPull and need different roles.
     roleAssignmentMode: 'LegacyRegistryPermissions'
+  }
+}
+
+// Monitoring for a training assessment, kept deliberately small:
+//  - 30 days retention is the minimum for this pricing tier, so there is nothing cheaper to pick.
+//  - A daily ingestion cap of 0.1 GB bounds the worst-case cost. Telemetry stops for the rest
+//    of the day if it is reached; the API's real volume is a small fraction of that.
+//  - No sampling here: the app exports everything (ApplicationInsights__SamplingRatio=1), so
+//    every request of the exercise is visible. The cap is the cost control, not sampling.
+resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: logAnalyticsWorkspaceName
+  location: location
+  tags: monitoringTags
+  properties: {
+    sku: {
+      name: 'PerGB2018'
+    }
+    retentionInDays: 30
+    workspaceCapping: {
+      dailyQuotaGb: json('0.1')
+    }
+    publicNetworkAccessForIngestion: 'Enabled'
+    publicNetworkAccessForQuery: 'Enabled'
+  }
+}
+
+resource applicationInsights 'Microsoft.Insights/components@2020-02-02' = {
+  name: applicationInsightsName
+  location: location
+  tags: monitoringTags
+  kind: 'web'
+  properties: {
+    Application_Type: 'web'
+    WorkspaceResourceId: workspace.id
+    IngestionMode: 'LogAnalytics'
+    RetentionInDays: 30
   }
 }
 
@@ -144,6 +193,13 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
           name: 'jwt-signing-key'
           value: jwtSigningKey
         }
+        // The connection string only allows sending telemetry to this one component; it grants
+        // no read access. It is still kept as a secret so it never appears in the app's
+        // plain environment settings.
+        {
+          name: 'appinsights-connection-string'
+          value: applicationInsights.properties.ConnectionString
+        }
       ]
     }
     template: {
@@ -163,6 +219,25 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
             {
               name: 'Jwt__SigningKey'
               secretRef: 'jwt-signing-key'
+            }
+            // Application Insights through the existing OpenTelemetry pipeline (no second SDK).
+            // "Environment" makes the app read the connection string from the variable below
+            // instead of Key Vault, which this deployment does not have.
+            {
+              name: 'ApplicationInsights__Enabled'
+              value: 'true'
+            }
+            {
+              name: 'ApplicationInsights__ConnectionStringSource'
+              value: 'Environment'
+            }
+            {
+              name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+              secretRef: 'appinsights-connection-string'
+            }
+            {
+              name: 'ApplicationInsights__SamplingRatio'
+              value: '1'
             }
             // TEMPORARY, assessment only: the container user is not root and cannot write to
             // /app, so SQLite lives in /tmp. The file is lost on restart, redeploy and
@@ -222,6 +297,11 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
 }
 
 output AZURE_RESOURCE_GROUP string = resourceGroupName
+output AZURE_LOG_ANALYTICS_WORKSPACE_NAME string = workspace.name
+output APPLICATIONINSIGHTS_NAME string = applicationInsights.name
+// The application ID is not a secret; it is what the query API needs. The connection string is
+// deliberately NOT an output, because azd would store it in plain text in its local environment.
+output APPLICATIONINSIGHTS_APP_ID string = applicationInsights.properties.AppId
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = registry.properties.loginServer
 output AZURE_CONTAINER_REGISTRY_NAME string = registry.name
 output AZURE_CONTAINER_APPS_ENVIRONMENT_NAME string = environment.name

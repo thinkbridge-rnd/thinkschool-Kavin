@@ -1,0 +1,24 @@
+FINAL REGRESSION on the final code (local, Release, after all edits).
+
+$ dotnet build QuotesApi.slnx -c Release --no-incremental   (exit 0)
+    0 Warning(s)
+    0 Error(s)
+
+$ dotnet test QuotesApi.slnx -c Release --no-build   (exit 0)
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 2 s - Tests.Domain.dll (net10.0)
+Passed!  - Failed:     0, Passed:   226, Skipped:     0, Total:   226, Duration: 920 ms - Quotes.Tests.Unit.dll (net10.0)
+Passed!  - Failed:     0, Passed:   417, Skipped:     0, Total:   417, Duration: 32 s - Quotes.Tests.Integration.dll (net10.0)
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 36 s - Quotes.Tests.SqlServer.dll (net10.0)
+
+Total: 226 + 29 + 417 + 19 = 691 passed, 0 failed, 0 skipped. Baseline before this piece: 684. The 7 added tests are in AzureMonitorTests (Environment connection-string source).
+
+Targeted mutation check (important new guarantee: a malformed value is never repeated in the error): the error message was changed on purpose to include the value; 2 of the 3 malformed-value tests failed (the third uses a blank value, so there is nothing to repeat); the file was then restored (verified).
+
+Unchanged files, compared with origin/main:
+  Day3, Day4, Day5/piece1-4, CLAUDE.md, .github: 0 changed files
+  Changed source/infra files (the whole intended change set):
+     QuotesApi/Extensions/AzureMonitorExtensions.cs     | 134 +++++++++++++++------
+     .../Quotes.Tests.Integration/AzureMonitorTests.cs  | 124 +++++++++++++++++++
+     QuotesApi/appsettings.json                         |   1 +
+     infra/main.bicep                                   |  84 ++++++++++++-
+     4 files changed, 302 insertions(+), 41 deletions(-)
