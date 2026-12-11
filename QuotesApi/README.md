@@ -11,6 +11,8 @@ An ASP.NET Core Minimal API for storing quotes and grouping them into collection
 | `GET /api/quotes/{id}` | None | `200 OK` with the quote |
 | `DELETE /api/quotes/{id}` | None | `204 No Content`. **Needs a token.** |
 
+`GET /health` (and `HEAD`) is an anonymous liveness probe for the container. It returns `200 OK` with the text `Healthy`, does not use the database, returns no data, and answers other methods with `405`. It is not under `/api` and needs no token.
+
 `POST` and `DELETE` need an `Authorization: Bearer <access_token>` header (see [Authentication](#authentication)). Without a valid token they return `401 Unauthorized` before the request body is read. The `GET` endpoints are public.
 
 A quote is returned as `{"id":1,"author":"Ada","text":"Small steps count."}`.

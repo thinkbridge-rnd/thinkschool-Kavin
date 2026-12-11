@@ -12,6 +12,11 @@ builder.Services.AddAzureMonitorExport(builder.Configuration, builder.Environmen
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 
+// Liveness only: no checks are registered, so /health answers 200 "Healthy" while the process
+// can serve requests. It does not touch the database, so it cannot slow down or take down
+// the probe when the database is busy.
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
 // Outermost: the TraceId scope and request completion logging wrap everything below.
@@ -45,5 +50,10 @@ await app.SeedDevelopmentUserAsync(app.Lifetime.ApplicationStopping);
 app.MapQuoteEndpoints();
 app.MapCollectionEndpoints();
 app.MapAuthEndpoints();
+// Probes use GET (or HEAD); anything else is 405. Anonymous on purpose: an orchestrator has
+// no token, and the response carries no data.
+app.MapHealthChecks("/health")
+    .AllowAnonymous()
+    .WithMetadata(new HttpMethodMetadata(["GET", "HEAD"]));
 
 app.Run();

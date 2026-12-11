@@ -1,0 +1,7 @@
+  Determining projects to restore...
+  Restored C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj (in 1.92 sec).
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-x64\QuotesApi.dll
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-x64\publish\
+C:\Program Files\dotnet\sdk\10.0.404\Containers\build\Microsoft.NET.Build.Containers.targets(85,5): warning CONTAINER003: The property 'ContainerImageName' was set but is obsolete - please use 'ContainerRepository' instead. [C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj]
+  Building image 'quotes-api' with tags '0.1.0' on top of base image 'mcr.microsoft.com/dotnet/aspnet:10.0-alpine'.
+  Pushed image 'quotes-api:0.1.0' to local registry via 'docker'.
