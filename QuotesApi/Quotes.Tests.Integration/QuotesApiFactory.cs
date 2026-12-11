@@ -57,6 +57,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     private SqliteConnection? _keepAlive;
     private readonly ConcurrentSaveGate _saveGate = new();
     private readonly CommandCancellationInterceptor _commandCancellation = new();
+    private readonly DatabaseCommandCounter _commandCounter = new();
     private readonly ConcurrencyConflictSimulator _concurrencyConflict = new();
     private readonly SemaphoreSlim _testUserLock = new(1, 1);
     private string? _signingKeySetting;
@@ -84,6 +85,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
 
     public FakeClock Clock { get; } = new(new DateTimeOffset(2026, 4, 5, 6, 7, 8, TimeSpan.Zero));
     public CommandCancellationInterceptor CommandCancellation => _commandCancellation;
+    public DatabaseCommandCounter DatabaseCommands => _commandCounter;
     public byte[] SigningKey { get; }
     public string TestUserPassword { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
     public CapturingLogSink Logs { get; } = new();
@@ -237,7 +239,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
 
             services.AddDbContext<QuoteDbContext>(options =>
                 options.UseSqlite(connectionString)
-                    .AddInterceptors(_saveGate, _commandCancellation, _concurrencyConflict));
+                    .AddInterceptors(_saveGate, _commandCancellation, _commandCounter, _concurrencyConflict));
         });
     }
 
