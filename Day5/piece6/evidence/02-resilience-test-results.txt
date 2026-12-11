@@ -1,0 +1,35 @@
+TEST RESULTS for the resilience tests (local, Release). Full detailed list from the run:
+
+  Passed Send_ThreeRetries_UsesJitteredDelaysThatGrowOnAverage [690 ms]
+  Passed Settings_MatchTheAssessmentRequirements [1 ms]
+  Passed Send_AfterBreakDuration_TrialRequestClosesTheCircuitOnSuccess [330 ms]
+  Passed Send_FailureRatio_DecidesWhetherTheCircuitOpens(failures: 4, successes: 6, expectOpen: False) [10 ms]
+  Passed Send_FailureRatio_DecidesWhetherTheCircuitOpens(failures: 5, successes: 5, expectOpen: True) [21 ms]
+  Passed Send_OtherTransientStatuses_AreRetried(status: TooManyRequests) [21 ms]
+  Passed Send_OtherTransientStatuses_AreRetried(status: InternalServerError) [44 ms]
+  Passed Send_OtherTransientStatuses_AreRetried(status: RequestTimeout) [44 ms]
+  Passed Send_OtherTransientStatuses_AreRetried(status: GatewayTimeout) [30 ms]
+  Passed Send_NonSafeMethodFails_IsNotRetried(method: "DELETE") [6 ms]
+  Passed Send_NonSafeMethodFails_IsNotRetried(method: "PATCH") [1 ms]
+  Passed Send_NonSafeMethodFails_IsNotRetried(method: "PUT") [1 ms]
+  Passed Send_NonSafeMethodFails_IsNotRetried(method: "POST") [1 ms]
+  Passed Send_AttemptsHang_TotalTimeoutBoundsTheWholeOperation [643 ms]
+  Passed Send_RetriesExhausted_ReturnsTheFinalFailureResponse [138 ms]
+  Passed Send_RetryLogs_NeverContainUrlSecretsOrHeaders [33 ms]
+  Passed Send_TransientFailuresThenSuccess_RetriesAndLogsEachRetry [92 ms]
+  Passed Send_FailuresOlderThanSamplingDuration_AreNotCounted [3 ms]
+  Passed Send_RetryAfterWithinCap_IsUsedAsTheDelay [130 ms]
+  Passed Send_ConsecutiveFailures_OpensCircuitAtMinimumThroughputAndStopsSendingRequests [298 ms]
+  Passed Send_PermanentClientError_IsNotRetried(status: Forbidden) [3 ms]
+  Passed Send_PermanentClientError_IsNotRetried(status: NotFound) [3 ms]
+  Passed Send_PermanentClientError_IsNotRetried(status: BadRequest) [1 ms]
+  Passed Send_PermanentClientError_IsNotRetried(status: Unauthorized) [1 ms]
+  Passed Send_NonSafeMethodThrows_IsNotRetried [7 ms]
+  Passed Send_CallerCancelsDuringBackoff_StopsWithoutFurtherAttempts [5 ms]
+  Passed Send_RetryAfterBeyondCap_ReturnsTheResponseWithoutWaiting [3 ms]
+  Passed Send_ImmediateSuccess_MakesOneAttemptAndLogsNoRetry [3 ms]
+  Passed Send_NetworkExceptionsExhausted_PropagatesTheException [148 ms]
+
+Total tests: 29
+     Passed: 29
+ Total time: 5.1937 Seconds

@@ -66,6 +66,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
     <!-- OpenTelemetry stays on the 1.20.x line: 1.21.0 adds System.Diagnostics.DiagnosticSource
          11.0.0, an app-local copy that replaces the .NET 10 runtime's own. The EF Core
          instrumentation has never had a stable release; this beta is pinned exactly. -->
