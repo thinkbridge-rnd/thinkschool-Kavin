@@ -1,0 +1,7 @@
+[
+  {
+    "location": "centralindia",
+    "name": "thinkschool-env",
+    "type": "Microsoft.App/managedEnvironments"
+  }
+]
