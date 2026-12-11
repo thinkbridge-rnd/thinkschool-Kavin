@@ -1,0 +1,23 @@
+warmup    1 200 client=  47.1 server= 44.29 spans= 52 db= 51 log= 51 dbSum=14.64 dbMax= 0.54 rootParent='ed667f34a1face59'   parentInTrace=False ced5bf28821a3113c4eb1353c9d89fad
+warmup    2 200 client=  31.7 server= 29.48 spans= 52 db= 51 log= 51 dbSum=13.92 dbMax= 0.41 rootParent='076c5a75626ee24a'   parentInTrace=False 7e15009b83eff60632f6a1ff4fe3051b
+warmup    3 200 client=  30.8 server= 28.93 spans= 52 db= 51 log= 51 dbSum=13.52 dbMax= 0.42 rootParent='1fa2649482f8b018'   parentInTrace=False d0e8276e6c95720352f0043309c54652
+measured  1 200 client=  30.2 server= 28.30 spans= 52 db= 51 log= 51 dbSum=13.29 dbMax= 0.40 rootParent='0de2365ef7e8259f'   parentInTrace=False c2cd64bdfa97181c57b9f635559323a2
+measured  2 200 client=  33.6 server= 31.71 spans= 52 db= 51 log= 51 dbSum=17.03 dbMax= 3.70 rootParent='215170bb7713cfbb'   parentInTrace=False da063be62e53db3120e7985e0707a11c
+measured  3 200 client=  27.8 server= 26.02 spans= 52 db= 51 log= 51 dbSum=12.57 dbMax= 0.39 rootParent='a9c2f8abdbb2bb5f'   parentInTrace=False 5b8dea070f87e60068e6296d53b41330
+measured  4 200 client=  27.4 server= 25.54 spans= 52 db= 51 log= 51 dbSum=12.23 dbMax= 0.45 rootParent='f2b91c8e36d3d310'   parentInTrace=False d6407c707e5eae2671f92cb6631bc981
+measured  5 200 client=  33.7 server= 31.77 spans= 52 db= 51 log= 51 dbSum=15.88 dbMax= 0.50 rootParent='47bfe0b8f3a47cce'   parentInTrace=False 8c67f8319783b78d9c4dfe36d172445b
+measured  6 200 client=  26.5 server= 24.37 spans= 52 db= 51 log= 51 dbSum=11.91 dbMax= 0.39 rootParent='bd8e2156fd1f2690'   parentInTrace=False 02116d09799476c378f8176a3f4232d0
+measured  7 200 client=  24.1 server= 22.26 spans= 52 db= 51 log= 51 dbSum=10.81 dbMax= 0.38 rootParent='6025c64d3619ace2'   parentInTrace=False 14481839b613e53fe8d8e32e925909e7
+measured  8 200 client=  25.4 server= 23.47 spans= 52 db= 51 log= 51 dbSum=11.55 dbMax= 0.40 rootParent='857d183814db9590'   parentInTrace=False 4ac1ca086571d14554e2a7ce999b5942
+measured  9 200 client=  24.4 server= 22.66 spans= 52 db= 51 log= 51 dbSum=10.37 dbMax= 0.34 rootParent='bff8e40421cc404e'   parentInTrace=False ea54bb029b5b58311f5526aed767d798
+measured 10 200 client=  37.1 server= 35.30 spans= 52 db= 51 log= 51 dbSum=23.60 dbMax=13.26 rootParent='56014e81dc10bcda'   parentInTrace=False fa06b4e13dad8ad15e1efdee8adc3d1f
+measured 11 200 client=  21.1 server= 19.40 spans= 52 db= 51 log= 51 dbSum= 9.62 dbMax= 0.31 rootParent='b55db53d4ea2c8c0'   parentInTrace=False bce0758afa0b33c1262300a4787b8f2c
+measured 12 200 client=  20.7 server= 18.97 spans= 52 db= 51 log= 51 dbSum= 9.35 dbMax= 0.41 rootParent='b2fb5969df095af5'   parentInTrace=False 8c037ee07d4ea1dacfe488cf431fa9d5
+measured 13 200 client=  19.6 server= 17.77 spans= 52 db= 51 log= 51 dbSum= 9.18 dbMax= 0.33 rootParent='91912ae5cd179ba2'   parentInTrace=False 16c54d5aa8b13fb4e169013b03badd6e
+measured 14 200 client=  18.6 server= 16.92 spans= 52 db= 51 log= 51 dbSum= 9.03 dbMax= 0.40 rootParent='67a7490370db3cfb'   parentInTrace=False 77090160f50161059126d812169af4e3
+measured 15 200 client=  19.0 server= 17.23 spans= 52 db= 51 log= 51 dbSum= 9.29 dbMax= 0.37 rootParent='13d54e3e00b3c858'   parentInTrace=False 04ea15cb64efc41dd2b4e6cfacb9575f
+client  n=15 median=25.40 max=37.10 min=18.60
+server  n=15 median=23.47 max=35.30 min=16.92
+dbsum   n=15 median=11.55 max=23.60 min=9.03
+dbmax   n=15 median=0.40 max=13.26 min=0.31
+db span counts: [51] log counts: [51]
