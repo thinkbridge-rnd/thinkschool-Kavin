@@ -1,0 +1,17 @@
+LOCAL EQUIVALENT BUILD, NOT azd's own build. azd 1.40.2 passes -p:PublishProfile=DefaultContainer, /t:PublishContainer and Container* properties (read from the azd.exe binary). This is the same command run directly with dotnet, against the local Docker daemon.
+
+$ dotnet publish QuotesApi.csproj -c Release -p:PublishProfile=DefaultContainer /t:PublishContainer -p:ContainerRepository=quotes-api -p:ContainerImageTag=azd-check-a   (variant A, no -r)   exit=0
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\QuotesApi.dll
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\publish\
+  Building image 'quotes-api' with tags 'azd-check-a' on top of base image 'mcr.microsoft.com/dotnet/aspnet:10.0-alpine'.
+  Pushed image 'quotes-api:azd-check-a' to local registry via 'docker'.
+
+$ dotnet publish QuotesApi.csproj -r linux-x64 -c Release -p:PublishProfile=DefaultContainer /t:PublishContainer -p:ContainerRepository=quotes-api -p:ContainerImageTag=azd-check-b   (variant B, with -r)   exit=0
+  Determining projects to restore...
+  Restored C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj (in 1.35 sec).
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-musl-x64\QuotesApi.dll
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-musl-x64\publish\
+  Building image 'quotes-api' with tags 'azd-check-b' on top of base image 'mcr.microsoft.com/dotnet/aspnet:10.0-alpine'.
+  Pushed image 'quotes-api:azd-check-b' to local registry via 'docker'.

@@ -1,0 +1,7 @@
+Output of 'azd init --minimal -e quotes-api-day5 -l centralindia -s <subscription> --no-prompt' (exit 0):
+
+Initializing an app to run on Azure (azd init)
+
+
+SUCCESS: Generated azure.yaml project file.
+Run azd add to add new Azure components to your project.

@@ -25,3 +25,6 @@ coverage*.info
 .env
 .env.*
 appsettings.Local.json
+
+# Azure Developer CLI local environments (subscription IDs, generated secrets)
+.azure/

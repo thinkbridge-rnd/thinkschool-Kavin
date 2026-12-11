@@ -1,0 +1,35 @@
+PHASE 2.3 FINAL READ-ONLY PREFLIGHT (nothing was created, changed or deleted in Azure).
+Subscription and tenant identifiers, user names and the signing key are deliberately not printed.
+
+VERIFIED
+  git branch                                   day5-azd-deployment
+  azd default environment                      quotes-api-day5 (azd env list); quotes-local-check is not default
+  AZURE_RESOURCE_GROUP (azd env get-value)     thinkschool-rg
+  AZURE_LOCATION (azd env get-value)           centralindia
+  azd subscription vs active az subscription   MATCH (compared inside the shell, not printed); subscription state Enabled
+  SERVICE_QUOTES_API_IMAGE_NAME                empty (length 0)
+  Role assignments at thinkschool-rg scope     one assignment: Owner, principal type User (inherited included). Owner can create the
+                                               registry, identity and role assignment. Push permission is still untested.
+  Providers                                    Microsoft.App, ContainerRegistry, ManagedIdentity, Authorization: all Registered
+  Registry name thinkschoolkavinacr            available (az acr check-name)
+  Resources in thinkschool-rg                  only thinkschool-env (Microsoft.App/managedEnvironments); Central India, Succeeded
+  Docker                                       server 29.10.1 running; containers untouched: quotes-api-day5-test (Up), quotesapi-jaeger (Up)
+  .azure                                       git-ignored; 0 tracked files
+  .azure/quotes-local-check                    untouched (config.json last modified 14:29, the time it was created)
+  Bicep build / lint                           both exit 0, no output
+  Stage 1 (image empty), ARM what-if           Create 3 (registry, identity, role assignment), Ignore 1 (thinkschool-env), 0 modify, 0 delete
+  Stage 2 (image set), ARM what-if             Create 4 (adds the container app), Ignore 1, 0 modify, 0 delete
+  Scope of every change                        resource group thinkschool-rg only (parsed from the resource IDs of both what-if results)
+  azd provision --preview (stage 1)            exit 0; Skip environment, Create registry (azd lists only some resource types)
+  QuotesApi/ and Day5/piece1-3 vs origin/main  0 diff lines
+  git status                                   M .gitignore; untracked azure.yaml, infra/, Day5/piece4/ ; nothing else
+  Release build                                0 warnings, 0 errors. Tests were not rerun: no source file changed since the 684-test run.
+
+INFERRED
+  JWT configuration is present: azd preview and what-if ran with no missing-parameter error. The key's value and the azd .env file were
+  not read (protected). A short or empty key would be rejected by 'az deployment group validate' (see evidence 12), which runs during a real deployment.
+
+UNVERIFIED
+  Whether azd 1.40.2 passes a runtime identifier when it builds. Its binary contains -p:ContainerRepository=, -p:ContainerImageTag=,
+  -p:ContainerRegistry= and -p:ContainerEngine=, and no -p:RuntimeIdentifier string.
+  Image push permission; role propagation timing; probe behavior; remaining free-trial credit.

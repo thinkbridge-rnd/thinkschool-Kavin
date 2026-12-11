@@ -1,0 +1,12 @@
+NEGATIVE VALIDATION TESTS (READ-ONLY; nothing was deployed). Dummy values only.
+
+== wrong-rg (az deployment group what-if)
+ERROR: InvalidTemplate - Deployment template validation failed: 'The provided value for the template parameter 'resourceGroupName' is not valid. The value 'some-other-rg' is not part of the allowed value(s): 'thinkschool-rg'.'.
+
+== wrong-location (az deployment group what-if)
+ERROR: InvalidTemplate - Deployment template validation failed: 'The provided value for the template parameter 'location' is not valid. The value 'westeurope' is not part of the allowed value(s): 'centralindia'.'.
+
+== short-key, az deployment group what-if: exit 0. what-if does NOT enforce the minLength of the secure parameter.
+
+== short-key, az deployment group validate (the check a real deployment runs): exit 1
+ERROR: {"code": "InvalidTemplate", "message": "Deployment template validation failed: 'The provided value for the template parameter 'jwtSigningKey' is not valid. Length of the value should be greater than or equal to '44'. Please see https://aka.ms/arm-syntax-parameters for usage details.'.", "additionalInfo": [{"type": "Templa

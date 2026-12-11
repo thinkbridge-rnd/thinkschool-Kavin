@@ -1,0 +1,21 @@
+Provider registration. Each namespace was submitted once with 'az provider register --namespace <ns>', then polled with 'az provider show'.
+
+Transcribed from the session output at the time (not saved to a file then):
+  register Microsoft.ContainerRegistry: WARNING: Registering is still on-going. You can monitor using 'az provider show -n Microsoft.ContainerRegistry'  (exit 0)
+  register Microsoft.ManagedIdentity:   WARNING: Registering is still on-going. You can monitor using 'az provider show -n Microsoft.ManagedIdentity'  (exit 0)
+  first poll about 20 s later: ContainerRegistry=Registering, ManagedIdentity=Registered
+  a later poll: ContainerRegistry=Registered
+
+Fresh read-only check taken when this file was written:
+{
+  "namespace": "Microsoft.ContainerRegistry",
+  "registrationState": "Registered"
+}
+{
+  "namespace": "Microsoft.ManagedIdentity",
+  "registrationState": "Registered"
+}
+{
+  "namespace": "Microsoft.App",
+  "registrationState": "Registered"
+}

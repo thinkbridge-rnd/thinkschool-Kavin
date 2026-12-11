@@ -1,0 +1,18 @@
+ARM what-if on the final template (az deployment group what-if, READ-ONLY, exit 0). The secret parameter was a dummy placeholder string, not the real key.
+
+== stage1-no-app
+status: Succeeded
+Ignore  Microsoft.App/managedEnvironments/thinkschool-env
+Create  Microsoft.ContainerRegistry/registries/thinkschoolkavinacr
+Create  Microsoft.Authorization/roleAssignments/<ROLE-ASSIGNMENT-GUID-REDACTED>
+Create  Microsoft.ManagedIdentity/userAssignedIdentities/id-quotes-api
+creates: 3
+
+== stage2-with-app
+status: Succeeded
+Create  Microsoft.App/containerApps/quotes-api
+Ignore  Microsoft.App/managedEnvironments/thinkschool-env
+Create  Microsoft.ContainerRegistry/registries/thinkschoolkavinacr
+Create  Microsoft.Authorization/roleAssignments/<ROLE-ASSIGNMENT-GUID-REDACTED>
+Create  Microsoft.ManagedIdentity/userAssignedIdentities/id-quotes-api
+creates: 4

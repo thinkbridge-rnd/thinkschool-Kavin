@@ -1,0 +1,25 @@
+STAGE 1 PROVISIONING. Command: azd provision -e quotes-api-day5 --no-prompt
+Exit status: 0. Duration: 43 s measured by the shell (azd reported 41 s). Subscription and role-assignment GUIDs redacted.
+
+-- read-only preview run immediately before (exit 0):
+  Skip   : Container Apps Environment : thinkschool-env
+  Create : Container Registry         : thinkschoolkavinacr
+SUCCESS: Generated provisioning preview in 27 seconds.
+
+-- azd provision output:
+Provisioning Azure resources (azd provision)
+Provisioning Azure resources can take some time.
+Initialize bicep provider
+Reading subscription and location from environment...
+Subscription: Azure subscription 1 (<GUID-REDACTED>)
+Location: Central India
+Creating a deployment plan
+Comparing deployment state
+Validating deployment
+Creating/Updating resources
+  You can view detailed progress in the Azure Portal:
+  https://portal.azure.com/#view/HubsExtension/DeploymentDetailsBlade/~/overview/id/%2Fsubscriptions%2F<SUB-REDACTED>%2FresourceGroups%2Fthinkschool-rg%2Fproviders%2FMicrosoft.Resources%2Fdeployments%2Fquotes-api-day5-1796981679
+  (✓) Done: Container Registry: thinkschoolkavinacr (14.102s)
+SUCCESS: Your application was provisioned in Azure in 41 seconds.
+You can view the resources created under the resource group thinkschool-rg in Azure Portal:
+https://portal.azure.com/#@/resource/subscriptions/<GUID-REDACTED>/resourceGroups/thinkschool-rg/overview
