@@ -373,5 +373,8 @@ Only after review and approval, delete the three tagged resources one at a time,
 | 24 | `azd up` output |
 | 25 | Live verification: curl, revision, config, probes, secret names, preserved resources |
 | 26 | Application console and system logs |
+| 27 | Screenshot: `/health` in a browser on the live HTTPS URL, page body `Healthy` (`27-live-health-redacted.png`) |
+| 28 | Screenshot: `curl.exe -i https://<APP-DOMAIN>/health` returning `HTTP/1.1 200 OK` and `Healthy` (`28-curl-health-redacted.png`) |
+| 29 | Screenshot: Azure portal overview of Container App `quotes-api` in `thinkschool-rg`, Running, Central India, environment `thinkschool-env`, tags `assessment: day5-piece4` and `azd-env-name: quotes-api-day5` (`29-azure-container-app-redacted.png`) |
 
-Evidence was redacted: GUIDs (subscription and tenant), email addresses and tenant domains are replaced with `<…-REDACTED>` markers. The signing key never appeared in any output.
+The screenshots (27 to 29) were taken by Kavin after deployment. The unique label of the app's default domain (`gentleground-<hash>`) is covered with black boxes in the committed `-redacted` copies; the subscription ID was already hidden in screenshot 29. The unredacted originals are kept locally, not committed. Apart from that, evidence was redacted: GUIDs (subscription and tenant), email addresses and tenant domains are replaced with `<…-REDACTED>` markers. The signing key never appeared in any output.
