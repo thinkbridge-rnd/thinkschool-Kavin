@@ -60,12 +60,16 @@ Trace IDs:
 
 ## Screenshots
 
-Captured by Kavin from the local Jaeger UI (http://localhost:16686, service `QuotesApi`, operation `GET /api/quotes/`).
+Captured by Kavin from the local Jaeger UI (http://localhost:16686, service `QuotesApi`, operation `GET /api/quotes/`). I checked each file against the measured data.
 
-- Before-fix: `evidence/before-fix-trace.png`: **to be added by Kavin**.
-- After-fix: `evidence/after-fix-trace.png`: **to be added by Kavin**.
+| File | Shows |
+|---|---|
+| [before-fix-initial-query.png](evidence/before-fix-initial-query.png) | Trace `4ac1ca08…`: 52 spans, 23.5 ms. Root plus 51 database spans. The first span is the ID query (`SELECT "q"."Id" … LIMIT @p1 OFFSET @p`, 400 µs). The "Incomplete" badge is visible. |
+| [before-fix-database-span.png](evidence/before-fix-database-span.png) | Same trace. The second span is the per-row query (`SELECT "q"."Id", "q"."Author", … WHERE NOT ("q"."IsDeleted") A…`, 242 µs), repeated 50 times. |
+| [after-fix-median-trace.png](evidence/after-fix-median-trace.png) | Trace `858e2548…`: 2 spans, 2.2 ms, with the complete single SQL statement. It also shows the warning `parent span ID=6638dfc1fbc09918 is not in the trace`. The ID matches `rootParent` of measured run 6 in `evidence/after-analysis.txt`. |
+| [after-fix-trace.png](evidence/after-fix-trace.png) | Control trace `ea665158…` (no `traceparent`): 2 spans, 1.6 ms, no "Incomplete" warning. |
 
-These files do not exist in the repository yet. Nothing in this document was taken from a screenshot.
+The two before-fix screenshots show the same span list with a different span expanded.
 
 ## Tests (local, Release)
 
@@ -105,7 +109,7 @@ python -I Day5/piece1/scripts/analyze_traces.py <results.tsv> <app.log> > analys
 - Single machine, SQLite only. Not repeated on SQL Server.
 - `GET /api/quotes` is public, so authentication and authorization were not part of this experiment. They are covered by existing tests.
 - The KQL queries (`KQL.md`) were not executed against Azure.
-- The Jaeger UI "Incomplete" warning was explained from span data, not seen in the UI by me (see `DIAGNOSIS.md`).
+- The "Incomplete" warning comes from the experiment script's made-up parent span ID, not from the application (see `DIAGNOSIS.md`).
 - The experiment and fix hashes are not on the remote.
 
 ## What I learned

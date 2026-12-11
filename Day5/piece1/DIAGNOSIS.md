@@ -38,4 +38,4 @@ One query with `AsNoTracking`, `OrderBy(Id)`, `Skip`, `Take` and the global soft
 
 **Cause:** my experiment script generated a random parent span ID for each request and never exported a span with that ID. This is a harness artifact, not an application defect. Trace propagation itself worked: the server continued the client's trace ID.
 
-**Limit:** I verified the missing parent from the exported span data. I have not seen the Jaeger UI warning text myself. The screenshots are yours.
+**UI confirmation:** the after-fix median screenshot (`evidence/after-fix-median-trace.png`) shows the Jaeger warning `parent span ID=6638dfc1fbc09918 is not in the trace; skipping clock skew adjustment`. That ID is the `rootParent` recorded for measured run 6. The control screenshot (`evidence/after-fix-trace.png`) shows no warning.
