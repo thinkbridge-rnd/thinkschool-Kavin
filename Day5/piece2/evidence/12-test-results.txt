@@ -1,0 +1,20 @@
+Test run for C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\Quotes.Tests.SqlServer\bin\Release\net10.0\Quotes.Tests.SqlServer.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\Quotes.Tests.Integration\bin\Release\net10.0\Quotes.Tests.Integration.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\Tests.Domain\bin\Release\net10.0\Tests.Domain.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\Quotes.Tests.Unit\bin\Release\net10.0\Quotes.Tests.Unit.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:   226, Skipped:     0, Total:   226, Duration: 641 ms - Quotes.Tests.Unit.dll (net10.0)
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 2 s - Tests.Domain.dll (net10.0)
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:   406, Skipped:     0, Total:   406, Duration: 24 s - Quotes.Tests.Integration.dll (net10.0)
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 36 s - Quotes.Tests.SqlServer.dll (net10.0)
