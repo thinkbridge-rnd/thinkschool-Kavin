@@ -1,0 +1,86 @@
+SAVED FUNCTION EndpointPerformance30m AND EQUIVALENCE CHECKS (genuine results).
+
+Why the function uses a different schema: saved functions live in the Log Analytics workspace log-thinkschool-quotes, where the same data is in the
+AppRequests table (TimeGenerated, DurationMs, Name). The required query, with requests/timestamp/duration/name, is the classic Application
+Insights schema and is run from the Application Insights resource (evidence 07). The required query was NOT replaced; the function is its workspace-schema equivalent.
+
+Creation command (exit 0):
+    az monitor log-analytics workspace saved-search create -g thinkschool-rg --workspace-name log-thinkschool-quotes -n EndpointPerformance30m
+        --display-name EndpointPerformance30m --category Functions --fa EndpointPerformance30m -q "<query below>"
+Stored properties returned: category=Functions, functionAlias=EndpointPerformance30m, version=2.
+Stored query:
+    AppRequests
+    | where TimeGenerated > ago(30m)
+    | summarize count(), p50=percentile(DurationMs, 50), p99=percentile(DurationMs, 99) by Name
+    | order by p99 desc
+
+### 1. The saved function, executed by name
+Scope: workspace log-thinkschool-quotes
+Run at about 11:12:49Z. Rolling window, so the GET /health count is higher than in evidence 07 (probes kept arriving between runs).
+Query (fn.kql):
+    EndpointPerformance30m
+
+Result (as returned by the query API):
+    Name              | count_ | p50   | p99     
+    ------------------+--------+-------+---------
+    GET /api/quotes/  | 20     | 2.304 | 1140.629
+    GET /health       | 40     | 0.647 | 102.394 
+    POST /api/quotes/ | 6      | 0.545 | 7.913   
+    GET /             | 1      | 1.881 | 1.881   
+    (4 rows)
+
+### 2. The same query written inline against AppRequests
+Scope: workspace log-thinkschool-quotes
+Run at about 11:12:52Z.
+Query (ws-inline.kql):
+    AppRequests
+    | where TimeGenerated > ago(30m)
+    | summarize count(), p50=percentile(DurationMs, 50), p99=percentile(DurationMs, 99) by Name
+    | order by p99 desc
+
+Result (as returned by the query API):
+    Name              | count_ | p50   | p99     
+    ------------------+--------+-------+---------
+    GET /api/quotes/  | 20     | 2.304 | 1140.629
+    GET /health       | 41     | 0.647 | 102.394 
+    POST /api/quotes/ | 6      | 0.545 | 7.913   
+    GET /             | 1      | 1.881 | 1.881   
+    (4 rows)
+
+### 3. Strict comparison with IDENTICAL fixed time bounds (2026-12-11T11:09:00Z to 11:13:00Z, run after ingestion completed)
+The rolling ago(30m) runs above differ only by probe requests that arrived between executions. Fixed bounds remove that.
+
+    Application Insights, classic schema:
+    requests
+    | where timestamp between (datetime(2026-12-11T11:09:00Z) .. datetime(2026-12-11T11:13:00Z))
+    | summarize count(), p50=percentile(duration, 50), p99=percentile(duration, 99) by name
+    | order by p99 desc
+    
+    name              | count_ | p50   | p99     
+    ------------------+--------+-------+---------
+    GET /api/quotes/  | 20     | 2.304 | 1140.629
+    GET /health       | 42     | 0.639 | 102.394 
+    POST /api/quotes/ | 6      | 0.545 | 7.913   
+    GET /             | 1      | 1.881 | 1.881   
+    (4 rows)
+
+    Workspace, AppRequests schema:
+    AppRequests
+    | where TimeGenerated between (datetime(2026-12-11T11:09:00Z) .. datetime(2026-12-11T11:13:00Z))
+    | summarize count(), p50=percentile(DurationMs, 50), p99=percentile(DurationMs, 99) by Name
+    | order by p99 desc
+    
+    Name              | count_ | p50   | p99     
+    ------------------+--------+-------+---------
+    GET /api/quotes/  | 20     | 2.304 | 1140.629
+    GET /health       | 42     | 0.639 | 102.394 
+    POST /api/quotes/ | 6      | 0.545 | 7.913   
+    GET /             | 1      | 1.881 | 1.881   
+    (4 rows)
+
+Comparison: the two result sets are identical (same names, same counts, same p50 and p99 to three decimals). The two scopes read the same stored data.
+
+### 4. Scope check: the function is NOT resolvable from the Application Insights scope
+Running the line 'EndpointPerformance30m' against appi-thinkschool-quotes through the Application Insights query API returned HTTP 400 BadArgumentError / SemanticError (the name is unknown there).
+Consequence: run the function from the WORKSPACE Logs blade (log-thinkschool-quotes), and run the required classic query from the Application Insights Logs blade.
+The reason (the function is stored in the workspace) is INFERRED from the error and the creation scope; Microsoft's portal may offer an Application Insights-scoped save path that I did not test.

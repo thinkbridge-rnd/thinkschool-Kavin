@@ -1,0 +1,21 @@
+FINAL PREVIEW before provisioning (read-only).
+
+-- azd provision --preview (exit 0):
+  Modify : Container App              : quotes-api
+  Skip   : Container Apps Environment : thinkschool-env
+  Modify : Container Registry         : thinkschoolkavinacr
+  Create : Application Insights       : appi-thinkschool-quotes
+  Create : Log Analytics workspace    : log-thinkschool-quotes
+SUCCESS: Generated provisioning preview in 23 seconds.
+
+-- ARM what-if (dummy key, real image reference):
+{'Modify': 3, 'Ignore': 1, 'Create': 2, 'NoChange': 1}
+Modify    Microsoft.App/containerApps/quotes-api
+Ignore    Microsoft.App/managedEnvironments/thinkschool-env
+Modify    Microsoft.ContainerRegistry/registries/thinkschoolkavinacr
+Modify    Microsoft.Authorization/roleAssignments/<name>
+Create    Microsoft.Insights/components/appi-thinkschool-quotes
+NoChange  Microsoft.ManagedIdentity/userAssignedIdentities/id-quotes-api
+Create    Microsoft.OperationalInsights/workspaces/log-thinkschool-quotes
+
+ASSESSMENT: 2 creates (workspace, Application Insights), the container app is modified (new image, secret, settings), thinkschool-env ignored, identity no change. The registry and role-assignment 'Modify' entries are the same what-if noise assessed in Day5/piece4 evidence 23 (server defaults; unresolved principal expression). The app's 'Delete' entries are server-populated fields (exposedPort, traffic, maxInactiveRevisions, runningStatus, revisionSuffix). No resource is deleted or replaced.

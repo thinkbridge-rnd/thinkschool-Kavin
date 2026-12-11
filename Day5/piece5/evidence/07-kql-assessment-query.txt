@@ -1,0 +1,26 @@
+REQUIRED ASSESSMENT QUERY, executed unchanged against genuine telemetry.
+Executed at about 11:12:47Z on 2026-12-11 through the Application Insights query API (the same engine as the portal Logs blade),
+resource appi-thinkschool-quotes. Controlled traffic was sent 11:11:01Z to 11:11:44Z; the window ago(30m) covers all of it.
+duration is in milliseconds.
+
+### EndpointPerformance (required query, exact text)
+Scope: Application Insights appi-thinkschool-quotes (classic schema)
+
+Query (assessment.kql):
+    requests
+    | where timestamp > ago(30m)
+    | summarize count(), p50=percentile(duration, 50), p99=percentile(duration, 99) by name
+    | order by p99 desc
+
+Result (as returned by the query API):
+    name              | count_ | p50   | p99     
+    ------------------+--------+-------+---------
+    GET /api/quotes/  | 20     | 2.304 | 1140.629
+    GET /health       | 36     | 0.706 | 102.394 
+    POST /api/quotes/ | 6      | 0.545 | 7.913   
+    GET /             | 1      | 1.881 | 1.881   
+    (4 rows)
+
+Reading the numbers: GET /health has more rows than the 10 requests I sent because the Container Apps readiness, liveness and startup probes
+also call it (they are real requests and are counted). GET / (1 row, 404) is a request I did not send; it arrived at 11:10:47Z before my traffic,
+its origin is unknown. The controlled requests are exactly: 20 x GET /api/quotes, 6 x POST /api/quotes (401), 10 x GET /health.
