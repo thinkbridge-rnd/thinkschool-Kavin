@@ -40,5 +40,36 @@ public sealed class HealthEndpointTests : IDisposable
         Assert.Equal(0, _factory.DatabaseCommands.Count);
     }
 
+    [Fact]
+    public async Task HeadHealth_WithoutToken_Returns200()
+    {
+        // Arrange
+        using var client = _factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Head, "/health");
+
+        // Act
+        using var response = await client.SendAsync(request, Ct);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("POST")]
+    [InlineData("PUT")]
+    [InlineData("DELETE")]
+    public async Task Health_WithUnsupportedMethod_Returns405(string method)
+    {
+        // Arrange
+        using var client = _factory.CreateClient();
+        using var request = new HttpRequestMessage(new HttpMethod(method), "/health");
+
+        // Act
+        using var response = await client.SendAsync(request, Ct);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+    }
+
     public void Dispose() => _factory.Dispose();
 }

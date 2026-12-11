@@ -12,12 +12,18 @@ Build a runnable Linux x64 container image of QuotesApi with the .NET 10 SDK's b
   <PropertyGroup>
     <ContainerRepository>quotes-api</ContainerRepository>
     <ContainerImageTag>0.1.0</ContainerImageTag>
+    <ContainerVersion>$(ContainerImageTag)</ContainerVersion>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-alpine</ContainerBaseImage>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' and $(ContainerBaseImage.Contains('alpine')) and $([System.Environment]::CommandLine.Contains('PublishContainer'))">
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' and $(ContainerBaseImage.Contains('alpine')) and $([System.Environment]::CommandLine.IndexOf('PublishContainer', System.StringComparison.OrdinalIgnoreCase)) &gt;= 0">
     <RuntimeIdentifier>linux-musl-x64</RuntimeIdentifier>
   </PropertyGroup>
+
+  <Target Name="_QuotesApiGuardAlpineRuntime" BeforeTargets="PublishContainer"
+          Condition="$(ContainerBaseImage.Contains('alpine')) and '$(RuntimeIdentifier)' != '' and !$(RuntimeIdentifier.Contains('musl'))">
+    <Error Code="QUOTES001" Text="... Publish with -r linux-musl-x64." />
+  </Target>
 ```
 
 Three differences from the assessment text, each with evidence:
@@ -26,17 +32,25 @@ Three differences from the assessment text, each with evidence:
 2. **The musl runtime identifier.** This is the only change that affects how the app works. See section 11.
 3. **A `/health` endpoint was added.** See section 7.
 
-**The musl override applies only to container publishing.** My first version of the override also switched an ordinary `dotnet publish -r linux-x64` to `linux-musl-x64`, because `ContainerBaseImage` is always set. I found this by testing it (`evidence/15a-…`) and added a third condition: the process command line must contain `PublishContainer`. After the change:
+**The musl override applies only to container publishing.** My first version of the override also switched an ordinary `dotnet publish -r linux-x64` to `linux-musl-x64`, because `ContainerBaseImage` is always set. I found this by testing it and added a third condition: the process command line must contain `PublishContainer` (compared case-insensitively, as MSBuild target names are). After the change:
 
-- `dotnet publish -c Release -r linux-x64 --self-contained false` stays `linux-x64` (`evidence/15b-…`).
-- The assessment command still publishes `linux-musl-x64` and the resulting container serves `/health` with 200 (`evidence/15c-…`, run on a temporary tag that I removed afterwards).
+- `dotnet publish -c Release -r linux-x64 --self-contained false` stays `linux-x64` (`evidence/17a-…`).
+- The exact assessment command publishes `linux-musl-x64` (`evidence/17b-…`).
 - Plain `dotnet build` and the tests set no runtime identifier, so they never matched the condition.
 
-Limits of this approach: it reads the command line, which is a convenience, not a contract. A different way of invoking the container target, for example `dotnet publish -p:PublishContainer=true` without the target name, would not match and would publish glibc. In that case pass `-r linux-musl-x64` explicitly.
+**Why the command line.** I looked for a supported alternative in the SDK's container targets (`Microsoft.NET.Build.Containers.targets`). MSBuild exposes no property that says which target was requested. `ContainerRuntimeIdentifier` only selects the base image variant; it does not change which native assets `dotnet publish` copies, so it cannot fix the SQLite crash. A project-level `RuntimeIdentifier` would also change ordinary builds. So the command-line condition stays, with a safety net.
+
+**Fail-fast guard.** If the override cannot apply (the container target started in a way the command line does not show), the `_QuotesApiGuardAlpineRuntime` target stops the publish with `error QUOTES001` instead of producing an image that crashes on startup. I tested it by hiding the target name in a response file (`evidence/17c-…` and `17d-…`): exit code 1 with the QUOTES001 message. Setting `-p:PublishContainer=true` alone does not start the container target in SDK 10.0.404 (nothing is built), so it is not a way around the override.
+
+**`TreatAsLocalProperty="RuntimeIdentifier"`.** It lets the project file override the command-line `RuntimeIdentifier`, normally a read-only global property. Effects: the override is local to this project's evaluation, and QuotesApi has no project references that would inherit it. Anyone who passes `-r linux-x64` together with the container target gets musl, by design. Ordinary `-r linux-x64` publishes are unchanged (`17a`).
+
+**Image version label.** `ContainerVersion` is set to `$(ContainerImageTag)`, so `org.opencontainers.image.version` equals `0.1.0` (verified with `docker image inspect`). The assembly and package version are not changed.
 
 ## 3. Publish command and output
 
-Run from `QuotesApi/` (`evidence/01-dotnet-publish.txt`, exit code 0):
+**Evidence files.** `01` to `14` were captured from the first build of the image (ID `2b150f2a…`, before the review changes in this document). The final image (ID `353b455f…`) is covered by `17a` to `17d`, `20` to `28` (port 8081 run) and `29` to `37` (port 8080 run), plus the three screenshots. Both builds used the same command; the final run is `evidence/17b-final-exact-command-container-publish-musl.txt`.
+
+Run from `QuotesApi/` (`evidence/01-dotnet-publish.txt` and `17b`, exit code 0):
 
 ```text
 dotnet publish --os linux --arch x64 /t:PublishContainer
@@ -53,13 +67,14 @@ dotnet publish --os linux --arch x64 /t:PublishContainer
 
 ## 4. Image inspection
 
-From `evidence/02-image-inspect-full.json` and `evidence/03-image-config.json`. The numbers are from the final image.
+From `evidence/28-final-image-inspect.json` (final image). The first build is in `02` and `03`.
 
 | Property | Value |
 |---|---|
 | Name and tag | `quotes-api:0.1.0` |
-| Image ID | `sha256:2b150f2a1fb281c3970f7d017828f2d198a15321eb52ff77088249ef4bc1569e` |
-| Size | 266,527,343 bytes (about 267 MB uncompressed). Docker Desktop's `docker images` shows `DISK USAGE 267MB` and `CONTENT SIZE 78.6MB` (compressed content), see the screenshot. |
+| Image ID | `sha256:353b455f8c4c7c64ab3f504d0f00d3bb594211a2ef819d4dbf1178e96e003291` (first build: `2b150f2a…`) |
+| Size | 266,527,446 bytes (about 267 MB uncompressed). Docker Desktop's `docker images` shows a disk usage of about 267 MB and a smaller compressed content size. |
+| Version label | `org.opencontainers.image.version=0.1.0` |
 | OS / architecture | `linux` / `amd64` |
 | Runtime user | `1654` (the base image's non-root `app` user) |
 | Entrypoint | `["dotnet", "/app/QuotesApi.dll"]` |
@@ -82,7 +97,7 @@ docker run -d --name quotes-api-day5-test -p 127.0.0.1:8080:8080 \
 
 - `-e Jwt__SigningKey` takes the value from the calling shell's environment. I generated a random key per run (`openssl rand -base64 48`). It is not in the image, the command line, the repository or the evidence.
 - The bare assessment command is **not enough** for this app, and I checked both reasons:
-  - Without a signing key the process exits at startup: `Jwt:SigningKey is missing` (`evidence/13-run-without-configuration.txt`, exit 139).
+  - Without a signing key the process exits at startup: `Jwt:SigningKey is missing` (`evidence/13-run-without-configuration.txt`; the output shows the unhandled `OptionsValidationException`, no exit code was recorded).
   - With a key but the default database path `Data Source=quotes.db`, it exits with `SQLite Error 14: 'unable to open database file'`, because the non-root user cannot write to `/app` (`evidence/14-run-with-default-db-path.txt`).
 - The database lives on a `tmpfs` mount, so it is isolated and disappears with the container. No host directory is mounted.
 
@@ -101,9 +116,11 @@ Startup logs (`evidence/06-startup-logs.txt`) show the 7 EF Core migrations appl
 
 The application had **no health endpoint**. Before any change, `curl -i http://localhost:8080/health` against the container returned `404 Not Found` (`evidence/07a-health-before-endpoint-added-404.txt`).
 
-I added a minimal liveness endpoint (`AddHealthChecks()` and `MapHealthChecks("/health")` in `Program.cs`, built into ASP.NET Core, no new package). It has no registered checks, so it does not touch the database. It is anonymous. This is a deliberate production change, small, with two integration tests (`HealthEndpointTests`).
+I added a minimal liveness endpoint (`AddHealthChecks()` and `MapHealthChecks("/health")` in `Program.cs`, built into ASP.NET Core, no new package). It has no registered checks, so it does not touch the database. It is explicitly anonymous (`AllowAnonymous()`), and limited to `GET` and `HEAD`; other methods return `405` (`evidence/25-final-health-post-405.txt`). This is a deliberate production change, small, with six integration test cases (`HealthEndpointTests`: GET 200, no database command, HEAD 200, and POST/PUT/DELETE 405).
 
-`curl -i http://localhost:8080/health` (`evidence/07-health.txt`):
+**Log noise.** Each probe writes one Serilog request-log line (visible in the logs). I did not filter them: the logging setup is shared with every endpoint and no orchestrator probes this container yet. If probes run every few seconds, lower the level for `/health` in `UseSerilogRequestLogging` at that point.
+
+`curl -i http://localhost:8080/health` (`evidence/07-health.txt`, first build; the final image gives the same response in `21-final-health.txt`):
 
 ```text
 HTTP/1.1 200 OK
@@ -131,15 +148,29 @@ All requests used `http://localhost:8080` (files `09` to `11`):
 
 I did not insert quotes. The Production environment has no seeded user and creating a quote needs a token, so the data check is an empty list.
 
+### Final image run on port 8080 (evidence `29` to `37`)
+
+After the review changes I removed the first test container and started the final image `quotes-api:0.1.0` (`sha256:353b455f…`) as container `quotes-api-day5-test` on `127.0.0.1:8080`, using the PowerShell steps in section 14 (run in Windows PowerShell 5.1). `29` shows the running container's image ID equals the final image ID and the user is `1654`.
+
+| Request | Result | File |
+|---|---|---|
+| `GET /health` | `200`, `Healthy` | `31` |
+| `GET /api/quotes` | `200`, `[]` | `32` |
+| `POST /health` | `405` | `33` |
+| `POST /api/quotes` without a token | `401` | `34` |
+| `GET /api/quotes?size=0` | `400` | `35` |
+
+`30` is `docker ps`, `36` is `id` inside the container (`uid=1654(app)`), `37` is the container log. An earlier verification run of the same image on port 8081 is kept in `20` to `28` (`28` is the full `docker image inspect`).
+
 ### Screenshots
 
-Taken by Kavin from his own PowerShell terminal. The container ID and the `Up` times differ from the text files because the commands were rerun later.
+Taken by Kavin from his own PowerShell terminal against the **final implementation**: image `quotes-api:0.1.0` (ID `353b455f8c4c`), container `quotes-api-day5-test` (`3ce135b7da77`) on `127.0.0.1:8080`. They replace an earlier set taken on the first build.
 
 | File | Shows |
 |---|---|
-| [01-docker-image-and-health.png](evidence/01-docker-image-and-health.png) | `docker ps` with `quotes-api-day5-test` (`quotes-api:0.1.0`, `127.0.0.1:8080->8080/tcp`) and the unrelated Jaeger container. `docker images quotes-api` (ID `2b150f2a1fb2`, 267 MB disk usage). `curl.exe -i http://localhost:8080/health` returning `200 OK` and `Healthy`. |
+| [01-docker-image-and-health.png](evidence/01-docker-image-and-health.png) | `docker ps` with `quotes-api-day5-test` (`quotes-api:0.1.0`, `127.0.0.1:8080->8080/tcp`) and the unrelated Jaeger container. `docker images quotes-api` (ID `353b455f8c4c`, 267 MB disk usage). `curl.exe -i http://localhost:8080/health` returning `200 OK` and `Healthy`. |
 | [02-quotes-api-response.png](evidence/02-quotes-api-response.png) | `curl.exe -i http://localhost:8080/api/quotes` returning `200 OK`, JSON content type and `[]`. |
-| [03-container-logs.png](evidence/03-container-logs.png) | `docker logs --tail 40 quotes-api-day5-test`: migrations applied, `Now listening on: http://[::]:8080`, `Production`, and the request log lines (`/health` 200, `/api/quotes` 200 / 401 / 400). Two later lines are Kavin's own screenshot requests. |
+| [03-container-logs.png](evidence/03-container-logs.png) | `docker logs --tail 40 quotes-api-day5-test`: migrations applied, `Now listening on: http://[::]:8080`, `Production`, and the request log lines (`/health` 200, `/api/quotes` 200, `POST /health` 405, `POST /api/quotes` 401, `?size=0` 400). The last two lines are the screenshot requests. |
 
 ## Runtime warnings in the container log
 
@@ -155,13 +186,13 @@ Three warnings appear in the startup log, plus one deployment note. None stops t
 ## 9. Build and tests (local, Release)
 
 - Build: `evidence/08-build-release.txt`, **0 warnings, 0 errors**.
-- Tests: `evidence/12-test-results.txt`, **680 passed, 0 failed, 0 skipped**.
+- Tests: `evidence/12-test-results.txt`, **684 passed, 0 failed, 0 skipped** (680 before the review, plus 4 new health tests).
 
 | Project | Passed |
 |---|---|
 | Tests.Domain | 29 |
 | Quotes.Tests.Unit | 226 |
-| Quotes.Tests.Integration | 406 (400 + 4 Day 5 Piece 1 + 2 new) |
+| Quotes.Tests.Integration | 410 (400 + 4 Day 5 Piece 1 + 6 health) |
 | Quotes.Tests.SqlServer | 19 (Docker/Testcontainers) |
 
 - The Day 5 Piece 1 regression tests (`QuoteListQueryCountTests`) are included and pass.
@@ -202,23 +233,64 @@ Three warnings appear in the startup log, plus one deployment note. None stops t
 
 ## 14. Reproduction
 
-```bash
+PowerShell (Windows):
+
+```powershell
 cd QuotesApi
-# Git Bash only: stop MSYS from rewriting /t:PublishContainer
-MSYS_NO_PATHCONV=1 dotnet publish --os linux --arch x64 /t:PublishContainer
+dotnet publish --os linux --arch x64 /t:PublishContainer
 docker image inspect quotes-api:0.1.0
 
-# Run with a random signing key and a throwaway in-memory database directory
+# Random signing key, kept only in this shell's environment (never written to a file).
+# Works in Windows PowerShell 5.1 (RandomNumberGenerator.Fill() needs newer .NET).
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+    $bytes = New-Object byte[] 48
+    $rng.GetBytes($bytes)
+    $env:Jwt__SigningKey = [Convert]::ToBase64String($bytes)
+}
+finally {
+    $rng.Dispose()
+}
+
+docker run -d --name quotes-api-day5-test -p 127.0.0.1:8080:8080 `
+  -e Jwt__SigningKey `
+  -e "ConnectionStrings__DefaultConnection=Data Source=/data/quotes.db" `
+  --tmpfs /data:rw,uid=1654,gid=1654 quotes-api:0.1.0
+
+curl.exe -i http://localhost:8080/health
+curl.exe -i http://localhost:8080/api/quotes
+docker logs quotes-api-day5-test
+
+docker stop quotes-api-day5-test
+docker rm quotes-api-day5-test
+Remove-Item Env:Jwt__SigningKey
+```
+
+Git Bash (what I used):
+
+```bash
+cd QuotesApi
+# Stop MSYS from rewriting /t:PublishContainer
+MSYS_NO_PATHCONV=1 dotnet publish --os linux --arch x64 /t:PublishContainer
+
 Jwt__SigningKey=$(openssl rand -base64 48) docker run -d --name quotes-api-day5-test \
   -p 127.0.0.1:8080:8080 -e Jwt__SigningKey \
   -e "ConnectionStrings__DefaultConnection=Data Source=/data/quotes.db" \
   --tmpfs /data:rw,uid=1654,gid=1654 quotes-api:0.1.0
-
-curl -i http://localhost:8080/health
-curl -i http://localhost:8080/api/quotes
-docker logs quotes-api-day5-test
-docker stop quotes-api-day5-test && docker rm quotes-api-day5-test
 ```
+
+## Commands used for the review evidence files
+
+Only commands I actually ran in this session are listed. Run from `QuotesApi/` in Git Bash. `<scratch>` is a temporary output folder outside the repository.
+
+| File | Command |
+|---|---|
+| `15a` | `dotnet publish -c Release -r linux-x64 --self-contained false -o <scratch>` with the first, broader override (no `PublishContainer` condition). Output showed `linux-musl-x64`. |
+| `15b` | The same command after the `PublishContainer` condition was added. Output shows `linux-x64`. |
+| `15c` | `MSYS_NO_PATHCONV=1 dotnet publish --os linux --arch x64 /t:PublishContainer -p:ContainerImageTag=0.1.0-verify` (temporary tag, removed afterwards). |
+| `17a` | `dotnet publish -c Release -r linux-x64 --self-contained false -o <scratch>` (final project file). |
+| `17b` | `MSYS_NO_PATHCONV=1 dotnet publish --os linux --arch x64 /t:PublishContainer` (final project file). |
+| `17c` | `dotnet publish -r linux-x64 --self-contained false -c Release @guard.rsp`; `guard.rsp` is saved as `17d`. |
 
 ## Known limitations
 
@@ -226,5 +298,8 @@ docker stop quotes-api-day5-test && docker rm quotes-api-day5-test
 - The final run used an empty database, so I did not read real quotes through the container.
 - Sensitive-data check: I read all three screenshots and scanned every text file. No tokens, signing keys, passwords or connection secrets appear. The screenshots do show the local Windows user folder (`C:\Users\Kavin`), a terminal tab title and a Data Protection key ID (an identifier, not key material). The signing key was never written anywhere.
 - The image is 267 MB. I did not try trimming or ReadyToRun.
-- The image shown in the evidence and screenshots (ID `2b150f2a…`) was built before I narrowed the musl condition. I rebuilt on a temporary tag afterwards (`evidence/15c-…`), confirmed it ran, and removed that tag. A rebuild always produces a new image ID, so the ID in this document is the one that was inspected and screenshotted.
-- The build output (`08`) and test results (`12`) were rerun on the final `.csproj` and are the latest. The other evidence files come from the earlier run of the same code apart from the narrowed condition.
+- Evidence `01a` to `14` (text files) come from the first build (ID `2b150f2a…`), before the review changes; the three screenshots and evidence `17` to `37` come from the final image (`353b455f…`), including the port 8080 run (`29` to `37`).
+- The build output (`08`) and test results (`12`) were rerun on the final code: 0 warnings, 0 errors, 684 tests passed.
+- The tag `quotes-api:0.1.0` moved to the final image when I rebuilt it. I did not delete any image by command, and the first-build image `2b150f2a…` no longer appears in `docker images`.
+- The musl override reads the process command line. The guard turns a missed override into a build error, but I could only trigger that path with a response file; other invocation styles were not exhaustively tried.
+- Health probes add one request-log line each (not filtered).

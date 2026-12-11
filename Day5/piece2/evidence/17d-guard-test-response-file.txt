@@ -1,0 +1,2 @@
+-t:PublishContainer
+-p:ContainerImageTag=0.1.0-guardtest
