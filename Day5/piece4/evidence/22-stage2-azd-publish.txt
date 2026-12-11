@@ -1,0 +1,18 @@
+azd publish quotes-api -e quotes-api-day5 --no-prompt   exit=0   duration=28 s (shell)
+This is the first real azd build and registry push (earlier attempts failed before building, evidence 07).
+
+Publishing services (azd publish)
+Publishing service quotes-api
+Publishing service quotes-api (Logging into registry)
+Publishing service quotes-api (Publishing container image)
+  (✓) Done: Publishing service quotes-api
+  - Remote Image: thinkschoolkavinacr.azurecr.io/thinkschool-quotes-api/quotes-api-quotes-api-day5:azd-deploy-1796981924
+SUCCESS: Your application was published in 25 seconds.
+
+SERVICE_QUOTES_API_IMAGE_NAME after publish (azd env get-value): thinkschoolkavinacr.azurecr.io/thinkschool-quotes-api/quotes-api-quotes-api-day5:azd-deploy-<ts>
+(the image is NOT quotes-api:0.1.0: azd overrode repository and tag, as README section 4 anticipated)
+
+$ az acr repository list / show-tags
+thinkschool-quotes-api/quotes-api-quotes-api-day5
+azd-deploy-<ts>
+azd-deploy-<ts>

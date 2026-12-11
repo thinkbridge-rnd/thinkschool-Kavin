@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: thinkschool-quotes-api
+
+# One service: the Quotes API. There is no Dockerfile. azd builds the image with the .NET SDK's
+# container support (dotnet publish with the PublishContainer target). The base image comes from
+# QuotesApi.csproj (ContainerBaseImage). The csproj also sets ContainerRepository (quotes-api) and
+# ContainerImageTag (0.1.0), but azd can override ContainerRepository, ContainerImageTag and
+# ContainerRegistry on the command line, so the image that is actually published may have a
+# different name and tag. The real reference is recorded in the azd environment after publishing
+# (SERVICE_QUOTES_API_IMAGE_NAME) and noted in Day5/piece4/README.md; it is not assumed here.
+services:
+  quotes-api:
+    project: ./QuotesApi
+    language: dotnet
+    host: containerapp

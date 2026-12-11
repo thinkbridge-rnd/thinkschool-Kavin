@@ -1,0 +1,107 @@
+LIVE VERIFICATION after azd up (genuine output; the app's domain is shown as <APP-DOMAIN>; date from the server headers).
+
+$ curl -i https://<APP-DOMAIN>/health
+HTTP/1.1 200 OK
+content-type: text/plain
+date: Fri, 11 Dec 2026 09:48:22 GMT
+server: Kestrel
+cache-control: no-store, no-cache
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+transfer-encoding: chunked
+
+Healthy
+
+$ curl -i https://<APP-DOMAIN>/api/quotes
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+date: Fri, 11 Dec 2026 09:48:22 GMT
+server: Kestrel
+transfer-encoding: chunked
+
+[]
+
+$ curl -i -X POST https://<APP-DOMAIN>/api/quotes   (no token)
+HTTP/1.1 401 Unauthorized
+content-length: 0
+date: Fri, 11 Dec 2026 09:48:22 GMT
+server: Kestrel
+www-authenticate: Bearer
+
+
+
+$ curl http://<APP-DOMAIN>/health   (plain HTTP)
+HTTP 301 redirect to https: https://<APP-DOMAIN>/health
+
+$ az containerapp revision list
+[
+  {
+    "active": true,
+    "health": "Healthy",
+    "image": "thinkschoolkavinacr.azurecr.io/thinkschool-quotes-api/quotes-api-quotes-api-day5:azd-deploy-<ts>",
+    "name": "quotes-api--azd-1796982146",
+    "replicas": 1,
+    "state": "RunningAtMaxScale",
+    "traffic": 100
+  }
+]
+
+$ az containerapp show (configuration; no secret values)
+{
+  "allowInsecure": false,
+  "cpu": 0.25,
+  "maxReplicas": 1,
+  "memory": "0.5Gi",
+  "minReplicas": 0,
+  "revisionMode": "Single",
+  "state": "Succeeded",
+  "tags": {
+    "assessment": "day5-piece4",
+    "azd-env-name": "quotes-api-day5",
+    "azd-service-name": "quotes-api",
+    "managed-by": "azd",
+    "project": "thinkschool"
+  },
+  "targetPort": 8080
+}
+
+$ probes
+Path     Port    PeriodSeconds    FailureThreshold    TimeoutSeconds
+-------  ------  ---------------  ------------------  ----------------
+/health  8080    30               3                   3
+/health  8080    10               3                   3
+/health  8080    5                10                  3
+
+$ env var NAMES and secret reference (no values)
+Name                                  HasPlainValue    SecretRef
+------------------------------------  ---------------  ---------------
+ASPNETCORE_ENVIRONMENT                True
+Jwt__SigningKey                       False            jwt-signing-key
+ConnectionStrings__DefaultConnection  True
+secret names: jwt-signing-key
+registry auth: user-assigned identity=true, password secret ref=[]
+
+$ az resource list -g thinkschool-rg
+Name
+-------------------
+thinkschool-env
+thinkschoolkavinacr
+id-quotes-api
+quotes-api
+
+$ registry after azd up (unchanged?)
+{
+  "adminUserEnabled": false,
+  "anonymousPull": false,
+  "roleAssignmentMode": "LegacyRegistryPermissions",
+  "sku": "Basic",
+  "state": "Succeeded"
+}
+AcrPull assignments on the registry scope: 1; principal equals id-quotes-api: YES
+
+$ thinkschool-env after azd up
+{
+  "location": "Central India",
+  "mode": "WorkloadProfiles",
+  "state": "Succeeded"
+}

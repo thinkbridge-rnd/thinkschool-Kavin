@@ -1,0 +1,21 @@
+Output of 'azd provision --preview -e quotes-api-day5 --no-prompt' (exit 0), final template, stage 1 (no image set). READ-ONLY: no resources were changed. azd's preview lists only the resource types it knows; the identity and role assignment appear only in the ARM what-if (file 11).
+
+
+Previewing Azure resource changes (azd provision --preview)
+This is a preview. No changes will be applied to your Azure resources.
+
+Initialize bicep provider
+Reading subscription and location from environment...
+Subscription: Azure subscription 1 (<GUID-REDACTED>)
+Location: Central India
+
+Creating a deployment plan
+Generating infrastructure preview
+  Resources:
+
+  Skip   : Container Apps Environment : thinkschool-env
+  Create : Container Registry         : thinkschoolkavinacr
+
+SUCCESS: Generated provisioning preview in 26 seconds.
+You can view the current resources under the resource group thinkschool-rg in Azure Portal:
+https://portal.azure.com/#@/resource/subscriptions/<GUID-REDACTED>/resourceGroups/thinkschool-rg/overview
