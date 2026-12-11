@@ -20,27 +20,12 @@ public class QuoteRepository : IQuoteRepository
     public async Task<List<Quote>> GetAllAsync(
         int page, int size, CancellationToken ct)
     {
-        // EXPERIMENT (Day 5 Piece 1): an intentionally introduced N+1 regression, not an
-        // existing production defect. It must never reach main. One query reads the page's
-        // IDs, then one more query loads each quote. Same results, order and soft-delete
-        // filtering as before; only the number of database round trips changes.
-        var ids = await _context.Quotes
+        return await _context.Quotes
             .AsNoTracking()
             .OrderBy(q => q.Id)
             .Skip((page - 1) * size)
             .Take(size)
-            .Select(q => q.Id)
             .ToListAsync(ct);
-
-        var quotes = new List<Quote>(ids.Count);
-        foreach (var id in ids)
-        {
-            var quote = await GetByIdAsync(id, ct);
-            if (quote is not null)
-                quotes.Add(quote);
-        }
-
-        return quotes;
     }
 
     public async Task<Quote?> GetByIdAsync(
