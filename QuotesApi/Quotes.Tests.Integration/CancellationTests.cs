@@ -59,6 +59,24 @@ public sealed class CancellationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CreateQuote_CancellationReachesEfCoreAndSavesNothing()
+    {
+        // Through QuoteCreationService and the repository: the token that reaches the
+        // database command is the request's, and a cancelled create leaves no row.
+        const string text = "Cancelled before it was saved.";
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/quotes")
+        {
+            Content = JsonContent.Create(new CreateQuoteRequest("Ada", text))
+        };
+
+        await CancelRequestAtNextDatabaseReadAsync(request);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var saved = await scope.ServiceProvider.GetRequiredService<IQuoteRepository>().GetAllAsync(1, 100, Ct);
+        Assert.DoesNotContain(saved, quote => quote.Text == text);
+    }
+
+    [Fact]
     public async Task GetQuotes_CancellationReachesEfCore()
     {
         await CreateQuoteAsync();

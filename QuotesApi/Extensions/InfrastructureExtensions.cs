@@ -52,6 +52,7 @@ public static class InfrastructureExtensions
         services.AddTransient<AddCollectionItemEndpoint>();
         services.AddScoped<IQuoteRepository, QuoteRepository>();
         services.AddScoped<ICollectionRepository, CollectionRepository>();
+        services.AddScoped<QuoteCreationService>();
         services.AddSingleton<IClock, SystemClock>();
 
         services.AddProblemDetails();
