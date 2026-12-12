@@ -1,6 +1,6 @@
 # Architecture improvements
 
-Branch: `arch-quote-creation-service` (from `day5-smoke-test-reflection`, which contains `main` at `34a77a3`). Not committed.
+Branch: `arch-quote-creation-service` (from `day5-smoke-test-reflection`, which contains `main` at `34a77a3`). Proposed in pull request #28.
 
 ## Approved improvement: `QuoteCreationService`
 
