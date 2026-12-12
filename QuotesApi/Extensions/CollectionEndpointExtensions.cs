@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using QuotesApi.Authorization;
+using QuotesApi.Middleware;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -26,7 +27,8 @@ public static class CollectionEndpointExtensions
                 return Results.NotFound();
 
             return Results.Ok(ToResponse(collection));
-        });
+        })
+        .MarkDatabaseRetrySafe(); // read only
 
         // POST create a collection. Policy can-edit-quotes; the caller becomes the owner.
         group.MapPost("/", async (
@@ -46,7 +48,8 @@ public static class CollectionEndpointExtensions
 
             return Results.Created($"/api/collections/{collection.Id}", ToResponse(collection));
         })
-        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes);
+        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
+        .MarkDatabaseRetrySafe(); // one SaveChanges, no other side effect
 
         // POST add a quote to a collection. Two named policies, checked in this order:
         //   1. can-edit-quotes (endpoint metadata): no token → 401, no permission → 403
@@ -57,7 +60,8 @@ public static class CollectionEndpointExtensions
             ClaimsPrincipal user,
             AddCollectionItemEndpoint endpoint,
             CancellationToken ct) => endpoint.HandleAsync(id, request, user, ct))
-        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes);
+        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
+        .MarkDatabaseRetrySafe(); // reads, then one SaveChanges
 
         // DELETE remove a quote from a collection. Same two policies as adding.
         group.MapDelete("/{id:int}/items/{quoteId:int}", async (
@@ -87,7 +91,8 @@ public static class CollectionEndpointExtensions
             await collections.UpdateAsync(collection, ct);
             return Results.NoContent();
         })
-        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes);
+        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
+        .MarkDatabaseRetrySafe(); // reads, then one SaveChanges
 
         return app;
     }
