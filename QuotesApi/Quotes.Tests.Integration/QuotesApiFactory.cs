@@ -58,6 +58,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     private readonly ConcurrentSaveGate _saveGate = new();
     private readonly CommandCancellationInterceptor _commandCancellation = new();
     private readonly DatabaseCommandCounter _commandCounter = new();
+    private readonly DatabaseFailureInjector _databaseFailure = new();
     private readonly ConcurrencyConflictSimulator _concurrencyConflict = new();
     private readonly SemaphoreSlim _testUserLock = new(1, 1);
     private string? _signingKeySetting;
@@ -86,6 +87,10 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     public FakeClock Clock { get; } = new(new DateTimeOffset(2026, 4, 5, 6, 7, 8, TimeSpan.Zero));
     public CommandCancellationInterceptor CommandCancellation => _commandCancellation;
     public DatabaseCommandCounter DatabaseCommands => _commandCounter;
+    public DatabaseFailureInjector DatabaseFailure => _databaseFailure;
+
+    // Which commands the provider accepted and which failed outright, on this host.
+    public CommandOutcomeRecorder CommandOutcomes { get; } = new();
     public byte[] SigningKey { get; }
     public string TestUserPassword { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
     public CapturingLogSink Logs { get; } = new();
@@ -114,6 +119,11 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     // behaviour: SQLite's database write lock (SQLITE_BUSY between connections),
     // concurrent writers on separate connections, or deleting the file on dispose.
     public bool UseFileDatabase { get; init; }
+
+    // File database only: SQLite's "Default Timeout" in seconds, i.e. how long a command waits
+    // for another connection's write lock. null keeps the provider default (30 s). A test that
+    // really holds the lock sets a short value so the wait is bounded by design.
+    public int? FileDatabaseTimeoutSeconds { get; init; }
 
     // OpenTelemetry:Otlp:Endpoint. Empty (default) means no exporter, so tests never send
     // spans anywhere, even in the Development environment, whose appsettings sets one.
@@ -145,7 +155,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     // Pooling=False: a pooled connection would keep an in-memory database alive (and a
     // file open) after the host is disposed.
     public string DatabaseConnectionString => UseFileDatabase
-        ? new SqliteConnectionStringBuilder { DataSource = _databasePath, Pooling = false }.ToString()
+        ? new SqliteConnectionStringBuilder { DataSource = _databasePath, Pooling = false, DefaultTimeout = FileDatabaseTimeoutSeconds ?? new SqliteConnectionStringBuilder().DefaultTimeout }.ToString()
         : new SqliteConnectionStringBuilder
         {
             DataSource = _databaseName,
@@ -239,7 +249,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
 
             services.AddDbContext<QuoteDbContext>(options =>
                 options.UseSqlite(connectionString)
-                    .AddInterceptors(_saveGate, _commandCancellation, _commandCounter, _concurrencyConflict));
+                    .AddInterceptors(_saveGate, _commandCancellation, _commandCounter, _concurrencyConflict, _databaseFailure, CommandOutcomes));
         });
     }
 
