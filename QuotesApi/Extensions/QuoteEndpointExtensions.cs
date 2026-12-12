@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using QuotesApi.Authorization;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
+using QuotesApi.Services;
 
 namespace QuotesApi.Extensions;
 
@@ -61,7 +62,7 @@ public static class QuoteEndpointExtensions
             CreateQuoteRequest request,
             ClaimsPrincipal user,
             IOwnerResolver owners,
-            IQuoteRepository repository,
+            QuoteCreationService creation,
             CancellationToken ct) =>
         {
             // The owner comes from validated claims only. The request body has no
@@ -70,7 +71,7 @@ public static class QuoteEndpointExtensions
             if (ownerId is null)
                 return Results.Forbid();
 
-            var result = Quote.Create(request.Author, request.Text, ownerId);
+            var result = await creation.CreateAsync(request, ownerId, ct);
 
             if (!result.IsSuccess)
             {
@@ -85,7 +86,6 @@ public static class QuoteEndpointExtensions
             }
 
             var quote = result.Value;
-            await repository.CreateAsync(quote, ct);
 
             return Results.Created(
                 $"/api/quotes/{quote.Id}", QuoteResponse.From(quote));
