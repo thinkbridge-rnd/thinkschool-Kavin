@@ -49,7 +49,7 @@ public static class InfrastructureExtensions
                 $"{ProviderSetting} must be '{SqliteProvider}' or '{SqlServerProvider}'.");
         }
 
-        services.AddTransient<AddCollectionItemEndpoint>();
+        services.AddScoped<ICollectionService, CollectionService>();
         services.AddScoped<IQuoteRepository, QuoteRepository>();
         services.AddScoped<ICollectionRepository, CollectionRepository>();
         services.AddScoped<QuoteCreationService>();

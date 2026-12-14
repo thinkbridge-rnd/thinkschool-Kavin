@@ -33,9 +33,9 @@ GET and DELETE quote endpoints, collection endpoints and auth endpoints are unch
 
 | Proposal | Decision | Reason |
 |---|---|---|
-| `CollectionService` | Not justified | `AddCollectionItemEndpoint` already is the application service, with the ownership check, the custom span and outcome tags. Moving it risks the tracing and ownership guarantees for no benefit. |
+| `CollectionService` | **Superseded (Day 2 piece 2 resubmission)** | Originally rejected because `AddCollectionItemEndpoint` already held the add-item workflow. The Day 2 mentor could not find a service layer, and GET, create and delete were inline in endpoint lambdas. `CollectionService` now owns all four operations (see `Day2/piece2/README.md`); `AddCollectionItemEndpoint` was removed. |
 | `QuoteInputValidator` | Not justified | No request validation is embedded in the endpoint. The rules live in `Quote.Create`. A separate validator would duplicate them or split the invariants out of the aggregate. |
-| `IQuoteCreationService` / `ICollectionService` | Not justified | A single implementation and no substitution need. |
+| `IQuoteCreationService` | Not justified | A single implementation and no substitution need. (`ICollectionService` was added in Day 2 piece 2: the service tests substitute the repositories, and the interface is the explicit application-layer contract the endpoints depend on.) |
 | `OrderPricingOptions` | Not applicable | There is no Order or pricing code in this repository. Historical assessments are untouched. |
 
 ## Verification (all local; no CI claim)

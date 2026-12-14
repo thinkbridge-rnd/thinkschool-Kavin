@@ -1,14 +1,13 @@
-using System.Diagnostics;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using QuotesApi.Authorization;
 using QuotesApi.Middleware;
 using QuotesApi.Models;
-using QuotesApi.Repositories;
 using QuotesApi.Services;
 
 namespace QuotesApi.Extensions;
 
+// HTTP concerns only: routes, claims to owner key, status codes and response mapping.
+// The workflows live in ICollectionService.
 public static class CollectionEndpointExtensions
 {
     public static WebApplication MapCollectionEndpoints(this WebApplication app)
@@ -19,14 +18,13 @@ public static class CollectionEndpointExtensions
         // Entra tenant and object IDs) are never exposed.
         group.MapGet("/{id:int}", async (
             int id,
-            ICollectionRepository collections,
+            ICollectionService collections,
             CancellationToken ct) =>
         {
             var collection = await collections.GetByIdAsync(id, ct);
-            if (collection is null)
-                return Results.NotFound();
-
-            return Results.Ok(ToResponse(collection));
+            return collection is null
+                ? Results.NotFound()
+                : Results.Ok(ToResponse(collection));
         })
         .MarkDatabaseRetrySafe(); // read only
 
@@ -35,7 +33,7 @@ public static class CollectionEndpointExtensions
             CreateCollectionRequest request,
             ClaimsPrincipal user,
             IOwnerResolver owners,
-            ICollectionRepository collections,
+            ICollectionService collections,
             CancellationToken ct) =>
         {
             // The owner comes from validated claims only, never from the request body.
@@ -43,9 +41,7 @@ public static class CollectionEndpointExtensions
             if (ownerId is null)
                 return Results.Forbid();
 
-            var collection = new Collection(request.Name ?? string.Empty, ownerId);
-            await collections.AddAsync(collection, ct);
-
+            var collection = await collections.CreateAsync(request.Name, ownerId, ct);
             return Results.Created($"/api/collections/{collection.Id}", ToResponse(collection));
         })
         .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
@@ -54,12 +50,21 @@ public static class CollectionEndpointExtensions
         // POST add a quote to a collection. Two named policies, checked in this order:
         //   1. can-edit-quotes (endpoint metadata): no token → 401, no permission → 403
         //   2. can-modify-own-collection (resource-based, once the collection is loaded)
-        group.MapPost("/{id:int}/items", (
+        group.MapPost("/{id:int}/items", async (
             int id,
             AddCollectionItemRequest request,
             ClaimsPrincipal user,
-            AddCollectionItemEndpoint endpoint,
-            CancellationToken ct) => endpoint.HandleAsync(id, request, user, ct))
+            ICollectionService collections,
+            CancellationToken ct) =>
+        {
+            var result = await collections.AddItemAsync(id, request.QuoteId, user, ct);
+            return result.Status switch
+            {
+                CollectionItemStatus.Added => Results.Ok(ToResponse(result.Collection!)),
+                CollectionItemStatus.Forbidden => Results.Forbid(),
+                _ => Results.NotFound() // collection or quote not found
+            };
+        })
         .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
         .MarkDatabaseRetrySafe(); // reads, then one SaveChanges
 
@@ -68,28 +73,16 @@ public static class CollectionEndpointExtensions
             int id,
             int quoteId,
             ClaimsPrincipal user,
-            ICollectionRepository collections,
-            IAuthorizationService authorization,
+            ICollectionService collections,
             CancellationToken ct) =>
         {
-            var collection = await collections.GetByIdAsync(id, ct);
-            if (collection is null)
-                return Results.NotFound();
-
-            // Ownership before anything else about the collection, so a non-owner
-            // learns nothing about its items. Forbid returns before any write.
-            var ownership = await authorization.AuthorizeAsync(
-                user, collection, AuthorizationPolicies.CanModifyOwnCollection);
-            if (!ownership.Succeeded)
-                return Results.Forbid();
-
-            // Check first so a missing item keeps returning 404 (not the domain 400).
-            if (!collection.ContainsItem(quoteId))
-                return Results.NotFound();
-
-            collection.RemoveItem(quoteId);
-            await collections.UpdateAsync(collection, ct);
-            return Results.NoContent();
+            var result = await collections.RemoveItemAsync(id, quoteId, user, ct);
+            return result.Status switch
+            {
+                CollectionItemStatus.Removed => Results.NoContent(),
+                CollectionItemStatus.Forbidden => Results.Forbid(),
+                _ => Results.NotFound() // collection or item not found
+            };
         })
         .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
         .MarkDatabaseRetrySafe(); // reads, then one SaveChanges
@@ -104,78 +97,5 @@ public static class CollectionEndpointExtensions
             .ToArray();
 
         return new CollectionResponse(collection.Id, collection.Name, items);
-    }
-}
-
-public sealed class AddCollectionItemEndpoint
-{
-    // The custom span around this workflow. Tags hold only resource IDs and the outcome:
-    // never the owner key (it contains Entra tenant and object IDs) or exception messages.
-    public const string ActivityName = "collections.add_item";
-    public const string CollectionIdTag = "quotes.collection.id";
-    public const string QuoteIdTag = "quotes.quote.id";
-    public const string OutcomeTag = "quotes.add_item.outcome";
-
-    private readonly ICollectionRepository _collections;
-    private readonly IQuoteRepository _quotes;
-    private readonly IClock _clock;
-    private readonly IAuthorizationService _authorization;
-
-    public AddCollectionItemEndpoint(
-        ICollectionRepository collections,
-        IQuoteRepository quotes,
-        IClock clock,
-        IAuthorizationService authorization)
-    {
-        _collections = collections;
-        _quotes = quotes;
-        _clock = clock;
-        _authorization = authorization;
-    }
-
-    public async Task<IResult> HandleAsync(
-        int id, AddCollectionItemRequest request, ClaimsPrincipal user, CancellationToken ct)
-    {
-        // A child of the request span; the EF Core command spans below nest under it.
-        // Null when no listener samples it, so every use is null-conditional.
-        using var activity = TelemetryExtensions.ActivitySource.StartActivity(ActivityName);
-        activity?.SetTag(CollectionIdTag, id);
-        activity?.SetTag(QuoteIdTag, request.QuoteId);
-
-        try
-        {
-            var collection = await _collections.GetByIdAsync(id, ct);
-            if (collection is null)
-                return Complete(activity, "collection_not_found", Results.NotFound());
-
-            // Resource-based check on the loaded collection. Forbid returns before any write.
-            var ownership = await _authorization.AuthorizeAsync(
-                user, collection, AuthorizationPolicies.CanModifyOwnCollection);
-            if (!ownership.Succeeded)
-                return Complete(activity, "forbidden", Results.Forbid());
-
-            var quote = await _quotes.GetByIdAsync(request.QuoteId, ct);
-            if (quote is null)
-                return Complete(activity, "quote_not_found", Results.NotFound());
-
-            collection.AddItem(request.QuoteId, _clock.UtcNow);
-            await _collections.UpdateAsync(collection, ct);
-
-            return Complete(activity, "added", Results.Ok(CollectionEndpointExtensions.ToResponse(collection)));
-        }
-        catch (Exception ex)
-        {
-            // The type only: exception messages can include SQL or data values.
-            // ExceptionMiddleware still decides the response.
-            activity?.SetStatus(ActivityStatusCode.Error);
-            activity?.SetTag("error.type", ex.GetType().FullName);
-            throw;
-        }
-    }
-
-    private static IResult Complete(Activity? activity, string outcome, IResult result)
-    {
-        activity?.SetTag(OutcomeTag, outcome);
-        return result;
     }
 }
