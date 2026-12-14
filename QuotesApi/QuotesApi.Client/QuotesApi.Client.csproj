@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Reference client for the Quotes API: keeps the access token fresh by calling
+       POST /api/auth/refresh. It has no reference to the server project and no packages;
+       it only uses the shared framework, so any .NET caller can reuse it. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>QuotesApi.Client</RootNamespace>
+  </PropertyGroup>
+
+</Project>
