@@ -173,7 +173,7 @@ Every endpoint takes a `CancellationToken`. ASP.NET Core binds it to `HttpContex
 ```
 HTTP request (RequestAborted)
   → endpoint lambda (CancellationToken ct)
-  → AddCollectionItemEndpoint.HandleAsync(..., ct)   (add-item route only)
+  → ICollectionService / CollectionService (..., ct)   (Collection routes; see Day2/piece2)
   → IQuoteRepository / ICollectionRepository (..., ct)
   → EF Core ToListAsync / FirstOrDefaultAsync / SingleOrDefaultAsync / SaveChangesAsync(ct)
 ```
