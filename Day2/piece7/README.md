@@ -21,7 +21,7 @@ New library [`QuotesApi.Client`](../../QuotesApi/QuotesApi.Client/) (no packages
 | [`RefreshingAuthOptions.cs`](../../QuotesApi/QuotesApi.Client/RefreshingAuthOptions.cs) | Trusted base address, refresh margin (30 s), refresh timeout (15 s), `TimeProvider` |
 | [`QuotesApiLogin.cs`](../../QuotesApi/QuotesApi.Client/QuotesApiLogin.cs), [`Exceptions.cs`](../../QuotesApi/QuotesApi.Client/Exceptions.cs), [`AuthDtos.cs`](../../QuotesApi/QuotesApi.Client/AuthDtos.cs) | Login helper, `LoginRequiredException`, `TokenRefreshFailedException`, wire DTOs |
 
-Runnable demo: [`QuotesApi.Client.Example`](../../QuotesApi/QuotesApi.Client.Example/Program.cs). Tests: [`AutomaticRefreshClientTests.cs`](../../QuotesApi/Quotes.Tests.Integration/AutomaticRefreshClientTests.cs). The two new projects are in `QuotesApi.slnx` (so CI builds and tests them) and are excluded from the API project's compile globs in `QuotesApi.csproj`.
+Runnable demo: [`QuotesApi.Client.Example`](../../QuotesApi/QuotesApi.Client.Example/Program.cs). Tests: [`AutomaticRefreshClientTests.cs`](../../QuotesApi/Quotes.Tests.Integration/AutomaticRefreshClientTests.cs). The two new projects are deliberately not in `QuotesApi.slnx`: the CI guard treats every solution project except `QuotesApi.csproj` as a test project. The client is built and its tests run through the project reference from `Quotes.Tests.Integration`; the example builds on its own (`dotnet build QuotesApi/QuotesApi.Client.Example/QuotesApi.Client.Example.csproj`). Both folders are excluded from the API project's compile globs in `QuotesApi.csproj`.
 
 ## Architecture decisions
 - **Proactive and reactive.** The token is refreshed when within 30 s of expiry; a 401 also triggers a refresh (clock skew between client and server).
