@@ -1,6 +1,7 @@
 # Day 2 Piece 7: Refresh tokens with rotation (correction: automatic client-side refresh)
 
 Original work: PR #7 `day2-refresh-token-rotation`, merge commit `488a5ac`, implementation commit `ea6fe05`.
+This correction: [PR #36](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/36), branch `fix/day2-refresh-rotation`.
 
 ## Objective
 Mentor feedback: *"Implementation not matching the requirement. looks token not refreshing automatically as per the code"*.
@@ -277,7 +278,17 @@ dotnet build QuotesApi.slnx --configuration Release --no-restore
 dotnet test QuotesApi.slnx --configuration Release --no-build --logger "trx;LogFilePrefix=test-results" --results-directory TestResults --blame-hang-timeout 5m --blame-hang-dump-type none
 ```
 
-## Actual test results (local, Release)
+## Actual test results
+**GitHub CI (final run on PR #36, commit `40aea30`): all three checks passed.**
+- Build and test (.NET 10, Release): pass, 1m 33s.
+- SQL Server 2022 integration tests (Testcontainers): pass, 1m 40s.
+- Coverage gate: pass, **98.38% line coverage** (2872 of 2919 lines; minimum 70%).
+- **838 tests passed, 0 failed**: `Tests.Domain` 29, `Quotes.Tests.Unit` 306, `Quotes.Tests.Integration` 475, `Quotes.Tests.SqlServer` 28. The integration count is 446 existing plus the **29 new refresh tests** (21 in `AutomaticRefreshClientTests`, 8 in `RefreshingAuthHandlerSafetyTests`).
+- CI links: [pull_request run](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/49346420611), [push run](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/49346406920).
+- An earlier CI run on commit `f34e1ae` failed in the step "Check every test project is run", because the CI guard counts every solution project except `QuotesApi.csproj` as a test project and the two new non-test projects had been added to `QuotesApi.slnx`. They were removed from the solution in `40aea30`; the workflow was not changed. No test ran in that failed run.
+
+**Local evidence (Release, before the CI run).**
+
 **After the corrections:**
 - Release build of `QuotesApi.slnx`: 0 warnings, 0 errors.
 - `AutomaticRefreshClientTests` + `RefreshingAuthHandlerSafetyTests`: **29 passed, 0 failed** (5 s): 21 client tests (the ambiguous-failure test is now a 5-case theory) and 8 scripted-server safety tests.
@@ -285,9 +296,8 @@ dotnet test QuotesApi.slnx --configuration Release --no-build --logger "trx;LogF
 
 **Earlier regression evidence, reused (before these corrections).** Its scope: the server and every other test project are unchanged since, so it still covers them; it does not cover the client changes above, which the 29 tests cover.
 - `Tests.Domain` 29/29, `Quotes.Tests.Unit` 306/306, `Quotes.Tests.Integration` 463/463 (446 existing plus the 17 client tests of that time). The integration project now holds 446 + 29 = 475 tests; the full integration run was not repeated.
-- `Quotes.Tests.SqlServer` **0/28, a local environment failure**: every test stops with `Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'` because Docker is not running here. They have not been run for this change and need CI or a running Docker. Nothing they exercise was changed.
+- `Quotes.Tests.SqlServer` 0/28 locally: every test stopped with `Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'` because Docker was not running on that machine. Superseded by CI, where all 28 passed.
 - Mutation check (once, on the inside-the-lock re-check): both concurrency cases failed with the check removed. Not repeated.
-- No GitHub CI run exists for this change.
 
 | Requirement | Test |
 |---|---|
