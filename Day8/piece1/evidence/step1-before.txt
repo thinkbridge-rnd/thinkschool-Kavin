@@ -1,0 +1,7 @@
+=== Index state ===
+0 HEAP NULL
+=== Q1 ===
+Table 'Quotes'. Scan count 1, logical reads 3651, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 9 ms,  elapsed time = 10 ms.
+=== Q1 fingerprint ===
+Q1 50 -1541570019 2501225

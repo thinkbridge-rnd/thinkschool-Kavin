@@ -1,0 +1,10 @@
+image: PRETTY_NAME="Ubuntu 22.04.5 LTS"
+Microsoft SQL Server 2022 (RTM-CU28-GDR) (KB5133578) - 16.0.4335.5 (X64)
+	Dec  2 2026 22:26:39
+	Copyright (C) 2022 Microsoft Corporation
+	Developer Edition (64-bit) on Linux (Ubuntu 22.04.5 LTS) <X64>
+
+(1 rows affected)
+d8_piece1 160 FULL
+
+(1 rows affected)

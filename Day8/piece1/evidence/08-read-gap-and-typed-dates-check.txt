@@ -1,0 +1,8 @@
+=== A1: Q2 as benchmarked ===
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+=== A2: Q3 as benchmarked (string date literals) ===
+Table 'Quotes'. Scan count 1, logical reads 350, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+=== B1: Q3 with CAST(... AS DATETIME2(0)) literals ===
+Table 'Quotes'. Scan count 1, logical reads 350, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+=== B2: Q3 as a parameterized query with DATETIME2(0) parameters ===
+Table 'Quotes'. Scan count 1, logical reads 350, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
