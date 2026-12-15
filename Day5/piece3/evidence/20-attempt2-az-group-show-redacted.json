@@ -1,0 +1,11 @@
+{
+  "id": "/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourceGroups/thinkschool-rg",
+  "location": "centralindia",
+  "managedBy": null,
+  "name": "thinkschool-rg",
+  "properties": {
+    "provisioningState": "Succeeded"
+  },
+  "tags": null,
+  "type": "Microsoft.Resources/resourceGroups"
+}
