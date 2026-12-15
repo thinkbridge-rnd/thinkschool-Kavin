@@ -1,0 +1,102 @@
+[
+  {
+    "eventTimestamp": "2026-12-11T06:51:42.8277015Z",
+    "operationName": {
+      "localizedValue": "Register microsoft.app resource provider",
+      "value": "Microsoft.App/register/action"
+    },
+    "status": {
+      "localizedValue": "Started",
+      "value": "Started"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "resourceType": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "level": "Informational"
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:51:43.3433205Z",
+    "operationName": {
+      "localizedValue": "Register microsoft.app resource provider",
+      "value": "Microsoft.App/register/action"
+    },
+    "status": {
+      "localizedValue": "Succeeded",
+      "value": "Succeeded"
+    },
+    "subStatus": {
+      "localizedValue": "OK (HTTP Status Code: 200)",
+      "value": "OK"
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "resourceType": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "level": "Informational"
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:55:41.3763511Z",
+    "operationName": {
+      "localizedValue": "Register microsoft.app resource provider",
+      "value": "Microsoft.App/register/action"
+    },
+    "status": {
+      "localizedValue": "Started",
+      "value": "Started"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "resourceType": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "level": "Informational"
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:55:41.7981794Z",
+    "operationName": {
+      "localizedValue": "Register microsoft.app resource provider",
+      "value": "Microsoft.App/register/action"
+    },
+    "status": {
+      "localizedValue": "Succeeded",
+      "value": "Succeeded"
+    },
+    "subStatus": {
+      "localizedValue": "OK (HTTP Status Code: 200)",
+      "value": "OK"
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "resourceType": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "level": "Informational"
+  }
+]
