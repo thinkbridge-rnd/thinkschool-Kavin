@@ -1,0 +1,15 @@
+{
+  "files": 20,
+  "lines_covered": 689,
+  "lines_valid": 690,
+  "branches_covered": 172,
+  "branches_valid": 172,
+  "branches_covered_simple_max_per_line": 172,
+  "branches_valid_simple": 172,
+  "uncovered_lines": [
+    "Services/RefreshTokenService.cs:74"
+  ],
+  "missing_scope_files": [],
+  "line_pct_rounded": 99.86,
+  "line_pct_truncated": 99.85
+}
