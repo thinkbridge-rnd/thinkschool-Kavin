@@ -1,0 +1,17 @@
+=== Index state ===
+0 HEAP NULL
+=== Q1: Id range (50 rows) - HEAP ===
+Table 'Quotes'. Scan count 1, logical reads 3651, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 8 ms,  elapsed time = 10 ms.
+=== Q1 fingerprint ===
+Q1 50 -1541570019 2501225
+=== Q2: selective Author lookup - HEAP ===
+Table 'Quotes'. Scan count 1, logical reads 3651, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 11 ms,  elapsed time = 12 ms.
+=== Q2 fingerprint ===
+Q2 102 1661702106 5017753
+=== Q3: selective CreatedAt range (3 days) - HEAP ===
+Table 'Quotes'. Scan count 1, logical reads 3651, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 12 ms,  elapsed time = 11 ms.
+=== Q3 fingerprint ===
+Q3 111 -194362314 6175263

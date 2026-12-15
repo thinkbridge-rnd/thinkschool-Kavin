@@ -1,0 +1,5 @@
+Changed database context to 'd8_piece1'.
+CIX_Quotes_Id 3 3657 287.93400000000003
+IX_Quotes_Author 3 488 37.008000000000003
+IX_Quotes_CreatedAt 2 205 14.0
+102 155

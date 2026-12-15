@@ -1,0 +1,10 @@
+=== D1: Author lookup, covered (Id, Author only) ===
+Table 'Quotes'. Scan count 1, logical reads 4, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 0 ms,  elapsed time = 0 ms.
+=== D2: Author lookup, popular author (Oscar Wilde), all columns ===
+Table 'Quotes'. Scan count 1, logical reads 3670, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 38 ms,  elapsed time = 53 ms.
+=== D3: CreatedAt range of one year, all columns ===
+Table 'Quotes'. Scan count 1, logical reads 3670, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 26 ms,  elapsed time = 34 ms.
+=== Table size reference (pages) ===
