@@ -1,0 +1,36 @@
+AUTHENTICATED SMOKE TESTS - NOT PERFORMED (all SKIPPED)
+Date: 2026-12-15. No authenticated request was sent. No user, token or data was created or read.
+
+Deployed configuration, checked read-only (az containerapp show, environment variable NAMES and three non-secret values):
+- ASPNETCORE_ENVIRONMENT = Production
+- Variable names present: ASPNETCORE_ENVIRONMENT, Jwt__SigningKey (secretRef), ApplicationInsights__Enabled,
+  ApplicationInsights__ConnectionStringSource, APPLICATIONINSIGHTS_CONNECTION_STRING (secretRef),
+  ApplicationInsights__SamplingRatio, ConnectionStrings__DefaultConnection.
+- No EntraId__* variables are set, and no SeedUser__* variables. Per the source default (EntraId:Enabled=false), Entra ID is
+  therefore not enabled in the deployed app. This is inferred from the absence of overrides, not from a live Entra request.
+- Active revision created 2026-12-11T11:08:49Z.
+
+Why no authenticated test is possible without a change:
+- The API has no registration endpoint, so a user cannot be created through a supported operation.
+- The only user creation is SeedDevelopmentUserAsync, which returns unless the environment is Development.
+  The deployment is Production and has no SeedUser variables, so the deployed database has no seeded user.
+- No existing test account or credential is known. Entra ID is not enabled, so there is no sign-in flow to use.
+
+What would be needed (each requires the owner's decision, and each was out of scope for this task):
+1. A user in the deployed database, created by one of: a temporary configuration change on the container app (Azure
+   modification), a one-off direct database write (bypasses the API), or a redeploy that adds a registration path or seed
+   (code change). OR
+2. Entra ID enabled on the deployed app (Azure configuration change) plus an interactive sign-in by the account owner.
+
+SKIPPED  POST   /api/auth/login                       success path (200 + access/refresh token)
+SKIPPED  POST   /api/auth/refresh                     rotation success, and reuse detection
+SKIPPED  POST   /api/auth/logout                      revoke a real token
+SKIPPED  POST   /api/quotes                           201 with a valid token
+SKIPPED  DELETE /api/quotes/{id}                      owner success, non-owner rejection
+SKIPPED  POST   /api/collections                      201 with a valid token
+SKIPPED  POST   /api/collections/{id}/items           success path
+SKIPPED  DELETE /api/collections/{id}/items/{quoteId} success path
+(GET /api/collections/{id} is public in the source, so it needs no token; only its 404 path was exercised.)
+
+Where these paths are verified: the local integration suite (Quotes.Tests.Integration, SQLite). That is local evidence, not
+evidence about the deployed app. The deployed application's authenticated success paths remain unverified.
