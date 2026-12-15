@@ -15,7 +15,7 @@ Mentor feedback on attempt 1: "repo link is missing". Attempt 1's work was never
 | Endpoint-by-endpoint table | Done (`evidence/03-endpoint-verification.md`) |
 | Application Insights query and results | Saved (`evidence/05-appinsights-query.md`) |
 | Week 1 reflection, about 500 words, four questions | **Done: 572 words, 4 of 4 answered** (`reflection.md`, `evidence/04-reflection-requirement-mapping.md`) |
-| Reflection emailed to sai@zpqv.com, subject "Kavin V week-1 reflection" | **NOT CONFIRMED**: no send confirmation exists yet |
+| Reflection emailed to sai@zpqv.com, subject "Kavin V week-1 reflection" | **CONFIRMED by the author (self-reported) for the original reflection only** — see "Email confirmation" below. The revised 572-word version has **not** been emailed. |
 
 ## Smoke test
 `BASE_URL=<deployed URL> bash evidence/smoke-unauthenticated.sh`, run once on 2026-12-15 (09:25:44Z to 09:26:56Z). 25 sequential requests; no account, token or data was created. Result: `PASS=25 FAIL=0`.
@@ -51,6 +51,11 @@ Authenticated success paths would need either a user created in the deployed dat
 
 ## Reflection
 `reflection.md` is a transcription of the handwritten original with four paragraphs added to answer the assessment questions (marked in the file). The scanned PDF is not committed. The mapping to the four questions is in `evidence/04-reflection-requirement-mapping.md`. Verified against existing evidence: N+1 — Piece 1 (`Day5/piece1/DIAGNOSIS.md`, `evidence/before-analysis.txt`, `after-analysis.txt`) shows 51 database spans before the fix and 1 after. Polly — Piece 6 (`Day5/piece6/README.md`, `evidence/01-retry-logs.txt`, `04-mutation-checks.txt`) documents the jitter assertion that was flaky by design, found by mutation checks and replaced by a mean-over-100-runs test. Piece 6 does not record that AI wrote the original test; that attribution is the author's statement.
+
+## Email confirmation
+- **Original reflection:** the author confirms sending it by email on 12 December 2026 at 08:14 AM, with the text in the email body and no PDF attachment. The assessment does not require an attachment. The subject line used was "Kavin.V week - 1 Reflection", which differs slightly from the required "Kavin V week-1 reflection". The confirmation does not name the recipient, so delivery to sai@zpqv.com is the author's statement and is not independently evidenced here.
+- **Evidence:** this is a self-reported confirmation. No email screenshot or address is stored in the repository, by choice, to avoid personal data.
+- **Revised reflection (this attempt):** the 572-word version in `reflection.md` (the original text plus four answers) is **not** claimed to have been emailed. The version emailed on 12 December is the original; its exact wording was not compared with `reflection.md`.
 
 ## Verification commands
 ```bash
