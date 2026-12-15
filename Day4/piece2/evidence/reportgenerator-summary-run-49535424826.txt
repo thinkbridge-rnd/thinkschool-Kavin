@@ -1,0 +1,45 @@
+Summary
+  Generated on: 15-12-2026 - 17:49:25
+  Coverage date: 15-12-2026 - 17:33:22 - 15-12-2026 - 17:34:25
+  Parser: MultiReport (4x Cobertura)
+  Assemblies: 1
+  Classes: 23
+  Files: 20
+  Line coverage: 99.8%
+  Covered lines: 692
+  Uncovered lines: 1
+  Coverable lines: 693
+  Total lines: 1234
+  Branch coverage: 100% (176 of 176)
+  Covered branches: 176
+  Total branches: 176
+  Method coverage: 100% (112 of 112)
+  Full method coverage: 99.1% (111 of 112)
+  Covered methods: 112
+  Fully covered methods: 111
+  Total methods: 112
+
+QuotesApi                                                 99.8%
+  QuotesApi.Authorization.CanDeleteOwnQuoteHandler         100%
+  QuotesApi.Authorization.CanModifyOwnCollectionHandler    100%
+  QuotesApi.Authorization.EntraPermissionMapper            100%
+  QuotesApi.Authorization.OwnerResolver                    100%
+  QuotesApi.Extensions.AuthEndpointExtensions              100%
+  QuotesApi.Extensions.AuthenticationExtensions            100%
+  QuotesApi.Extensions.EntraIdAuthenticationExtensions     100%
+  QuotesApi.Models.LoginRequest                            100%
+  QuotesApi.Models.LoginResponse                           100%
+  QuotesApi.Models.RefreshToken                            100%
+  QuotesApi.Models.RefreshTokenRequest                     100%
+  QuotesApi.Models.User                                    100%
+  QuotesApi.Repositories.RefreshTokenRepository            100%
+  QuotesApi.Repositories.UserRepository                    100%
+  QuotesApi.Services.AuthenticationErrorOptions            100%
+  QuotesApi.Services.EntraIdOptions                        100%
+  QuotesApi.Services.JwtLifetimeValidator                  100%
+  QuotesApi.Services.JwtOptions                            100%
+  QuotesApi.Services.PasswordHasher                        100%
+  QuotesApi.Services.RefreshTokenRotation                  100%
+  QuotesApi.Services.RefreshTokenService                  98.8%
+  QuotesApi.Services.TokenService                          100%
+  QuotesApi.Services.UnvalidatedJwtReader                  100%
