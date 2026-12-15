@@ -1,0 +1,10 @@
+Result fingerprints (Q, Rows_, Chk, SumId) per stage - identical per query = identical results
+03-baseline-measurements.txt: Q1 50 -1541570019 2501225
+03-baseline-measurements.txt: Q2 102 1661702106 5017753
+03-baseline-measurements.txt: Q3 111 -194362314 6175263
+step1-before.txt: Q1 50 -1541570019 2501225
+step2-before.txt: Q2 102 1661702106 5017753
+step3-before.txt: Q3 111 -194362314 6175263
+step1-after.txt: Q1 50 -1541570019 2501225
+step2-after.txt: Q2 102 1661702106 5017753
+step3-after.txt: Q3 111 -194362314 6175263

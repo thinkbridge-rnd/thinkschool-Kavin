@@ -1,0 +1,2 @@
+Changed database context to 'd8_piece1'.
+1 CLUSTERED CIX_Quotes_Id 1 3682 100000

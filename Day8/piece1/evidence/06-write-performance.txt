@@ -1,0 +1,41 @@
+Changed database context to 'd8_piece1'.
+main table BEFORE 100000 1594812768
+=== Raw measurements (7 recorded runs each) ===
+batch QuotesWriteHeap 1 28.674 3779332
+batch QuotesWriteHeap 2 28.735 3777408
+batch QuotesWriteHeap 3 242.776 3776264
+batch QuotesWriteHeap 4 32.770 3776264
+batch QuotesWriteHeap 5 32.805 3776264
+batch QuotesWriteHeap 6 32.854 3776264
+batch QuotesWriteHeap 7 28.634 3776264
+batch QuotesWriteIndexed 1 135.338 6046412
+batch QuotesWriteIndexed 2 135.421 6046412
+batch QuotesWriteIndexed 3 137.519 6046412
+batch QuotesWriteIndexed 4 156.322 6046412
+batch QuotesWriteIndexed 5 154.164 6540700
+batch QuotesWriteIndexed 6 143.417 6046412
+batch QuotesWriteIndexed 7 139.414 6046412
+rowbyrow QuotesWriteHeap 1 20.513 762248
+rowbyrow QuotesWriteHeap 2 20.482 762248
+rowbyrow QuotesWriteHeap 3 20.524 762248
+rowbyrow QuotesWriteHeap 4 20.514 762248
+rowbyrow QuotesWriteHeap 5 20.502 762248
+rowbyrow QuotesWriteHeap 6 20.467 762248
+rowbyrow QuotesWriteHeap 7 20.506 762248
+rowbyrow QuotesWriteIndexed 1 28.666 1287036
+rowbyrow QuotesWriteIndexed 2 28.666 1287036
+rowbyrow QuotesWriteIndexed 3 646.811 1287036
+rowbyrow QuotesWriteIndexed 4 32.848 1374208
+rowbyrow QuotesWriteIndexed 5 32.831 1287036
+rowbyrow QuotesWriteIndexed 6 32.785 1287036
+rowbyrow QuotesWriteIndexed 7 32.914 1287036
+=== Median per mode and target ===
+batch 32.8 139.4 106.6 325.4 28.6 242.8 135.3 156.3 3776264 6046412 60.1
+rowbyrow 20.5 32.8 12.3 60.1 20.5 20.5 28.7 646.8 762248 1287036 68.8
+=== Integrity: side tables back to 100000 rows, main table unchanged ===
+heap table 100000
+indexed table 100000
+main table AFTER 100000 1594812768
+=== Storage of the two side tables (used pages) ===
+QuotesWriteHeap 4023
+QuotesWriteIndexed 4915

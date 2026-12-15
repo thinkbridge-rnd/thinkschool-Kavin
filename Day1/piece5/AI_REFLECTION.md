@@ -1,0 +1,8 @@
+AI Reflection — Day 1, Piece 5
+For this exercise, I used Claude Code to refactor the shipping calculation in OrderService into the Strategy pattern. The original method contained multiple country-specific conditions. Claude separated these rules into independent strategy classes, allowing new shipping rules to be introduced without modifying the service.
+Claude initially retained an additional constructor that manually created the shipping strategies. During review, I identified that this duplicated the dependency injection configuration and could cause inconsistent behavior between production and tests. I requested its removal and retained constructor injection. All 30 existing tests continued to pass.
+After adding three ChatGPT-assisted tests, I used GitHub Copilot Chat with comment-based prompts because inline suggestions were unavailable. Copilot helped identify additional edge cases and generated three test methods covering six new cases, including negative quantities, unsupported countries and newly registered shipping strategies.
+One of Copilot's initial suggestions checked the exact number of repository calls. This could make the test fragile if the internal execution order changed. I requested a revision to verify that customer-history lookup was skipped and no order was saved instead.
+The final Release build succeeded, and all 39 tests passed without failures or skips.
+For debugging production at 2 AM, I would prefer Claude Code because it can investigate related files and help understand broader application behavior. I would use Copilot for smaller, focused changes.
+This exercise taught me that AI accelerates development, but understanding the code, reviewing changes and validating behavior remain the developer's responsibility.

@@ -1,0 +1,24 @@
+Changed database context to 'd8_piece1'.
+100000 100000 1 100000 2016-01-13 02:33:17 2026-12-14 05:57:56 80 1978
+Oscar Wilde 15003
+Mark Twain 6177
+Albert Einstein 4788
+Maya Angelou 4032
+Confucius 3518
+Richard Feynman 102
+Isaac Newton 108
+Subramania Bharati 110
+Oprah Winfrey 111
+Toni Morrison 115
+2016 837
+2017 2502
+2018 4168
+2019 5833
+2020 7522
+2021 9168
+2022 10834
+2023 12499
+2024 14205
+2025 15834
+2026 16598
+0 HEAP

@@ -1,0 +1,9 @@
+=== Index state ===
+1 CLUSTERED CIX_Quotes_Id
+5 NONCLUSTERED IX_Quotes_Author
+6 NONCLUSTERED IX_Quotes_CreatedAt
+=== Q3 ===
+Table 'Quotes'. Scan count 1, logical reads 350, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 3 ms,  elapsed time = 1 ms.
+=== Q3 fingerprint ===
+Q3 111 -194362314 6175263
