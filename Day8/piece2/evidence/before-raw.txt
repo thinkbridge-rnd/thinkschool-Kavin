@@ -1,0 +1,916 @@
+Changed database context to 'd8_piece2'.
+=== Index state ===
+1 CLUSTERED CIX_Quotes_Id
+5 NONCLUSTERED IX_Quotes_Author
+=== PLAN RUN (actual execution plan) ===
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 1 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+38 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when nobody is watching. (#38) Friendship 2016-03-18 13:03:28 0
+568 Richard Feynman The journey of a thousand miles starts with listening carefully to people when nobody is watching. (#568) Happiness 2016-10-28 08:38:47 0
+772 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when it would be easier to stop. (#772) Life 2016-12-17 10:58:23 0
+1431 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since it would be easier to stop. (#1431) Education 2017-04-23 08:16:49 0
+2212 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#2212) Love 2017-08-17 07:52:36 0
+2383 Richard Feynman The secret of getting ahead is asking better questions even when the results are slow to arrive. (#2383) Happiness 2017-09-09 06:10:16 0
+4780 Richard Feynman We are what we repeatedly do, so excellence is being kind to others, especially when the task feels too big. (#4780) Humor 2018-05-24 21:12:05 0
+5175 Richard Feynman Happiness is not something ready made, it comes from getting started and refusing to quit when nobody is watching. (#5175) Leadership 2018-06-28 20:13:53 0
+6063 Richard Feynman Real wisdom begins when you stop listening carefully to people when time seems to be running out. (#6063) Love 2018-09-11 09:38:28 0
+9933 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when the results are slow to arrive. (#9933) Happiness 2019-06-14 01:37:42 0
+10130 Richard Feynman The secret of getting ahead is listening carefully to people when the road ahead looks uncertain. (#10130) Life 2019-06-27 06:30:44 0
+10231 Richard Feynman The journey of a thousand miles starts with listening carefully to people when time seems to be running out. (#10231) Life 2019-07-03 07:41:10 0
+10541 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when time seems to be running out. (#10541) Life 2019-07-22 12:35:24 0
+10758 Richard Feynman The secret of getting ahead is working steadily on small things while it would be easier to stop. (#10758) Life 2019-08-04 10:50:23 0
+12253 Richard Feynman It is not the mountain we conquer but learning something new every day, because nobody is watching. (#12253) Success 2019-11-01 02:09:29 0
+12376 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#12376) Leadership 2019-11-08 17:22:31 0
+12939 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if the results are slow to arrive. (#12939) Life 2019-12-09 14:33:29 0
+14190 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the results are slow to arrive. (#14190) Education 2020-02-15 03:06:02 0
+14551 Richard Feynman Nothing great was ever achieved without forgiving yourself quickly, since the results are slow to arrive. (#14551) Life 2020-03-05 10:44:06 0
+16893 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#16893) Success 2020-07-02 23:45:52 0
+17414 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#17414) Courage 2020-07-27 07:55:05 0
+18075 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the task feels too big. (#18075) Leadership 2020-08-27 21:08:36 0
+18769 Richard Feynman The only way to do great work is getting started and refusing to quit when nobody is watching. (#18769) Life 2020-09-28 17:08:23 0
+19881 Richard Feynman The secret of getting ahead is learning something new every day, because others doubt that it matters. (#19881) Success 2020-11-18 22:22:21 0
+20614 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#20614) Life 2020-12-21 10:01:33 0
+21539 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#21539) Courage 2021-01-30 01:55:18 0
+23499 Richard Feynman The secret of getting ahead is being kind to others, especially when the task feels too big. (#23499) Life 2021-04-23 00:27:15 0
+24214 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since nobody is watching. (#24214) Success 2021-05-22 17:16:33 0
+25126 Richard Feynman Real wisdom begins when you stop working steadily on small things while time seems to be running out. (#25126) Life 2021-06-28 15:23:20 0
+25514 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the results are slow to arrive. (#25514) Life 2021-07-13 14:25:27 0
+26444 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#26444) Life 2021-08-18 22:09:27 0
+26519 Richard Feynman It is not the mountain we conquer but sharing what you know, even if others doubt that it matters. (#26519) Wisdom 2021-08-21 08:54:17 0
+27463 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#27463) Courage 2021-09-27 23:01:04 0
+29223 Richard Feynman It is not the mountain we conquer but being kind to others, especially when the results are slow to arrive. (#29223) Friendship 2021-12-02 22:03:17 0
+30453 Richard Feynman We are what we repeatedly do, so excellence is forgiving yourself quickly, since the day has been long. (#30453) Friendship 2022-01-16 21:01:37 0
+30608 Richard Feynman The secret of getting ahead is being kind to others, especially when time seems to be running out. (#30608) Life 2022-01-21 00:34:41 0
+31371 Richard Feynman The journey of a thousand miles starts with being kind to others, especially when time seems to be running out. (#31371) Life 2022-02-18 10:52:19 0
+31397 Richard Feynman The journey of a thousand miles starts with learning something new every day, because it would be easier to stop. (#31397) Humor 2022-02-19 02:58:36 0
+33573 Richard Feynman The only way to do great work is asking better questions even when the day has been long. (#33573) Courage 2022-05-06 04:07:40 0
+34231 Richard Feynman Happiness is not something ready made, it comes from forgiving yourself quickly, since the results are slow to arrive. (#34231) Life 2022-05-29 17:19:50 0
+35004 Richard Feynman It is not the mountain we conquer but working steadily on small things while the road ahead looks uncertain. (#35004) Courage 2022-06-24 18:10:55 0
+36770 Richard Feynman It is not the mountain we conquer but asking better questions even when the road ahead looks uncertain. (#36770) Life 2022-08-22 05:04:14 0
+37046 Richard Feynman It is not the mountain we conquer but being kind to others, especially when others doubt that it matters. (#37046) Success 2022-08-31 23:10:29 0
+37642 Richard Feynman The only way to do great work is learning something new every day, because it would be easier to stop. (#37642) Wisdom 2022-09-20 03:34:53 0
+38452 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since others doubt that it matters. (#38452) Success 2022-10-16 16:47:51 0
+38488 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if it would be easier to stop. (#38488) Wisdom 2022-10-17 21:28:26 0
+38917 Richard Feynman The secret of getting ahead is being kind to others, especially when nobody is watching. (#38917) Wisdom 2022-10-31 06:40:33 0
+43161 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#43161) Success 2023-03-12 12:20:16 0
+43163 Richard Feynman The secret of getting ahead is working steadily on small things while the task feels too big. (#43163) Success 2023-03-12 01:34:36 0
+45462 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since others doubt that it matters. (#45462) Courage 2023-05-21 01:09:05 0
+45865 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#45865) Wisdom 2023-06-01 20:56:52 0
+46005 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the results are slow to arrive. (#46005) Life 2023-06-06 06:05:53 0
+47305 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when others doubt that it matters. (#47305) Love 2023-07-14 23:27:35 0
+51511 Richard Feynman The journey of a thousand miles starts with asking better questions even when the day has been long. (#51511) Life 2023-11-10 16:22:33 0
+51625 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#51625) Life 2023-11-14 08:35:28 0
+55348 Richard Feynman The journey of a thousand miles starts with getting started and refusing to quit when the results are slow to arrive. (#55348) Love 2024-02-23 02:29:25 0
+55364 Richard Feynman The only way to do great work is working steadily on small things while time seems to be running out. (#55364) Humor 2024-02-24 03:50:06 0
+56666 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the task feels too big. (#56666) Life 2024-03-30 12:54:20 0
+57654 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#57654) Life 2024-04-25 20:03:29 0
+57814 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since the task feels too big. (#57814) Education 2024-04-29 18:36:38 0
+58837 Richard Feynman Nothing great was ever achieved without listening carefully to people when it would be easier to stop. (#58837) Life 2024-05-26 00:36:37 0
+67044 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while it would be easier to stop. (#67044) Happiness 2024-12-19 04:12:28 0
+67955 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#67955) Friendship 2025-01-10 21:51:24 0
+68208 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when time seems to be running out. (#68208) Humor 2025-01-16 19:56:51 0
+71255 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#71255) Happiness 2025-03-30 14:07:59 0
+71683 Richard Feynman The only way to do great work is listening carefully to people when the road ahead looks uncertain. (#71683) Humor 2025-04-09 16:41:53 0
+71811 Richard Feynman Nothing great was ever achieved without asking better questions even when others doubt that it matters. (#71811) Courage 2025-04-12 11:32:30 0
+71961 Richard Feynman Nothing great was ever achieved without working steadily on small things while the results are slow to arrive. (#71961) Education 2025-04-16 13:26:02 0
+72696 Richard Feynman Nothing great was ever achieved without sharing what you know, even if the task feels too big. (#72696) Life 2025-05-03 13:00:40 0
+73566 Richard Feynman It is not the mountain we conquer but listening carefully to people when the task feels too big. (#73566) Life 2025-05-23 22:11:34 0
+75817 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the results are slow to arrive. (#75817) Friendship 2025-07-14 05:57:13 0
+76711 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when it would be easier to stop. (#76711) Friendship 2025-08-04 13:13:08 0
+77140 Richard Feynman The journey of a thousand miles starts with sharing what you know, even if the road ahead looks uncertain. (#77140) Humor 2025-08-14 16:28:41 0
+77582 Richard Feynman We are what we repeatedly do, so excellence is listening carefully to people when time seems to be running out. (#77582) Life 2025-08-24 01:27:49 0
+77860 Richard Feynman It is not the mountain we conquer but sharing what you know, even if time seems to be running out. (#77860) Life 2025-08-30 00:20:12 0
+78269 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since the road ahead looks uncertain. (#78269) Humor 2025-09-08 23:07:29 0
+79158 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when nobody is watching. (#79158) Humor 2025-09-28 19:27:01 0
+79630 Richard Feynman Real wisdom begins when you stop sharing what you know, even if the results are slow to arrive. (#79630) Life 2025-10-09 21:15:36 1
+79919 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the day has been long. (#79919) Humor 2025-10-15 06:36:15 0
+80541 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the task feels too big. (#80541) Courage 2025-10-29 22:36:24 0
+80936 Richard Feynman Nothing great was ever achieved without being kind to others, especially when time seems to be running out. (#80936) Leadership 2025-11-07 23:25:26 0
+81133 Richard Feynman Real wisdom begins when you stop learning something new every day, because nobody is watching. (#81133) Wisdom 2025-11-11 18:13:44 0
+81438 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#81438) Wisdom 2025-11-18 13:49:55 0
+81888 Richard Feynman Nothing great was ever achieved without learning something new every day, because the day has been long. (#81888) Education 2025-11-28 21:15:07 0
+83064 Richard Feynman Nothing great was ever achieved without learning something new every day, because the task feels too big. (#83064) Leadership 2025-12-24 11:43:23 0
+84131 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the day has been long. (#84131) Life 2026-01-16 23:03:20 0
+84475 Richard Feynman The journey of a thousand miles starts with asking better questions even when the road ahead looks uncertain. (#84475) Humor 2026-01-24 16:03:24 0
+84655 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the task feels too big. (#84655) Friendship 2026-01-28 14:54:50 0
+84658 Richard Feynman The only way to do great work is working steadily on small things while others doubt that it matters. (#84658) Happiness 2026-01-28 20:27:20 0
+84792 Richard Feynman Nothing great was ever achieved without listening carefully to people when others doubt that it matters. (#84792) Wisdom 2026-01-31 02:05:11 0
+87588 Richard Feynman We are what we repeatedly do, so excellence is learning something new every day, because the task feels too big. (#87588) Success 2026-04-01 15:07:07 0
+88648 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#88648) Life 2026-04-24 18:48:33 0
+89559 Richard Feynman The journey of a thousand miles starts with working steadily on small things while others doubt that it matters. (#89559) Success 2026-05-13 11:24:31 0
+91565 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while the task feels too big. (#91565) Wisdom 2026-06-24 16:02:48 0
+92244 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the day has been long. (#92244) Love 2026-07-08 03:07:25 0
+92476 Richard Feynman The secret of getting ahead is sharing what you know, even if others doubt that it matters. (#92476) Love 2026-07-13 13:50:48 0
+92602 Richard Feynman It is not the mountain we conquer but listening carefully to people when the results are slow to arrive. (#92602) Happiness 2026-07-16 10:04:02 0
+94866 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if others doubt that it matters. (#94866) Friendship 2026-08-31 13:29:30 0
+95316 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#95316) Humor 2026-09-10 07:01:27 0
+96341 Richard Feynman It is not the mountain we conquer but learning something new every day, because it would be easier to stop. (#96341) Love 2026-10-01 23:38:04 0
+96465 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since the task feels too big. (#96465) Education 2026-10-03 11:58:42 0
+97864 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the road ahead looks uncertain. (#97864) Happiness 2026-11-01 16:48:06 0
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 2 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+=== MEASURED RUN ===
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+38 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when nobody is watching. (#38) Friendship 2016-03-18 13:03:28 0
+568 Richard Feynman The journey of a thousand miles starts with listening carefully to people when nobody is watching. (#568) Happiness 2016-10-28 08:38:47 0
+772 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when it would be easier to stop. (#772) Life 2016-12-17 10:58:23 0
+1431 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since it would be easier to stop. (#1431) Education 2017-04-23 08:16:49 0
+2212 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#2212) Love 2017-08-17 07:52:36 0
+2383 Richard Feynman The secret of getting ahead is asking better questions even when the results are slow to arrive. (#2383) Happiness 2017-09-09 06:10:16 0
+4780 Richard Feynman We are what we repeatedly do, so excellence is being kind to others, especially when the task feels too big. (#4780) Humor 2018-05-24 21:12:05 0
+5175 Richard Feynman Happiness is not something ready made, it comes from getting started and refusing to quit when nobody is watching. (#5175) Leadership 2018-06-28 20:13:53 0
+6063 Richard Feynman Real wisdom begins when you stop listening carefully to people when time seems to be running out. (#6063) Love 2018-09-11 09:38:28 0
+9933 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when the results are slow to arrive. (#9933) Happiness 2019-06-14 01:37:42 0
+10130 Richard Feynman The secret of getting ahead is listening carefully to people when the road ahead looks uncertain. (#10130) Life 2019-06-27 06:30:44 0
+10231 Richard Feynman The journey of a thousand miles starts with listening carefully to people when time seems to be running out. (#10231) Life 2019-07-03 07:41:10 0
+10541 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when time seems to be running out. (#10541) Life 2019-07-22 12:35:24 0
+10758 Richard Feynman The secret of getting ahead is working steadily on small things while it would be easier to stop. (#10758) Life 2019-08-04 10:50:23 0
+12253 Richard Feynman It is not the mountain we conquer but learning something new every day, because nobody is watching. (#12253) Success 2019-11-01 02:09:29 0
+12376 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#12376) Leadership 2019-11-08 17:22:31 0
+12939 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if the results are slow to arrive. (#12939) Life 2019-12-09 14:33:29 0
+14190 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the results are slow to arrive. (#14190) Education 2020-02-15 03:06:02 0
+14551 Richard Feynman Nothing great was ever achieved without forgiving yourself quickly, since the results are slow to arrive. (#14551) Life 2020-03-05 10:44:06 0
+16893 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#16893) Success 2020-07-02 23:45:52 0
+17414 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#17414) Courage 2020-07-27 07:55:05 0
+18075 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the task feels too big. (#18075) Leadership 2020-08-27 21:08:36 0
+18769 Richard Feynman The only way to do great work is getting started and refusing to quit when nobody is watching. (#18769) Life 2020-09-28 17:08:23 0
+19881 Richard Feynman The secret of getting ahead is learning something new every day, because others doubt that it matters. (#19881) Success 2020-11-18 22:22:21 0
+20614 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#20614) Life 2020-12-21 10:01:33 0
+21539 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#21539) Courage 2021-01-30 01:55:18 0
+23499 Richard Feynman The secret of getting ahead is being kind to others, especially when the task feels too big. (#23499) Life 2021-04-23 00:27:15 0
+24214 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since nobody is watching. (#24214) Success 2021-05-22 17:16:33 0
+25126 Richard Feynman Real wisdom begins when you stop working steadily on small things while time seems to be running out. (#25126) Life 2021-06-28 15:23:20 0
+25514 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the results are slow to arrive. (#25514) Life 2021-07-13 14:25:27 0
+26444 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#26444) Life 2021-08-18 22:09:27 0
+26519 Richard Feynman It is not the mountain we conquer but sharing what you know, even if others doubt that it matters. (#26519) Wisdom 2021-08-21 08:54:17 0
+27463 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#27463) Courage 2021-09-27 23:01:04 0
+29223 Richard Feynman It is not the mountain we conquer but being kind to others, especially when the results are slow to arrive. (#29223) Friendship 2021-12-02 22:03:17 0
+30453 Richard Feynman We are what we repeatedly do, so excellence is forgiving yourself quickly, since the day has been long. (#30453) Friendship 2022-01-16 21:01:37 0
+30608 Richard Feynman The secret of getting ahead is being kind to others, especially when time seems to be running out. (#30608) Life 2022-01-21 00:34:41 0
+31371 Richard Feynman The journey of a thousand miles starts with being kind to others, especially when time seems to be running out. (#31371) Life 2022-02-18 10:52:19 0
+31397 Richard Feynman The journey of a thousand miles starts with learning something new every day, because it would be easier to stop. (#31397) Humor 2022-02-19 02:58:36 0
+33573 Richard Feynman The only way to do great work is asking better questions even when the day has been long. (#33573) Courage 2022-05-06 04:07:40 0
+34231 Richard Feynman Happiness is not something ready made, it comes from forgiving yourself quickly, since the results are slow to arrive. (#34231) Life 2022-05-29 17:19:50 0
+35004 Richard Feynman It is not the mountain we conquer but working steadily on small things while the road ahead looks uncertain. (#35004) Courage 2022-06-24 18:10:55 0
+36770 Richard Feynman It is not the mountain we conquer but asking better questions even when the road ahead looks uncertain. (#36770) Life 2022-08-22 05:04:14 0
+37046 Richard Feynman It is not the mountain we conquer but being kind to others, especially when others doubt that it matters. (#37046) Success 2022-08-31 23:10:29 0
+37642 Richard Feynman The only way to do great work is learning something new every day, because it would be easier to stop. (#37642) Wisdom 2022-09-20 03:34:53 0
+38452 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since others doubt that it matters. (#38452) Success 2022-10-16 16:47:51 0
+38488 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if it would be easier to stop. (#38488) Wisdom 2022-10-17 21:28:26 0
+38917 Richard Feynman The secret of getting ahead is being kind to others, especially when nobody is watching. (#38917) Wisdom 2022-10-31 06:40:33 0
+43161 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#43161) Success 2023-03-12 12:20:16 0
+43163 Richard Feynman The secret of getting ahead is working steadily on small things while the task feels too big. (#43163) Success 2023-03-12 01:34:36 0
+45462 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since others doubt that it matters. (#45462) Courage 2023-05-21 01:09:05 0
+45865 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#45865) Wisdom 2023-06-01 20:56:52 0
+46005 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the results are slow to arrive. (#46005) Life 2023-06-06 06:05:53 0
+47305 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when others doubt that it matters. (#47305) Love 2023-07-14 23:27:35 0
+51511 Richard Feynman The journey of a thousand miles starts with asking better questions even when the day has been long. (#51511) Life 2023-11-10 16:22:33 0
+51625 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#51625) Life 2023-11-14 08:35:28 0
+55348 Richard Feynman The journey of a thousand miles starts with getting started and refusing to quit when the results are slow to arrive. (#55348) Love 2024-02-23 02:29:25 0
+55364 Richard Feynman The only way to do great work is working steadily on small things while time seems to be running out. (#55364) Humor 2024-02-24 03:50:06 0
+56666 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the task feels too big. (#56666) Life 2024-03-30 12:54:20 0
+57654 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#57654) Life 2024-04-25 20:03:29 0
+57814 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since the task feels too big. (#57814) Education 2024-04-29 18:36:38 0
+58837 Richard Feynman Nothing great was ever achieved without listening carefully to people when it would be easier to stop. (#58837) Life 2024-05-26 00:36:37 0
+67044 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while it would be easier to stop. (#67044) Happiness 2024-12-19 04:12:28 0
+67955 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#67955) Friendship 2025-01-10 21:51:24 0
+68208 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when time seems to be running out. (#68208) Humor 2025-01-16 19:56:51 0
+71255 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#71255) Happiness 2025-03-30 14:07:59 0
+71683 Richard Feynman The only way to do great work is listening carefully to people when the road ahead looks uncertain. (#71683) Humor 2025-04-09 16:41:53 0
+71811 Richard Feynman Nothing great was ever achieved without asking better questions even when others doubt that it matters. (#71811) Courage 2025-04-12 11:32:30 0
+71961 Richard Feynman Nothing great was ever achieved without working steadily on small things while the results are slow to arrive. (#71961) Education 2025-04-16 13:26:02 0
+72696 Richard Feynman Nothing great was ever achieved without sharing what you know, even if the task feels too big. (#72696) Life 2025-05-03 13:00:40 0
+73566 Richard Feynman It is not the mountain we conquer but listening carefully to people when the task feels too big. (#73566) Life 2025-05-23 22:11:34 0
+75817 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the results are slow to arrive. (#75817) Friendship 2025-07-14 05:57:13 0
+76711 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when it would be easier to stop. (#76711) Friendship 2025-08-04 13:13:08 0
+77140 Richard Feynman The journey of a thousand miles starts with sharing what you know, even if the road ahead looks uncertain. (#77140) Humor 2025-08-14 16:28:41 0
+77582 Richard Feynman We are what we repeatedly do, so excellence is listening carefully to people when time seems to be running out. (#77582) Life 2025-08-24 01:27:49 0
+77860 Richard Feynman It is not the mountain we conquer but sharing what you know, even if time seems to be running out. (#77860) Life 2025-08-30 00:20:12 0
+78269 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since the road ahead looks uncertain. (#78269) Humor 2025-09-08 23:07:29 0
+79158 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when nobody is watching. (#79158) Humor 2025-09-28 19:27:01 0
+79630 Richard Feynman Real wisdom begins when you stop sharing what you know, even if the results are slow to arrive. (#79630) Life 2025-10-09 21:15:36 1
+79919 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the day has been long. (#79919) Humor 2025-10-15 06:36:15 0
+80541 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the task feels too big. (#80541) Courage 2025-10-29 22:36:24 0
+80936 Richard Feynman Nothing great was ever achieved without being kind to others, especially when time seems to be running out. (#80936) Leadership 2025-11-07 23:25:26 0
+81133 Richard Feynman Real wisdom begins when you stop learning something new every day, because nobody is watching. (#81133) Wisdom 2025-11-11 18:13:44 0
+81438 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#81438) Wisdom 2025-11-18 13:49:55 0
+81888 Richard Feynman Nothing great was ever achieved without learning something new every day, because the day has been long. (#81888) Education 2025-11-28 21:15:07 0
+83064 Richard Feynman Nothing great was ever achieved without learning something new every day, because the task feels too big. (#83064) Leadership 2025-12-24 11:43:23 0
+84131 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the day has been long. (#84131) Life 2026-01-16 23:03:20 0
+84475 Richard Feynman The journey of a thousand miles starts with asking better questions even when the road ahead looks uncertain. (#84475) Humor 2026-01-24 16:03:24 0
+84655 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the task feels too big. (#84655) Friendship 2026-01-28 14:54:50 0
+84658 Richard Feynman The only way to do great work is working steadily on small things while others doubt that it matters. (#84658) Happiness 2026-01-28 20:27:20 0
+84792 Richard Feynman Nothing great was ever achieved without listening carefully to people when others doubt that it matters. (#84792) Wisdom 2026-01-31 02:05:11 0
+87588 Richard Feynman We are what we repeatedly do, so excellence is learning something new every day, because the task feels too big. (#87588) Success 2026-04-01 15:07:07 0
+88648 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#88648) Life 2026-04-24 18:48:33 0
+89559 Richard Feynman The journey of a thousand miles starts with working steadily on small things while others doubt that it matters. (#89559) Success 2026-05-13 11:24:31 0
+91565 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while the task feels too big. (#91565) Wisdom 2026-06-24 16:02:48 0
+92244 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the day has been long. (#92244) Love 2026-07-08 03:07:25 0
+92476 Richard Feynman The secret of getting ahead is sharing what you know, even if others doubt that it matters. (#92476) Love 2026-07-13 13:50:48 0
+92602 Richard Feynman It is not the mountain we conquer but listening carefully to people when the results are slow to arrive. (#92602) Happiness 2026-07-16 10:04:02 0
+94866 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if others doubt that it matters. (#94866) Friendship 2026-08-31 13:29:30 0
+95316 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#95316) Humor 2026-09-10 07:01:27 0
+96341 Richard Feynman It is not the mountain we conquer but learning something new every day, because it would be easier to stop. (#96341) Love 2026-10-01 23:38:04 0
+96465 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since the task feels too big. (#96465) Education 2026-10-03 11:58:42 0
+97864 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the road ahead looks uncertain. (#97864) Happiness 2026-11-01 16:48:06 0
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 1 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+38 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when nobody is watching. (#38) Friendship 2016-03-18 13:03:28 0
+568 Richard Feynman The journey of a thousand miles starts with listening carefully to people when nobody is watching. (#568) Happiness 2016-10-28 08:38:47 0
+772 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when it would be easier to stop. (#772) Life 2016-12-17 10:58:23 0
+1431 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since it would be easier to stop. (#1431) Education 2017-04-23 08:16:49 0
+2212 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#2212) Love 2017-08-17 07:52:36 0
+2383 Richard Feynman The secret of getting ahead is asking better questions even when the results are slow to arrive. (#2383) Happiness 2017-09-09 06:10:16 0
+4780 Richard Feynman We are what we repeatedly do, so excellence is being kind to others, especially when the task feels too big. (#4780) Humor 2018-05-24 21:12:05 0
+5175 Richard Feynman Happiness is not something ready made, it comes from getting started and refusing to quit when nobody is watching. (#5175) Leadership 2018-06-28 20:13:53 0
+6063 Richard Feynman Real wisdom begins when you stop listening carefully to people when time seems to be running out. (#6063) Love 2018-09-11 09:38:28 0
+9933 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when the results are slow to arrive. (#9933) Happiness 2019-06-14 01:37:42 0
+10130 Richard Feynman The secret of getting ahead is listening carefully to people when the road ahead looks uncertain. (#10130) Life 2019-06-27 06:30:44 0
+10231 Richard Feynman The journey of a thousand miles starts with listening carefully to people when time seems to be running out. (#10231) Life 2019-07-03 07:41:10 0
+10541 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when time seems to be running out. (#10541) Life 2019-07-22 12:35:24 0
+10758 Richard Feynman The secret of getting ahead is working steadily on small things while it would be easier to stop. (#10758) Life 2019-08-04 10:50:23 0
+12253 Richard Feynman It is not the mountain we conquer but learning something new every day, because nobody is watching. (#12253) Success 2019-11-01 02:09:29 0
+12376 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#12376) Leadership 2019-11-08 17:22:31 0
+12939 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if the results are slow to arrive. (#12939) Life 2019-12-09 14:33:29 0
+14190 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the results are slow to arrive. (#14190) Education 2020-02-15 03:06:02 0
+14551 Richard Feynman Nothing great was ever achieved without forgiving yourself quickly, since the results are slow to arrive. (#14551) Life 2020-03-05 10:44:06 0
+16893 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#16893) Success 2020-07-02 23:45:52 0
+17414 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#17414) Courage 2020-07-27 07:55:05 0
+18075 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the task feels too big. (#18075) Leadership 2020-08-27 21:08:36 0
+18769 Richard Feynman The only way to do great work is getting started and refusing to quit when nobody is watching. (#18769) Life 2020-09-28 17:08:23 0
+19881 Richard Feynman The secret of getting ahead is learning something new every day, because others doubt that it matters. (#19881) Success 2020-11-18 22:22:21 0
+20614 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#20614) Life 2020-12-21 10:01:33 0
+21539 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#21539) Courage 2021-01-30 01:55:18 0
+23499 Richard Feynman The secret of getting ahead is being kind to others, especially when the task feels too big. (#23499) Life 2021-04-23 00:27:15 0
+24214 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since nobody is watching. (#24214) Success 2021-05-22 17:16:33 0
+25126 Richard Feynman Real wisdom begins when you stop working steadily on small things while time seems to be running out. (#25126) Life 2021-06-28 15:23:20 0
+25514 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the results are slow to arrive. (#25514) Life 2021-07-13 14:25:27 0
+26444 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#26444) Life 2021-08-18 22:09:27 0
+26519 Richard Feynman It is not the mountain we conquer but sharing what you know, even if others doubt that it matters. (#26519) Wisdom 2021-08-21 08:54:17 0
+27463 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#27463) Courage 2021-09-27 23:01:04 0
+29223 Richard Feynman It is not the mountain we conquer but being kind to others, especially when the results are slow to arrive. (#29223) Friendship 2021-12-02 22:03:17 0
+30453 Richard Feynman We are what we repeatedly do, so excellence is forgiving yourself quickly, since the day has been long. (#30453) Friendship 2022-01-16 21:01:37 0
+30608 Richard Feynman The secret of getting ahead is being kind to others, especially when time seems to be running out. (#30608) Life 2022-01-21 00:34:41 0
+31371 Richard Feynman The journey of a thousand miles starts with being kind to others, especially when time seems to be running out. (#31371) Life 2022-02-18 10:52:19 0
+31397 Richard Feynman The journey of a thousand miles starts with learning something new every day, because it would be easier to stop. (#31397) Humor 2022-02-19 02:58:36 0
+33573 Richard Feynman The only way to do great work is asking better questions even when the day has been long. (#33573) Courage 2022-05-06 04:07:40 0
+34231 Richard Feynman Happiness is not something ready made, it comes from forgiving yourself quickly, since the results are slow to arrive. (#34231) Life 2022-05-29 17:19:50 0
+35004 Richard Feynman It is not the mountain we conquer but working steadily on small things while the road ahead looks uncertain. (#35004) Courage 2022-06-24 18:10:55 0
+36770 Richard Feynman It is not the mountain we conquer but asking better questions even when the road ahead looks uncertain. (#36770) Life 2022-08-22 05:04:14 0
+37046 Richard Feynman It is not the mountain we conquer but being kind to others, especially when others doubt that it matters. (#37046) Success 2022-08-31 23:10:29 0
+37642 Richard Feynman The only way to do great work is learning something new every day, because it would be easier to stop. (#37642) Wisdom 2022-09-20 03:34:53 0
+38452 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since others doubt that it matters. (#38452) Success 2022-10-16 16:47:51 0
+38488 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if it would be easier to stop. (#38488) Wisdom 2022-10-17 21:28:26 0
+38917 Richard Feynman The secret of getting ahead is being kind to others, especially when nobody is watching. (#38917) Wisdom 2022-10-31 06:40:33 0
+43161 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#43161) Success 2023-03-12 12:20:16 0
+43163 Richard Feynman The secret of getting ahead is working steadily on small things while the task feels too big. (#43163) Success 2023-03-12 01:34:36 0
+45462 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since others doubt that it matters. (#45462) Courage 2023-05-21 01:09:05 0
+45865 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#45865) Wisdom 2023-06-01 20:56:52 0
+46005 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the results are slow to arrive. (#46005) Life 2023-06-06 06:05:53 0
+47305 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when others doubt that it matters. (#47305) Love 2023-07-14 23:27:35 0
+51511 Richard Feynman The journey of a thousand miles starts with asking better questions even when the day has been long. (#51511) Life 2023-11-10 16:22:33 0
+51625 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#51625) Life 2023-11-14 08:35:28 0
+55348 Richard Feynman The journey of a thousand miles starts with getting started and refusing to quit when the results are slow to arrive. (#55348) Love 2024-02-23 02:29:25 0
+55364 Richard Feynman The only way to do great work is working steadily on small things while time seems to be running out. (#55364) Humor 2024-02-24 03:50:06 0
+56666 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the task feels too big. (#56666) Life 2024-03-30 12:54:20 0
+57654 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#57654) Life 2024-04-25 20:03:29 0
+57814 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since the task feels too big. (#57814) Education 2024-04-29 18:36:38 0
+58837 Richard Feynman Nothing great was ever achieved without listening carefully to people when it would be easier to stop. (#58837) Life 2024-05-26 00:36:37 0
+67044 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while it would be easier to stop. (#67044) Happiness 2024-12-19 04:12:28 0
+67955 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#67955) Friendship 2025-01-10 21:51:24 0
+68208 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when time seems to be running out. (#68208) Humor 2025-01-16 19:56:51 0
+71255 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#71255) Happiness 2025-03-30 14:07:59 0
+71683 Richard Feynman The only way to do great work is listening carefully to people when the road ahead looks uncertain. (#71683) Humor 2025-04-09 16:41:53 0
+71811 Richard Feynman Nothing great was ever achieved without asking better questions even when others doubt that it matters. (#71811) Courage 2025-04-12 11:32:30 0
+71961 Richard Feynman Nothing great was ever achieved without working steadily on small things while the results are slow to arrive. (#71961) Education 2025-04-16 13:26:02 0
+72696 Richard Feynman Nothing great was ever achieved without sharing what you know, even if the task feels too big. (#72696) Life 2025-05-03 13:00:40 0
+73566 Richard Feynman It is not the mountain we conquer but listening carefully to people when the task feels too big. (#73566) Life 2025-05-23 22:11:34 0
+75817 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the results are slow to arrive. (#75817) Friendship 2025-07-14 05:57:13 0
+76711 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when it would be easier to stop. (#76711) Friendship 2025-08-04 13:13:08 0
+77140 Richard Feynman The journey of a thousand miles starts with sharing what you know, even if the road ahead looks uncertain. (#77140) Humor 2025-08-14 16:28:41 0
+77582 Richard Feynman We are what we repeatedly do, so excellence is listening carefully to people when time seems to be running out. (#77582) Life 2025-08-24 01:27:49 0
+77860 Richard Feynman It is not the mountain we conquer but sharing what you know, even if time seems to be running out. (#77860) Life 2025-08-30 00:20:12 0
+78269 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since the road ahead looks uncertain. (#78269) Humor 2025-09-08 23:07:29 0
+79158 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when nobody is watching. (#79158) Humor 2025-09-28 19:27:01 0
+79630 Richard Feynman Real wisdom begins when you stop sharing what you know, even if the results are slow to arrive. (#79630) Life 2025-10-09 21:15:36 1
+79919 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the day has been long. (#79919) Humor 2025-10-15 06:36:15 0
+80541 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the task feels too big. (#80541) Courage 2025-10-29 22:36:24 0
+80936 Richard Feynman Nothing great was ever achieved without being kind to others, especially when time seems to be running out. (#80936) Leadership 2025-11-07 23:25:26 0
+81133 Richard Feynman Real wisdom begins when you stop learning something new every day, because nobody is watching. (#81133) Wisdom 2025-11-11 18:13:44 0
+81438 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#81438) Wisdom 2025-11-18 13:49:55 0
+81888 Richard Feynman Nothing great was ever achieved without learning something new every day, because the day has been long. (#81888) Education 2025-11-28 21:15:07 0
+83064 Richard Feynman Nothing great was ever achieved without learning something new every day, because the task feels too big. (#83064) Leadership 2025-12-24 11:43:23 0
+84131 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the day has been long. (#84131) Life 2026-01-16 23:03:20 0
+84475 Richard Feynman The journey of a thousand miles starts with asking better questions even when the road ahead looks uncertain. (#84475) Humor 2026-01-24 16:03:24 0
+84655 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the task feels too big. (#84655) Friendship 2026-01-28 14:54:50 0
+84658 Richard Feynman The only way to do great work is working steadily on small things while others doubt that it matters. (#84658) Happiness 2026-01-28 20:27:20 0
+84792 Richard Feynman Nothing great was ever achieved without listening carefully to people when others doubt that it matters. (#84792) Wisdom 2026-01-31 02:05:11 0
+87588 Richard Feynman We are what we repeatedly do, so excellence is learning something new every day, because the task feels too big. (#87588) Success 2026-04-01 15:07:07 0
+88648 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#88648) Life 2026-04-24 18:48:33 0
+89559 Richard Feynman The journey of a thousand miles starts with working steadily on small things while others doubt that it matters. (#89559) Success 2026-05-13 11:24:31 0
+91565 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while the task feels too big. (#91565) Wisdom 2026-06-24 16:02:48 0
+92244 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the day has been long. (#92244) Love 2026-07-08 03:07:25 0
+92476 Richard Feynman The secret of getting ahead is sharing what you know, even if others doubt that it matters. (#92476) Love 2026-07-13 13:50:48 0
+92602 Richard Feynman It is not the mountain we conquer but listening carefully to people when the results are slow to arrive. (#92602) Happiness 2026-07-16 10:04:02 0
+94866 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if others doubt that it matters. (#94866) Friendship 2026-08-31 13:29:30 0
+95316 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#95316) Humor 2026-09-10 07:01:27 0
+96341 Richard Feynman It is not the mountain we conquer but learning something new every day, because it would be easier to stop. (#96341) Love 2026-10-01 23:38:04 0
+96465 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since the task feels too big. (#96465) Education 2026-10-03 11:58:42 0
+97864 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the road ahead looks uncertain. (#97864) Happiness 2026-11-01 16:48:06 0
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+38 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when nobody is watching. (#38) Friendship 2016-03-18 13:03:28 0
+568 Richard Feynman The journey of a thousand miles starts with listening carefully to people when nobody is watching. (#568) Happiness 2016-10-28 08:38:47 0
+772 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when it would be easier to stop. (#772) Life 2016-12-17 10:58:23 0
+1431 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since it would be easier to stop. (#1431) Education 2017-04-23 08:16:49 0
+2212 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#2212) Love 2017-08-17 07:52:36 0
+2383 Richard Feynman The secret of getting ahead is asking better questions even when the results are slow to arrive. (#2383) Happiness 2017-09-09 06:10:16 0
+4780 Richard Feynman We are what we repeatedly do, so excellence is being kind to others, especially when the task feels too big. (#4780) Humor 2018-05-24 21:12:05 0
+5175 Richard Feynman Happiness is not something ready made, it comes from getting started and refusing to quit when nobody is watching. (#5175) Leadership 2018-06-28 20:13:53 0
+6063 Richard Feynman Real wisdom begins when you stop listening carefully to people when time seems to be running out. (#6063) Love 2018-09-11 09:38:28 0
+9933 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when the results are slow to arrive. (#9933) Happiness 2019-06-14 01:37:42 0
+10130 Richard Feynman The secret of getting ahead is listening carefully to people when the road ahead looks uncertain. (#10130) Life 2019-06-27 06:30:44 0
+10231 Richard Feynman The journey of a thousand miles starts with listening carefully to people when time seems to be running out. (#10231) Life 2019-07-03 07:41:10 0
+10541 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when time seems to be running out. (#10541) Life 2019-07-22 12:35:24 0
+10758 Richard Feynman The secret of getting ahead is working steadily on small things while it would be easier to stop. (#10758) Life 2019-08-04 10:50:23 0
+12253 Richard Feynman It is not the mountain we conquer but learning something new every day, because nobody is watching. (#12253) Success 2019-11-01 02:09:29 0
+12376 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#12376) Leadership 2019-11-08 17:22:31 0
+12939 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if the results are slow to arrive. (#12939) Life 2019-12-09 14:33:29 0
+14190 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the results are slow to arrive. (#14190) Education 2020-02-15 03:06:02 0
+14551 Richard Feynman Nothing great was ever achieved without forgiving yourself quickly, since the results are slow to arrive. (#14551) Life 2020-03-05 10:44:06 0
+16893 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#16893) Success 2020-07-02 23:45:52 0
+17414 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#17414) Courage 2020-07-27 07:55:05 0
+18075 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the task feels too big. (#18075) Leadership 2020-08-27 21:08:36 0
+18769 Richard Feynman The only way to do great work is getting started and refusing to quit when nobody is watching. (#18769) Life 2020-09-28 17:08:23 0
+19881 Richard Feynman The secret of getting ahead is learning something new every day, because others doubt that it matters. (#19881) Success 2020-11-18 22:22:21 0
+20614 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#20614) Life 2020-12-21 10:01:33 0
+21539 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#21539) Courage 2021-01-30 01:55:18 0
+23499 Richard Feynman The secret of getting ahead is being kind to others, especially when the task feels too big. (#23499) Life 2021-04-23 00:27:15 0
+24214 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since nobody is watching. (#24214) Success 2021-05-22 17:16:33 0
+25126 Richard Feynman Real wisdom begins when you stop working steadily on small things while time seems to be running out. (#25126) Life 2021-06-28 15:23:20 0
+25514 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the results are slow to arrive. (#25514) Life 2021-07-13 14:25:27 0
+26444 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#26444) Life 2021-08-18 22:09:27 0
+26519 Richard Feynman It is not the mountain we conquer but sharing what you know, even if others doubt that it matters. (#26519) Wisdom 2021-08-21 08:54:17 0
+27463 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#27463) Courage 2021-09-27 23:01:04 0
+29223 Richard Feynman It is not the mountain we conquer but being kind to others, especially when the results are slow to arrive. (#29223) Friendship 2021-12-02 22:03:17 0
+30453 Richard Feynman We are what we repeatedly do, so excellence is forgiving yourself quickly, since the day has been long. (#30453) Friendship 2022-01-16 21:01:37 0
+30608 Richard Feynman The secret of getting ahead is being kind to others, especially when time seems to be running out. (#30608) Life 2022-01-21 00:34:41 0
+31371 Richard Feynman The journey of a thousand miles starts with being kind to others, especially when time seems to be running out. (#31371) Life 2022-02-18 10:52:19 0
+31397 Richard Feynman The journey of a thousand miles starts with learning something new every day, because it would be easier to stop. (#31397) Humor 2022-02-19 02:58:36 0
+33573 Richard Feynman The only way to do great work is asking better questions even when the day has been long. (#33573) Courage 2022-05-06 04:07:40 0
+34231 Richard Feynman Happiness is not something ready made, it comes from forgiving yourself quickly, since the results are slow to arrive. (#34231) Life 2022-05-29 17:19:50 0
+35004 Richard Feynman It is not the mountain we conquer but working steadily on small things while the road ahead looks uncertain. (#35004) Courage 2022-06-24 18:10:55 0
+36770 Richard Feynman It is not the mountain we conquer but asking better questions even when the road ahead looks uncertain. (#36770) Life 2022-08-22 05:04:14 0
+37046 Richard Feynman It is not the mountain we conquer but being kind to others, especially when others doubt that it matters. (#37046) Success 2022-08-31 23:10:29 0
+37642 Richard Feynman The only way to do great work is learning something new every day, because it would be easier to stop. (#37642) Wisdom 2022-09-20 03:34:53 0
+38452 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since others doubt that it matters. (#38452) Success 2022-10-16 16:47:51 0
+38488 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if it would be easier to stop. (#38488) Wisdom 2022-10-17 21:28:26 0
+38917 Richard Feynman The secret of getting ahead is being kind to others, especially when nobody is watching. (#38917) Wisdom 2022-10-31 06:40:33 0
+43161 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#43161) Success 2023-03-12 12:20:16 0
+43163 Richard Feynman The secret of getting ahead is working steadily on small things while the task feels too big. (#43163) Success 2023-03-12 01:34:36 0
+45462 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since others doubt that it matters. (#45462) Courage 2023-05-21 01:09:05 0
+45865 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#45865) Wisdom 2023-06-01 20:56:52 0
+46005 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the results are slow to arrive. (#46005) Life 2023-06-06 06:05:53 0
+47305 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when others doubt that it matters. (#47305) Love 2023-07-14 23:27:35 0
+51511 Richard Feynman The journey of a thousand miles starts with asking better questions even when the day has been long. (#51511) Life 2023-11-10 16:22:33 0
+51625 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#51625) Life 2023-11-14 08:35:28 0
+55348 Richard Feynman The journey of a thousand miles starts with getting started and refusing to quit when the results are slow to arrive. (#55348) Love 2024-02-23 02:29:25 0
+55364 Richard Feynman The only way to do great work is working steadily on small things while time seems to be running out. (#55364) Humor 2024-02-24 03:50:06 0
+56666 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the task feels too big. (#56666) Life 2024-03-30 12:54:20 0
+57654 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#57654) Life 2024-04-25 20:03:29 0
+57814 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since the task feels too big. (#57814) Education 2024-04-29 18:36:38 0
+58837 Richard Feynman Nothing great was ever achieved without listening carefully to people when it would be easier to stop. (#58837) Life 2024-05-26 00:36:37 0
+67044 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while it would be easier to stop. (#67044) Happiness 2024-12-19 04:12:28 0
+67955 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#67955) Friendship 2025-01-10 21:51:24 0
+68208 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when time seems to be running out. (#68208) Humor 2025-01-16 19:56:51 0
+71255 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#71255) Happiness 2025-03-30 14:07:59 0
+71683 Richard Feynman The only way to do great work is listening carefully to people when the road ahead looks uncertain. (#71683) Humor 2025-04-09 16:41:53 0
+71811 Richard Feynman Nothing great was ever achieved without asking better questions even when others doubt that it matters. (#71811) Courage 2025-04-12 11:32:30 0
+71961 Richard Feynman Nothing great was ever achieved without working steadily on small things while the results are slow to arrive. (#71961) Education 2025-04-16 13:26:02 0
+72696 Richard Feynman Nothing great was ever achieved without sharing what you know, even if the task feels too big. (#72696) Life 2025-05-03 13:00:40 0
+73566 Richard Feynman It is not the mountain we conquer but listening carefully to people when the task feels too big. (#73566) Life 2025-05-23 22:11:34 0
+75817 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the results are slow to arrive. (#75817) Friendship 2025-07-14 05:57:13 0
+76711 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when it would be easier to stop. (#76711) Friendship 2025-08-04 13:13:08 0
+77140 Richard Feynman The journey of a thousand miles starts with sharing what you know, even if the road ahead looks uncertain. (#77140) Humor 2025-08-14 16:28:41 0
+77582 Richard Feynman We are what we repeatedly do, so excellence is listening carefully to people when time seems to be running out. (#77582) Life 2025-08-24 01:27:49 0
+77860 Richard Feynman It is not the mountain we conquer but sharing what you know, even if time seems to be running out. (#77860) Life 2025-08-30 00:20:12 0
+78269 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since the road ahead looks uncertain. (#78269) Humor 2025-09-08 23:07:29 0
+79158 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when nobody is watching. (#79158) Humor 2025-09-28 19:27:01 0
+79630 Richard Feynman Real wisdom begins when you stop sharing what you know, even if the results are slow to arrive. (#79630) Life 2025-10-09 21:15:36 1
+79919 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the day has been long. (#79919) Humor 2025-10-15 06:36:15 0
+80541 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the task feels too big. (#80541) Courage 2025-10-29 22:36:24 0
+80936 Richard Feynman Nothing great was ever achieved without being kind to others, especially when time seems to be running out. (#80936) Leadership 2025-11-07 23:25:26 0
+81133 Richard Feynman Real wisdom begins when you stop learning something new every day, because nobody is watching. (#81133) Wisdom 2025-11-11 18:13:44 0
+81438 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#81438) Wisdom 2025-11-18 13:49:55 0
+81888 Richard Feynman Nothing great was ever achieved without learning something new every day, because the day has been long. (#81888) Education 2025-11-28 21:15:07 0
+83064 Richard Feynman Nothing great was ever achieved without learning something new every day, because the task feels too big. (#83064) Leadership 2025-12-24 11:43:23 0
+84131 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the day has been long. (#84131) Life 2026-01-16 23:03:20 0
+84475 Richard Feynman The journey of a thousand miles starts with asking better questions even when the road ahead looks uncertain. (#84475) Humor 2026-01-24 16:03:24 0
+84655 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the task feels too big. (#84655) Friendship 2026-01-28 14:54:50 0
+84658 Richard Feynman The only way to do great work is working steadily on small things while others doubt that it matters. (#84658) Happiness 2026-01-28 20:27:20 0
+84792 Richard Feynman Nothing great was ever achieved without listening carefully to people when others doubt that it matters. (#84792) Wisdom 2026-01-31 02:05:11 0
+87588 Richard Feynman We are what we repeatedly do, so excellence is learning something new every day, because the task feels too big. (#87588) Success 2026-04-01 15:07:07 0
+88648 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#88648) Life 2026-04-24 18:48:33 0
+89559 Richard Feynman The journey of a thousand miles starts with working steadily on small things while others doubt that it matters. (#89559) Success 2026-05-13 11:24:31 0
+91565 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while the task feels too big. (#91565) Wisdom 2026-06-24 16:02:48 0
+92244 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the day has been long. (#92244) Love 2026-07-08 03:07:25 0
+92476 Richard Feynman The secret of getting ahead is sharing what you know, even if others doubt that it matters. (#92476) Love 2026-07-13 13:50:48 0
+92602 Richard Feynman It is not the mountain we conquer but listening carefully to people when the results are slow to arrive. (#92602) Happiness 2026-07-16 10:04:02 0
+94866 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if others doubt that it matters. (#94866) Friendship 2026-08-31 13:29:30 0
+95316 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#95316) Humor 2026-09-10 07:01:27 0
+96341 Richard Feynman It is not the mountain we conquer but learning something new every day, because it would be easier to stop. (#96341) Love 2026-10-01 23:38:04 0
+96465 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since the task feels too big. (#96465) Education 2026-10-03 11:58:42 0
+97864 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the road ahead looks uncertain. (#97864) Happiness 2026-11-01 16:48:06 0
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 1 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+38 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when nobody is watching. (#38) Friendship 2016-03-18 13:03:28 0
+568 Richard Feynman The journey of a thousand miles starts with listening carefully to people when nobody is watching. (#568) Happiness 2016-10-28 08:38:47 0
+772 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when it would be easier to stop. (#772) Life 2016-12-17 10:58:23 0
+1431 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since it would be easier to stop. (#1431) Education 2017-04-23 08:16:49 0
+2212 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#2212) Love 2017-08-17 07:52:36 0
+2383 Richard Feynman The secret of getting ahead is asking better questions even when the results are slow to arrive. (#2383) Happiness 2017-09-09 06:10:16 0
+4780 Richard Feynman We are what we repeatedly do, so excellence is being kind to others, especially when the task feels too big. (#4780) Humor 2018-05-24 21:12:05 0
+5175 Richard Feynman Happiness is not something ready made, it comes from getting started and refusing to quit when nobody is watching. (#5175) Leadership 2018-06-28 20:13:53 0
+6063 Richard Feynman Real wisdom begins when you stop listening carefully to people when time seems to be running out. (#6063) Love 2018-09-11 09:38:28 0
+9933 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when the results are slow to arrive. (#9933) Happiness 2019-06-14 01:37:42 0
+10130 Richard Feynman The secret of getting ahead is listening carefully to people when the road ahead looks uncertain. (#10130) Life 2019-06-27 06:30:44 0
+10231 Richard Feynman The journey of a thousand miles starts with listening carefully to people when time seems to be running out. (#10231) Life 2019-07-03 07:41:10 0
+10541 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when time seems to be running out. (#10541) Life 2019-07-22 12:35:24 0
+10758 Richard Feynman The secret of getting ahead is working steadily on small things while it would be easier to stop. (#10758) Life 2019-08-04 10:50:23 0
+12253 Richard Feynman It is not the mountain we conquer but learning something new every day, because nobody is watching. (#12253) Success 2019-11-01 02:09:29 0
+12376 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#12376) Leadership 2019-11-08 17:22:31 0
+12939 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if the results are slow to arrive. (#12939) Life 2019-12-09 14:33:29 0
+14190 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the results are slow to arrive. (#14190) Education 2020-02-15 03:06:02 0
+14551 Richard Feynman Nothing great was ever achieved without forgiving yourself quickly, since the results are slow to arrive. (#14551) Life 2020-03-05 10:44:06 0
+16893 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#16893) Success 2020-07-02 23:45:52 0
+17414 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#17414) Courage 2020-07-27 07:55:05 0
+18075 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the task feels too big. (#18075) Leadership 2020-08-27 21:08:36 0
+18769 Richard Feynman The only way to do great work is getting started and refusing to quit when nobody is watching. (#18769) Life 2020-09-28 17:08:23 0
+19881 Richard Feynman The secret of getting ahead is learning something new every day, because others doubt that it matters. (#19881) Success 2020-11-18 22:22:21 0
+20614 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#20614) Life 2020-12-21 10:01:33 0
+21539 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#21539) Courage 2021-01-30 01:55:18 0
+23499 Richard Feynman The secret of getting ahead is being kind to others, especially when the task feels too big. (#23499) Life 2021-04-23 00:27:15 0
+24214 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since nobody is watching. (#24214) Success 2021-05-22 17:16:33 0
+25126 Richard Feynman Real wisdom begins when you stop working steadily on small things while time seems to be running out. (#25126) Life 2021-06-28 15:23:20 0
+25514 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the results are slow to arrive. (#25514) Life 2021-07-13 14:25:27 0
+26444 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#26444) Life 2021-08-18 22:09:27 0
+26519 Richard Feynman It is not the mountain we conquer but sharing what you know, even if others doubt that it matters. (#26519) Wisdom 2021-08-21 08:54:17 0
+27463 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#27463) Courage 2021-09-27 23:01:04 0
+29223 Richard Feynman It is not the mountain we conquer but being kind to others, especially when the results are slow to arrive. (#29223) Friendship 2021-12-02 22:03:17 0
+30453 Richard Feynman We are what we repeatedly do, so excellence is forgiving yourself quickly, since the day has been long. (#30453) Friendship 2022-01-16 21:01:37 0
+30608 Richard Feynman The secret of getting ahead is being kind to others, especially when time seems to be running out. (#30608) Life 2022-01-21 00:34:41 0
+31371 Richard Feynman The journey of a thousand miles starts with being kind to others, especially when time seems to be running out. (#31371) Life 2022-02-18 10:52:19 0
+31397 Richard Feynman The journey of a thousand miles starts with learning something new every day, because it would be easier to stop. (#31397) Humor 2022-02-19 02:58:36 0
+33573 Richard Feynman The only way to do great work is asking better questions even when the day has been long. (#33573) Courage 2022-05-06 04:07:40 0
+34231 Richard Feynman Happiness is not something ready made, it comes from forgiving yourself quickly, since the results are slow to arrive. (#34231) Life 2022-05-29 17:19:50 0
+35004 Richard Feynman It is not the mountain we conquer but working steadily on small things while the road ahead looks uncertain. (#35004) Courage 2022-06-24 18:10:55 0
+36770 Richard Feynman It is not the mountain we conquer but asking better questions even when the road ahead looks uncertain. (#36770) Life 2022-08-22 05:04:14 0
+37046 Richard Feynman It is not the mountain we conquer but being kind to others, especially when others doubt that it matters. (#37046) Success 2022-08-31 23:10:29 0
+37642 Richard Feynman The only way to do great work is learning something new every day, because it would be easier to stop. (#37642) Wisdom 2022-09-20 03:34:53 0
+38452 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since others doubt that it matters. (#38452) Success 2022-10-16 16:47:51 0
+38488 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if it would be easier to stop. (#38488) Wisdom 2022-10-17 21:28:26 0
+38917 Richard Feynman The secret of getting ahead is being kind to others, especially when nobody is watching. (#38917) Wisdom 2022-10-31 06:40:33 0
+43161 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#43161) Success 2023-03-12 12:20:16 0
+43163 Richard Feynman The secret of getting ahead is working steadily on small things while the task feels too big. (#43163) Success 2023-03-12 01:34:36 0
+45462 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since others doubt that it matters. (#45462) Courage 2023-05-21 01:09:05 0
+45865 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#45865) Wisdom 2023-06-01 20:56:52 0
+46005 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the results are slow to arrive. (#46005) Life 2023-06-06 06:05:53 0
+47305 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when others doubt that it matters. (#47305) Love 2023-07-14 23:27:35 0
+51511 Richard Feynman The journey of a thousand miles starts with asking better questions even when the day has been long. (#51511) Life 2023-11-10 16:22:33 0
+51625 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#51625) Life 2023-11-14 08:35:28 0
+55348 Richard Feynman The journey of a thousand miles starts with getting started and refusing to quit when the results are slow to arrive. (#55348) Love 2024-02-23 02:29:25 0
+55364 Richard Feynman The only way to do great work is working steadily on small things while time seems to be running out. (#55364) Humor 2024-02-24 03:50:06 0
+56666 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the task feels too big. (#56666) Life 2024-03-30 12:54:20 0
+57654 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#57654) Life 2024-04-25 20:03:29 0
+57814 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since the task feels too big. (#57814) Education 2024-04-29 18:36:38 0
+58837 Richard Feynman Nothing great was ever achieved without listening carefully to people when it would be easier to stop. (#58837) Life 2024-05-26 00:36:37 0
+67044 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while it would be easier to stop. (#67044) Happiness 2024-12-19 04:12:28 0
+67955 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#67955) Friendship 2025-01-10 21:51:24 0
+68208 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when time seems to be running out. (#68208) Humor 2025-01-16 19:56:51 0
+71255 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#71255) Happiness 2025-03-30 14:07:59 0
+71683 Richard Feynman The only way to do great work is listening carefully to people when the road ahead looks uncertain. (#71683) Humor 2025-04-09 16:41:53 0
+71811 Richard Feynman Nothing great was ever achieved without asking better questions even when others doubt that it matters. (#71811) Courage 2025-04-12 11:32:30 0
+71961 Richard Feynman Nothing great was ever achieved without working steadily on small things while the results are slow to arrive. (#71961) Education 2025-04-16 13:26:02 0
+72696 Richard Feynman Nothing great was ever achieved without sharing what you know, even if the task feels too big. (#72696) Life 2025-05-03 13:00:40 0
+73566 Richard Feynman It is not the mountain we conquer but listening carefully to people when the task feels too big. (#73566) Life 2025-05-23 22:11:34 0
+75817 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the results are slow to arrive. (#75817) Friendship 2025-07-14 05:57:13 0
+76711 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when it would be easier to stop. (#76711) Friendship 2025-08-04 13:13:08 0
+77140 Richard Feynman The journey of a thousand miles starts with sharing what you know, even if the road ahead looks uncertain. (#77140) Humor 2025-08-14 16:28:41 0
+77582 Richard Feynman We are what we repeatedly do, so excellence is listening carefully to people when time seems to be running out. (#77582) Life 2025-08-24 01:27:49 0
+77860 Richard Feynman It is not the mountain we conquer but sharing what you know, even if time seems to be running out. (#77860) Life 2025-08-30 00:20:12 0
+78269 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since the road ahead looks uncertain. (#78269) Humor 2025-09-08 23:07:29 0
+79158 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when nobody is watching. (#79158) Humor 2025-09-28 19:27:01 0
+79630 Richard Feynman Real wisdom begins when you stop sharing what you know, even if the results are slow to arrive. (#79630) Life 2025-10-09 21:15:36 1
+79919 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the day has been long. (#79919) Humor 2025-10-15 06:36:15 0
+80541 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the task feels too big. (#80541) Courage 2025-10-29 22:36:24 0
+80936 Richard Feynman Nothing great was ever achieved without being kind to others, especially when time seems to be running out. (#80936) Leadership 2025-11-07 23:25:26 0
+81133 Richard Feynman Real wisdom begins when you stop learning something new every day, because nobody is watching. (#81133) Wisdom 2025-11-11 18:13:44 0
+81438 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#81438) Wisdom 2025-11-18 13:49:55 0
+81888 Richard Feynman Nothing great was ever achieved without learning something new every day, because the day has been long. (#81888) Education 2025-11-28 21:15:07 0
+83064 Richard Feynman Nothing great was ever achieved without learning something new every day, because the task feels too big. (#83064) Leadership 2025-12-24 11:43:23 0
+84131 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the day has been long. (#84131) Life 2026-01-16 23:03:20 0
+84475 Richard Feynman The journey of a thousand miles starts with asking better questions even when the road ahead looks uncertain. (#84475) Humor 2026-01-24 16:03:24 0
+84655 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the task feels too big. (#84655) Friendship 2026-01-28 14:54:50 0
+84658 Richard Feynman The only way to do great work is working steadily on small things while others doubt that it matters. (#84658) Happiness 2026-01-28 20:27:20 0
+84792 Richard Feynman Nothing great was ever achieved without listening carefully to people when others doubt that it matters. (#84792) Wisdom 2026-01-31 02:05:11 0
+87588 Richard Feynman We are what we repeatedly do, so excellence is learning something new every day, because the task feels too big. (#87588) Success 2026-04-01 15:07:07 0
+88648 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#88648) Life 2026-04-24 18:48:33 0
+89559 Richard Feynman The journey of a thousand miles starts with working steadily on small things while others doubt that it matters. (#89559) Success 2026-05-13 11:24:31 0
+91565 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while the task feels too big. (#91565) Wisdom 2026-06-24 16:02:48 0
+92244 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the day has been long. (#92244) Love 2026-07-08 03:07:25 0
+92476 Richard Feynman The secret of getting ahead is sharing what you know, even if others doubt that it matters. (#92476) Love 2026-07-13 13:50:48 0
+92602 Richard Feynman It is not the mountain we conquer but listening carefully to people when the results are slow to arrive. (#92602) Happiness 2026-07-16 10:04:02 0
+94866 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if others doubt that it matters. (#94866) Friendship 2026-08-31 13:29:30 0
+95316 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#95316) Humor 2026-09-10 07:01:27 0
+96341 Richard Feynman It is not the mountain we conquer but learning something new every day, because it would be easier to stop. (#96341) Love 2026-10-01 23:38:04 0
+96465 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since the task feels too big. (#96465) Education 2026-10-03 11:58:42 0
+97864 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the road ahead looks uncertain. (#97864) Happiness 2026-11-01 16:48:06 0
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+38 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when nobody is watching. (#38) Friendship 2016-03-18 13:03:28 0
+568 Richard Feynman The journey of a thousand miles starts with listening carefully to people when nobody is watching. (#568) Happiness 2016-10-28 08:38:47 0
+772 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when it would be easier to stop. (#772) Life 2016-12-17 10:58:23 0
+1431 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since it would be easier to stop. (#1431) Education 2017-04-23 08:16:49 0
+2212 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#2212) Love 2017-08-17 07:52:36 0
+2383 Richard Feynman The secret of getting ahead is asking better questions even when the results are slow to arrive. (#2383) Happiness 2017-09-09 06:10:16 0
+4780 Richard Feynman We are what we repeatedly do, so excellence is being kind to others, especially when the task feels too big. (#4780) Humor 2018-05-24 21:12:05 0
+5175 Richard Feynman Happiness is not something ready made, it comes from getting started and refusing to quit when nobody is watching. (#5175) Leadership 2018-06-28 20:13:53 0
+6063 Richard Feynman Real wisdom begins when you stop listening carefully to people when time seems to be running out. (#6063) Love 2018-09-11 09:38:28 0
+9933 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when the results are slow to arrive. (#9933) Happiness 2019-06-14 01:37:42 0
+10130 Richard Feynman The secret of getting ahead is listening carefully to people when the road ahead looks uncertain. (#10130) Life 2019-06-27 06:30:44 0
+10231 Richard Feynman The journey of a thousand miles starts with listening carefully to people when time seems to be running out. (#10231) Life 2019-07-03 07:41:10 0
+10541 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when time seems to be running out. (#10541) Life 2019-07-22 12:35:24 0
+10758 Richard Feynman The secret of getting ahead is working steadily on small things while it would be easier to stop. (#10758) Life 2019-08-04 10:50:23 0
+12253 Richard Feynman It is not the mountain we conquer but learning something new every day, because nobody is watching. (#12253) Success 2019-11-01 02:09:29 0
+12376 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#12376) Leadership 2019-11-08 17:22:31 0
+12939 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if the results are slow to arrive. (#12939) Life 2019-12-09 14:33:29 0
+14190 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the results are slow to arrive. (#14190) Education 2020-02-15 03:06:02 0
+14551 Richard Feynman Nothing great was ever achieved without forgiving yourself quickly, since the results are slow to arrive. (#14551) Life 2020-03-05 10:44:06 0
+16893 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#16893) Success 2020-07-02 23:45:52 0
+17414 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#17414) Courage 2020-07-27 07:55:05 0
+18075 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the task feels too big. (#18075) Leadership 2020-08-27 21:08:36 0
+18769 Richard Feynman The only way to do great work is getting started and refusing to quit when nobody is watching. (#18769) Life 2020-09-28 17:08:23 0
+19881 Richard Feynman The secret of getting ahead is learning something new every day, because others doubt that it matters. (#19881) Success 2020-11-18 22:22:21 0
+20614 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#20614) Life 2020-12-21 10:01:33 0
+21539 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#21539) Courage 2021-01-30 01:55:18 0
+23499 Richard Feynman The secret of getting ahead is being kind to others, especially when the task feels too big. (#23499) Life 2021-04-23 00:27:15 0
+24214 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since nobody is watching. (#24214) Success 2021-05-22 17:16:33 0
+25126 Richard Feynman Real wisdom begins when you stop working steadily on small things while time seems to be running out. (#25126) Life 2021-06-28 15:23:20 0
+25514 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the results are slow to arrive. (#25514) Life 2021-07-13 14:25:27 0
+26444 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#26444) Life 2021-08-18 22:09:27 0
+26519 Richard Feynman It is not the mountain we conquer but sharing what you know, even if others doubt that it matters. (#26519) Wisdom 2021-08-21 08:54:17 0
+27463 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#27463) Courage 2021-09-27 23:01:04 0
+29223 Richard Feynman It is not the mountain we conquer but being kind to others, especially when the results are slow to arrive. (#29223) Friendship 2021-12-02 22:03:17 0
+30453 Richard Feynman We are what we repeatedly do, so excellence is forgiving yourself quickly, since the day has been long. (#30453) Friendship 2022-01-16 21:01:37 0
+30608 Richard Feynman The secret of getting ahead is being kind to others, especially when time seems to be running out. (#30608) Life 2022-01-21 00:34:41 0
+31371 Richard Feynman The journey of a thousand miles starts with being kind to others, especially when time seems to be running out. (#31371) Life 2022-02-18 10:52:19 0
+31397 Richard Feynman The journey of a thousand miles starts with learning something new every day, because it would be easier to stop. (#31397) Humor 2022-02-19 02:58:36 0
+33573 Richard Feynman The only way to do great work is asking better questions even when the day has been long. (#33573) Courage 2022-05-06 04:07:40 0
+34231 Richard Feynman Happiness is not something ready made, it comes from forgiving yourself quickly, since the results are slow to arrive. (#34231) Life 2022-05-29 17:19:50 0
+35004 Richard Feynman It is not the mountain we conquer but working steadily on small things while the road ahead looks uncertain. (#35004) Courage 2022-06-24 18:10:55 0
+36770 Richard Feynman It is not the mountain we conquer but asking better questions even when the road ahead looks uncertain. (#36770) Life 2022-08-22 05:04:14 0
+37046 Richard Feynman It is not the mountain we conquer but being kind to others, especially when others doubt that it matters. (#37046) Success 2022-08-31 23:10:29 0
+37642 Richard Feynman The only way to do great work is learning something new every day, because it would be easier to stop. (#37642) Wisdom 2022-09-20 03:34:53 0
+38452 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since others doubt that it matters. (#38452) Success 2022-10-16 16:47:51 0
+38488 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if it would be easier to stop. (#38488) Wisdom 2022-10-17 21:28:26 0
+38917 Richard Feynman The secret of getting ahead is being kind to others, especially when nobody is watching. (#38917) Wisdom 2022-10-31 06:40:33 0
+43161 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#43161) Success 2023-03-12 12:20:16 0
+43163 Richard Feynman The secret of getting ahead is working steadily on small things while the task feels too big. (#43163) Success 2023-03-12 01:34:36 0
+45462 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since others doubt that it matters. (#45462) Courage 2023-05-21 01:09:05 0
+45865 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#45865) Wisdom 2023-06-01 20:56:52 0
+46005 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the results are slow to arrive. (#46005) Life 2023-06-06 06:05:53 0
+47305 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when others doubt that it matters. (#47305) Love 2023-07-14 23:27:35 0
+51511 Richard Feynman The journey of a thousand miles starts with asking better questions even when the day has been long. (#51511) Life 2023-11-10 16:22:33 0
+51625 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#51625) Life 2023-11-14 08:35:28 0
+55348 Richard Feynman The journey of a thousand miles starts with getting started and refusing to quit when the results are slow to arrive. (#55348) Love 2024-02-23 02:29:25 0
+55364 Richard Feynman The only way to do great work is working steadily on small things while time seems to be running out. (#55364) Humor 2024-02-24 03:50:06 0
+56666 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the task feels too big. (#56666) Life 2024-03-30 12:54:20 0
+57654 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#57654) Life 2024-04-25 20:03:29 0
+57814 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since the task feels too big. (#57814) Education 2024-04-29 18:36:38 0
+58837 Richard Feynman Nothing great was ever achieved without listening carefully to people when it would be easier to stop. (#58837) Life 2024-05-26 00:36:37 0
+67044 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while it would be easier to stop. (#67044) Happiness 2024-12-19 04:12:28 0
+67955 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#67955) Friendship 2025-01-10 21:51:24 0
+68208 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when time seems to be running out. (#68208) Humor 2025-01-16 19:56:51 0
+71255 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#71255) Happiness 2025-03-30 14:07:59 0
+71683 Richard Feynman The only way to do great work is listening carefully to people when the road ahead looks uncertain. (#71683) Humor 2025-04-09 16:41:53 0
+71811 Richard Feynman Nothing great was ever achieved without asking better questions even when others doubt that it matters. (#71811) Courage 2025-04-12 11:32:30 0
+71961 Richard Feynman Nothing great was ever achieved without working steadily on small things while the results are slow to arrive. (#71961) Education 2025-04-16 13:26:02 0
+72696 Richard Feynman Nothing great was ever achieved without sharing what you know, even if the task feels too big. (#72696) Life 2025-05-03 13:00:40 0
+73566 Richard Feynman It is not the mountain we conquer but listening carefully to people when the task feels too big. (#73566) Life 2025-05-23 22:11:34 0
+75817 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the results are slow to arrive. (#75817) Friendship 2025-07-14 05:57:13 0
+76711 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when it would be easier to stop. (#76711) Friendship 2025-08-04 13:13:08 0
+77140 Richard Feynman The journey of a thousand miles starts with sharing what you know, even if the road ahead looks uncertain. (#77140) Humor 2025-08-14 16:28:41 0
+77582 Richard Feynman We are what we repeatedly do, so excellence is listening carefully to people when time seems to be running out. (#77582) Life 2025-08-24 01:27:49 0
+77860 Richard Feynman It is not the mountain we conquer but sharing what you know, even if time seems to be running out. (#77860) Life 2025-08-30 00:20:12 0
+78269 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since the road ahead looks uncertain. (#78269) Humor 2025-09-08 23:07:29 0
+79158 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when nobody is watching. (#79158) Humor 2025-09-28 19:27:01 0
+79630 Richard Feynman Real wisdom begins when you stop sharing what you know, even if the results are slow to arrive. (#79630) Life 2025-10-09 21:15:36 1
+79919 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the day has been long. (#79919) Humor 2025-10-15 06:36:15 0
+80541 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the task feels too big. (#80541) Courage 2025-10-29 22:36:24 0
+80936 Richard Feynman Nothing great was ever achieved without being kind to others, especially when time seems to be running out. (#80936) Leadership 2025-11-07 23:25:26 0
+81133 Richard Feynman Real wisdom begins when you stop learning something new every day, because nobody is watching. (#81133) Wisdom 2025-11-11 18:13:44 0
+81438 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#81438) Wisdom 2025-11-18 13:49:55 0
+81888 Richard Feynman Nothing great was ever achieved without learning something new every day, because the day has been long. (#81888) Education 2025-11-28 21:15:07 0
+83064 Richard Feynman Nothing great was ever achieved without learning something new every day, because the task feels too big. (#83064) Leadership 2025-12-24 11:43:23 0
+84131 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the day has been long. (#84131) Life 2026-01-16 23:03:20 0
+84475 Richard Feynman The journey of a thousand miles starts with asking better questions even when the road ahead looks uncertain. (#84475) Humor 2026-01-24 16:03:24 0
+84655 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the task feels too big. (#84655) Friendship 2026-01-28 14:54:50 0
+84658 Richard Feynman The only way to do great work is working steadily on small things while others doubt that it matters. (#84658) Happiness 2026-01-28 20:27:20 0
+84792 Richard Feynman Nothing great was ever achieved without listening carefully to people when others doubt that it matters. (#84792) Wisdom 2026-01-31 02:05:11 0
+87588 Richard Feynman We are what we repeatedly do, so excellence is learning something new every day, because the task feels too big. (#87588) Success 2026-04-01 15:07:07 0
+88648 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#88648) Life 2026-04-24 18:48:33 0
+89559 Richard Feynman The journey of a thousand miles starts with working steadily on small things while others doubt that it matters. (#89559) Success 2026-05-13 11:24:31 0
+91565 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while the task feels too big. (#91565) Wisdom 2026-06-24 16:02:48 0
+92244 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the day has been long. (#92244) Love 2026-07-08 03:07:25 0
+92476 Richard Feynman The secret of getting ahead is sharing what you know, even if others doubt that it matters. (#92476) Love 2026-07-13 13:50:48 0
+92602 Richard Feynman It is not the mountain we conquer but listening carefully to people when the results are slow to arrive. (#92602) Happiness 2026-07-16 10:04:02 0
+94866 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if others doubt that it matters. (#94866) Friendship 2026-08-31 13:29:30 0
+95316 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#95316) Humor 2026-09-10 07:01:27 0
+96341 Richard Feynman It is not the mountain we conquer but learning something new every day, because it would be easier to stop. (#96341) Love 2026-10-01 23:38:04 0
+96465 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since the task feels too big. (#96465) Education 2026-10-03 11:58:42 0
+97864 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the road ahead looks uncertain. (#97864) Happiness 2026-11-01 16:48:06 0
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+38 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when nobody is watching. (#38) Friendship 2016-03-18 13:03:28 0
+568 Richard Feynman The journey of a thousand miles starts with listening carefully to people when nobody is watching. (#568) Happiness 2016-10-28 08:38:47 0
+772 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when it would be easier to stop. (#772) Life 2016-12-17 10:58:23 0
+1431 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since it would be easier to stop. (#1431) Education 2017-04-23 08:16:49 0
+2212 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#2212) Love 2017-08-17 07:52:36 0
+2383 Richard Feynman The secret of getting ahead is asking better questions even when the results are slow to arrive. (#2383) Happiness 2017-09-09 06:10:16 0
+4780 Richard Feynman We are what we repeatedly do, so excellence is being kind to others, especially when the task feels too big. (#4780) Humor 2018-05-24 21:12:05 0
+5175 Richard Feynman Happiness is not something ready made, it comes from getting started and refusing to quit when nobody is watching. (#5175) Leadership 2018-06-28 20:13:53 0
+6063 Richard Feynman Real wisdom begins when you stop listening carefully to people when time seems to be running out. (#6063) Love 2018-09-11 09:38:28 0
+9933 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when the results are slow to arrive. (#9933) Happiness 2019-06-14 01:37:42 0
+10130 Richard Feynman The secret of getting ahead is listening carefully to people when the road ahead looks uncertain. (#10130) Life 2019-06-27 06:30:44 0
+10231 Richard Feynman The journey of a thousand miles starts with listening carefully to people when time seems to be running out. (#10231) Life 2019-07-03 07:41:10 0
+10541 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when time seems to be running out. (#10541) Life 2019-07-22 12:35:24 0
+10758 Richard Feynman The secret of getting ahead is working steadily on small things while it would be easier to stop. (#10758) Life 2019-08-04 10:50:23 0
+12253 Richard Feynman It is not the mountain we conquer but learning something new every day, because nobody is watching. (#12253) Success 2019-11-01 02:09:29 0
+12376 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#12376) Leadership 2019-11-08 17:22:31 0
+12939 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if the results are slow to arrive. (#12939) Life 2019-12-09 14:33:29 0
+14190 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the results are slow to arrive. (#14190) Education 2020-02-15 03:06:02 0
+14551 Richard Feynman Nothing great was ever achieved without forgiving yourself quickly, since the results are slow to arrive. (#14551) Life 2020-03-05 10:44:06 0
+16893 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#16893) Success 2020-07-02 23:45:52 0
+17414 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#17414) Courage 2020-07-27 07:55:05 0
+18075 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the task feels too big. (#18075) Leadership 2020-08-27 21:08:36 0
+18769 Richard Feynman The only way to do great work is getting started and refusing to quit when nobody is watching. (#18769) Life 2020-09-28 17:08:23 0
+19881 Richard Feynman The secret of getting ahead is learning something new every day, because others doubt that it matters. (#19881) Success 2020-11-18 22:22:21 0
+20614 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#20614) Life 2020-12-21 10:01:33 0
+21539 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#21539) Courage 2021-01-30 01:55:18 0
+23499 Richard Feynman The secret of getting ahead is being kind to others, especially when the task feels too big. (#23499) Life 2021-04-23 00:27:15 0
+24214 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since nobody is watching. (#24214) Success 2021-05-22 17:16:33 0
+25126 Richard Feynman Real wisdom begins when you stop working steadily on small things while time seems to be running out. (#25126) Life 2021-06-28 15:23:20 0
+25514 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the results are slow to arrive. (#25514) Life 2021-07-13 14:25:27 0
+26444 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#26444) Life 2021-08-18 22:09:27 0
+26519 Richard Feynman It is not the mountain we conquer but sharing what you know, even if others doubt that it matters. (#26519) Wisdom 2021-08-21 08:54:17 0
+27463 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#27463) Courage 2021-09-27 23:01:04 0
+29223 Richard Feynman It is not the mountain we conquer but being kind to others, especially when the results are slow to arrive. (#29223) Friendship 2021-12-02 22:03:17 0
+30453 Richard Feynman We are what we repeatedly do, so excellence is forgiving yourself quickly, since the day has been long. (#30453) Friendship 2022-01-16 21:01:37 0
+30608 Richard Feynman The secret of getting ahead is being kind to others, especially when time seems to be running out. (#30608) Life 2022-01-21 00:34:41 0
+31371 Richard Feynman The journey of a thousand miles starts with being kind to others, especially when time seems to be running out. (#31371) Life 2022-02-18 10:52:19 0
+31397 Richard Feynman The journey of a thousand miles starts with learning something new every day, because it would be easier to stop. (#31397) Humor 2022-02-19 02:58:36 0
+33573 Richard Feynman The only way to do great work is asking better questions even when the day has been long. (#33573) Courage 2022-05-06 04:07:40 0
+34231 Richard Feynman Happiness is not something ready made, it comes from forgiving yourself quickly, since the results are slow to arrive. (#34231) Life 2022-05-29 17:19:50 0
+35004 Richard Feynman It is not the mountain we conquer but working steadily on small things while the road ahead looks uncertain. (#35004) Courage 2022-06-24 18:10:55 0
+36770 Richard Feynman It is not the mountain we conquer but asking better questions even when the road ahead looks uncertain. (#36770) Life 2022-08-22 05:04:14 0
+37046 Richard Feynman It is not the mountain we conquer but being kind to others, especially when others doubt that it matters. (#37046) Success 2022-08-31 23:10:29 0
+37642 Richard Feynman The only way to do great work is learning something new every day, because it would be easier to stop. (#37642) Wisdom 2022-09-20 03:34:53 0
+38452 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since others doubt that it matters. (#38452) Success 2022-10-16 16:47:51 0
+38488 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if it would be easier to stop. (#38488) Wisdom 2022-10-17 21:28:26 0
+38917 Richard Feynman The secret of getting ahead is being kind to others, especially when nobody is watching. (#38917) Wisdom 2022-10-31 06:40:33 0
+43161 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#43161) Success 2023-03-12 12:20:16 0
+43163 Richard Feynman The secret of getting ahead is working steadily on small things while the task feels too big. (#43163) Success 2023-03-12 01:34:36 0
+45462 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since others doubt that it matters. (#45462) Courage 2023-05-21 01:09:05 0
+45865 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#45865) Wisdom 2023-06-01 20:56:52 0
+46005 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the results are slow to arrive. (#46005) Life 2023-06-06 06:05:53 0
+47305 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when others doubt that it matters. (#47305) Love 2023-07-14 23:27:35 0
+51511 Richard Feynman The journey of a thousand miles starts with asking better questions even when the day has been long. (#51511) Life 2023-11-10 16:22:33 0
+51625 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#51625) Life 2023-11-14 08:35:28 0
+55348 Richard Feynman The journey of a thousand miles starts with getting started and refusing to quit when the results are slow to arrive. (#55348) Love 2024-02-23 02:29:25 0
+55364 Richard Feynman The only way to do great work is working steadily on small things while time seems to be running out. (#55364) Humor 2024-02-24 03:50:06 0
+56666 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the task feels too big. (#56666) Life 2024-03-30 12:54:20 0
+57654 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#57654) Life 2024-04-25 20:03:29 0
+57814 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since the task feels too big. (#57814) Education 2024-04-29 18:36:38 0
+58837 Richard Feynman Nothing great was ever achieved without listening carefully to people when it would be easier to stop. (#58837) Life 2024-05-26 00:36:37 0
+67044 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while it would be easier to stop. (#67044) Happiness 2024-12-19 04:12:28 0
+67955 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#67955) Friendship 2025-01-10 21:51:24 0
+68208 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when time seems to be running out. (#68208) Humor 2025-01-16 19:56:51 0
+71255 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#71255) Happiness 2025-03-30 14:07:59 0
+71683 Richard Feynman The only way to do great work is listening carefully to people when the road ahead looks uncertain. (#71683) Humor 2025-04-09 16:41:53 0
+71811 Richard Feynman Nothing great was ever achieved without asking better questions even when others doubt that it matters. (#71811) Courage 2025-04-12 11:32:30 0
+71961 Richard Feynman Nothing great was ever achieved without working steadily on small things while the results are slow to arrive. (#71961) Education 2025-04-16 13:26:02 0
+72696 Richard Feynman Nothing great was ever achieved without sharing what you know, even if the task feels too big. (#72696) Life 2025-05-03 13:00:40 0
+73566 Richard Feynman It is not the mountain we conquer but listening carefully to people when the task feels too big. (#73566) Life 2025-05-23 22:11:34 0
+75817 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the results are slow to arrive. (#75817) Friendship 2025-07-14 05:57:13 0
+76711 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when it would be easier to stop. (#76711) Friendship 2025-08-04 13:13:08 0
+77140 Richard Feynman The journey of a thousand miles starts with sharing what you know, even if the road ahead looks uncertain. (#77140) Humor 2025-08-14 16:28:41 0
+77582 Richard Feynman We are what we repeatedly do, so excellence is listening carefully to people when time seems to be running out. (#77582) Life 2025-08-24 01:27:49 0
+77860 Richard Feynman It is not the mountain we conquer but sharing what you know, even if time seems to be running out. (#77860) Life 2025-08-30 00:20:12 0
+78269 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since the road ahead looks uncertain. (#78269) Humor 2025-09-08 23:07:29 0
+79158 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when nobody is watching. (#79158) Humor 2025-09-28 19:27:01 0
+79630 Richard Feynman Real wisdom begins when you stop sharing what you know, even if the results are slow to arrive. (#79630) Life 2025-10-09 21:15:36 1
+79919 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the day has been long. (#79919) Humor 2025-10-15 06:36:15 0
+80541 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the task feels too big. (#80541) Courage 2025-10-29 22:36:24 0
+80936 Richard Feynman Nothing great was ever achieved without being kind to others, especially when time seems to be running out. (#80936) Leadership 2025-11-07 23:25:26 0
+81133 Richard Feynman Real wisdom begins when you stop learning something new every day, because nobody is watching. (#81133) Wisdom 2025-11-11 18:13:44 0
+81438 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#81438) Wisdom 2025-11-18 13:49:55 0
+81888 Richard Feynman Nothing great was ever achieved without learning something new every day, because the day has been long. (#81888) Education 2025-11-28 21:15:07 0
+83064 Richard Feynman Nothing great was ever achieved without learning something new every day, because the task feels too big. (#83064) Leadership 2025-12-24 11:43:23 0
+84131 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the day has been long. (#84131) Life 2026-01-16 23:03:20 0
+84475 Richard Feynman The journey of a thousand miles starts with asking better questions even when the road ahead looks uncertain. (#84475) Humor 2026-01-24 16:03:24 0
+84655 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the task feels too big. (#84655) Friendship 2026-01-28 14:54:50 0
+84658 Richard Feynman The only way to do great work is working steadily on small things while others doubt that it matters. (#84658) Happiness 2026-01-28 20:27:20 0
+84792 Richard Feynman Nothing great was ever achieved without listening carefully to people when others doubt that it matters. (#84792) Wisdom 2026-01-31 02:05:11 0
+87588 Richard Feynman We are what we repeatedly do, so excellence is learning something new every day, because the task feels too big. (#87588) Success 2026-04-01 15:07:07 0
+88648 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#88648) Life 2026-04-24 18:48:33 0
+89559 Richard Feynman The journey of a thousand miles starts with working steadily on small things while others doubt that it matters. (#89559) Success 2026-05-13 11:24:31 0
+91565 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while the task feels too big. (#91565) Wisdom 2026-06-24 16:02:48 0
+92244 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the day has been long. (#92244) Love 2026-07-08 03:07:25 0
+92476 Richard Feynman The secret of getting ahead is sharing what you know, even if others doubt that it matters. (#92476) Love 2026-07-13 13:50:48 0
+92602 Richard Feynman It is not the mountain we conquer but listening carefully to people when the results are slow to arrive. (#92602) Happiness 2026-07-16 10:04:02 0
+94866 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if others doubt that it matters. (#94866) Friendship 2026-08-31 13:29:30 0
+95316 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#95316) Humor 2026-09-10 07:01:27 0
+96341 Richard Feynman It is not the mountain we conquer but learning something new every day, because it would be easier to stop. (#96341) Love 2026-10-01 23:38:04 0
+96465 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since the task feels too big. (#96465) Education 2026-10-03 11:58:42 0
+97864 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the road ahead looks uncertain. (#97864) Happiness 2026-11-01 16:48:06 0
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+38 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when nobody is watching. (#38) Friendship 2016-03-18 13:03:28 0
+568 Richard Feynman The journey of a thousand miles starts with listening carefully to people when nobody is watching. (#568) Happiness 2016-10-28 08:38:47 0
+772 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when it would be easier to stop. (#772) Life 2016-12-17 10:58:23 0
+1431 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since it would be easier to stop. (#1431) Education 2017-04-23 08:16:49 0
+2212 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#2212) Love 2017-08-17 07:52:36 0
+2383 Richard Feynman The secret of getting ahead is asking better questions even when the results are slow to arrive. (#2383) Happiness 2017-09-09 06:10:16 0
+4780 Richard Feynman We are what we repeatedly do, so excellence is being kind to others, especially when the task feels too big. (#4780) Humor 2018-05-24 21:12:05 0
+5175 Richard Feynman Happiness is not something ready made, it comes from getting started and refusing to quit when nobody is watching. (#5175) Leadership 2018-06-28 20:13:53 0
+6063 Richard Feynman Real wisdom begins when you stop listening carefully to people when time seems to be running out. (#6063) Love 2018-09-11 09:38:28 0
+9933 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when the results are slow to arrive. (#9933) Happiness 2019-06-14 01:37:42 0
+10130 Richard Feynman The secret of getting ahead is listening carefully to people when the road ahead looks uncertain. (#10130) Life 2019-06-27 06:30:44 0
+10231 Richard Feynman The journey of a thousand miles starts with listening carefully to people when time seems to be running out. (#10231) Life 2019-07-03 07:41:10 0
+10541 Richard Feynman We are what we repeatedly do, so excellence is asking better questions even when time seems to be running out. (#10541) Life 2019-07-22 12:35:24 0
+10758 Richard Feynman The secret of getting ahead is working steadily on small things while it would be easier to stop. (#10758) Life 2019-08-04 10:50:23 0
+12253 Richard Feynman It is not the mountain we conquer but learning something new every day, because nobody is watching. (#12253) Success 2019-11-01 02:09:29 0
+12376 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#12376) Leadership 2019-11-08 17:22:31 0
+12939 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if the results are slow to arrive. (#12939) Life 2019-12-09 14:33:29 0
+14190 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the results are slow to arrive. (#14190) Education 2020-02-15 03:06:02 0
+14551 Richard Feynman Nothing great was ever achieved without forgiving yourself quickly, since the results are slow to arrive. (#14551) Life 2020-03-05 10:44:06 0
+16893 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#16893) Success 2020-07-02 23:45:52 0
+17414 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#17414) Courage 2020-07-27 07:55:05 0
+18075 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the task feels too big. (#18075) Leadership 2020-08-27 21:08:36 0
+18769 Richard Feynman The only way to do great work is getting started and refusing to quit when nobody is watching. (#18769) Life 2020-09-28 17:08:23 0
+19881 Richard Feynman The secret of getting ahead is learning something new every day, because others doubt that it matters. (#19881) Success 2020-11-18 22:22:21 0
+20614 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#20614) Life 2020-12-21 10:01:33 0
+21539 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#21539) Courage 2021-01-30 01:55:18 0
+23499 Richard Feynman The secret of getting ahead is being kind to others, especially when the task feels too big. (#23499) Life 2021-04-23 00:27:15 0
+24214 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since nobody is watching. (#24214) Success 2021-05-22 17:16:33 0
+25126 Richard Feynman Real wisdom begins when you stop working steadily on small things while time seems to be running out. (#25126) Life 2021-06-28 15:23:20 0
+25514 Richard Feynman Happiness is not something ready made, it comes from listening carefully to people when the results are slow to arrive. (#25514) Life 2021-07-13 14:25:27 0
+26444 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#26444) Life 2021-08-18 22:09:27 0
+26519 Richard Feynman It is not the mountain we conquer but sharing what you know, even if others doubt that it matters. (#26519) Wisdom 2021-08-21 08:54:17 0
+27463 Richard Feynman The journey of a thousand miles starts with forgiving yourself quickly, since the day has been long. (#27463) Courage 2021-09-27 23:01:04 0
+29223 Richard Feynman It is not the mountain we conquer but being kind to others, especially when the results are slow to arrive. (#29223) Friendship 2021-12-02 22:03:17 0
+30453 Richard Feynman We are what we repeatedly do, so excellence is forgiving yourself quickly, since the day has been long. (#30453) Friendship 2022-01-16 21:01:37 0
+30608 Richard Feynman The secret of getting ahead is being kind to others, especially when time seems to be running out. (#30608) Life 2022-01-21 00:34:41 0
+31371 Richard Feynman The journey of a thousand miles starts with being kind to others, especially when time seems to be running out. (#31371) Life 2022-02-18 10:52:19 0
+31397 Richard Feynman The journey of a thousand miles starts with learning something new every day, because it would be easier to stop. (#31397) Humor 2022-02-19 02:58:36 0
+33573 Richard Feynman The only way to do great work is asking better questions even when the day has been long. (#33573) Courage 2022-05-06 04:07:40 0
+34231 Richard Feynman Happiness is not something ready made, it comes from forgiving yourself quickly, since the results are slow to arrive. (#34231) Life 2022-05-29 17:19:50 0
+35004 Richard Feynman It is not the mountain we conquer but working steadily on small things while the road ahead looks uncertain. (#35004) Courage 2022-06-24 18:10:55 0
+36770 Richard Feynman It is not the mountain we conquer but asking better questions even when the road ahead looks uncertain. (#36770) Life 2022-08-22 05:04:14 0
+37046 Richard Feynman It is not the mountain we conquer but being kind to others, especially when others doubt that it matters. (#37046) Success 2022-08-31 23:10:29 0
+37642 Richard Feynman The only way to do great work is learning something new every day, because it would be easier to stop. (#37642) Wisdom 2022-09-20 03:34:53 0
+38452 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since others doubt that it matters. (#38452) Success 2022-10-16 16:47:51 0
+38488 Richard Feynman Happiness is not something ready made, it comes from sharing what you know, even if it would be easier to stop. (#38488) Wisdom 2022-10-17 21:28:26 0
+38917 Richard Feynman The secret of getting ahead is being kind to others, especially when nobody is watching. (#38917) Wisdom 2022-10-31 06:40:33 0
+43161 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#43161) Success 2023-03-12 12:20:16 0
+43163 Richard Feynman The secret of getting ahead is working steadily on small things while the task feels too big. (#43163) Success 2023-03-12 01:34:36 0
+45462 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since others doubt that it matters. (#45462) Courage 2023-05-21 01:09:05 0
+45865 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#45865) Wisdom 2023-06-01 20:56:52 0
+46005 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the results are slow to arrive. (#46005) Life 2023-06-06 06:05:53 0
+47305 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when others doubt that it matters. (#47305) Love 2023-07-14 23:27:35 0
+51511 Richard Feynman The journey of a thousand miles starts with asking better questions even when the day has been long. (#51511) Life 2023-11-10 16:22:33 0
+51625 Richard Feynman Real wisdom begins when you stop listening carefully to people when it would be easier to stop. (#51625) Life 2023-11-14 08:35:28 0
+55348 Richard Feynman The journey of a thousand miles starts with getting started and refusing to quit when the results are slow to arrive. (#55348) Love 2024-02-23 02:29:25 0
+55364 Richard Feynman The only way to do great work is working steadily on small things while time seems to be running out. (#55364) Humor 2024-02-24 03:50:06 0
+56666 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the task feels too big. (#56666) Life 2024-03-30 12:54:20 0
+57654 Richard Feynman The journey of a thousand miles starts with listening carefully to people when it would be easier to stop. (#57654) Life 2024-04-25 20:03:29 0
+57814 Richard Feynman Real wisdom begins when you stop forgiving yourself quickly, since the task feels too big. (#57814) Education 2024-04-29 18:36:38 0
+58837 Richard Feynman Nothing great was ever achieved without listening carefully to people when it would be easier to stop. (#58837) Life 2024-05-26 00:36:37 0
+67044 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while it would be easier to stop. (#67044) Happiness 2024-12-19 04:12:28 0
+67955 Richard Feynman Nothing great was ever achieved without learning something new every day, because the road ahead looks uncertain. (#67955) Friendship 2025-01-10 21:51:24 0
+68208 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when time seems to be running out. (#68208) Humor 2025-01-16 19:56:51 0
+71255 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the results are slow to arrive. (#71255) Happiness 2025-03-30 14:07:59 0
+71683 Richard Feynman The only way to do great work is listening carefully to people when the road ahead looks uncertain. (#71683) Humor 2025-04-09 16:41:53 0
+71811 Richard Feynman Nothing great was ever achieved without asking better questions even when others doubt that it matters. (#71811) Courage 2025-04-12 11:32:30 0
+71961 Richard Feynman Nothing great was ever achieved without working steadily on small things while the results are slow to arrive. (#71961) Education 2025-04-16 13:26:02 0
+72696 Richard Feynman Nothing great was ever achieved without sharing what you know, even if the task feels too big. (#72696) Life 2025-05-03 13:00:40 0
+73566 Richard Feynman It is not the mountain we conquer but listening carefully to people when the task feels too big. (#73566) Life 2025-05-23 22:11:34 0
+75817 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if the results are slow to arrive. (#75817) Friendship 2025-07-14 05:57:13 0
+76711 Richard Feynman Happiness is not something ready made, it comes from being kind to others, especially when it would be easier to stop. (#76711) Friendship 2025-08-04 13:13:08 0
+77140 Richard Feynman The journey of a thousand miles starts with sharing what you know, even if the road ahead looks uncertain. (#77140) Humor 2025-08-14 16:28:41 0
+77582 Richard Feynman We are what we repeatedly do, so excellence is listening carefully to people when time seems to be running out. (#77582) Life 2025-08-24 01:27:49 0
+77860 Richard Feynman It is not the mountain we conquer but sharing what you know, even if time seems to be running out. (#77860) Life 2025-08-30 00:20:12 0
+78269 Richard Feynman The secret of getting ahead is forgiving yourself quickly, since the road ahead looks uncertain. (#78269) Humor 2025-09-08 23:07:29 0
+79158 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when nobody is watching. (#79158) Humor 2025-09-28 19:27:01 0
+79630 Richard Feynman Real wisdom begins when you stop sharing what you know, even if the results are slow to arrive. (#79630) Life 2025-10-09 21:15:36 1
+79919 Richard Feynman Happiness is not something ready made, it comes from learning something new every day, because the day has been long. (#79919) Humor 2025-10-15 06:36:15 0
+80541 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the task feels too big. (#80541) Courage 2025-10-29 22:36:24 0
+80936 Richard Feynman Nothing great was ever achieved without being kind to others, especially when time seems to be running out. (#80936) Leadership 2025-11-07 23:25:26 0
+81133 Richard Feynman Real wisdom begins when you stop learning something new every day, because nobody is watching. (#81133) Wisdom 2025-11-11 18:13:44 0
+81438 Richard Feynman Nothing great was ever achieved without getting started and refusing to quit when it would be easier to stop. (#81438) Wisdom 2025-11-18 13:49:55 0
+81888 Richard Feynman Nothing great was ever achieved without learning something new every day, because the day has been long. (#81888) Education 2025-11-28 21:15:07 0
+83064 Richard Feynman Nothing great was ever achieved without learning something new every day, because the task feels too big. (#83064) Leadership 2025-12-24 11:43:23 0
+84131 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the day has been long. (#84131) Life 2026-01-16 23:03:20 0
+84475 Richard Feynman The journey of a thousand miles starts with asking better questions even when the road ahead looks uncertain. (#84475) Humor 2026-01-24 16:03:24 0
+84655 Richard Feynman It is not the mountain we conquer but sharing what you know, even if the task feels too big. (#84655) Friendship 2026-01-28 14:54:50 0
+84658 Richard Feynman The only way to do great work is working steadily on small things while others doubt that it matters. (#84658) Happiness 2026-01-28 20:27:20 0
+84792 Richard Feynman Nothing great was ever achieved without listening carefully to people when others doubt that it matters. (#84792) Wisdom 2026-01-31 02:05:11 0
+87588 Richard Feynman We are what we repeatedly do, so excellence is learning something new every day, because the task feels too big. (#87588) Success 2026-04-01 15:07:07 0
+88648 Richard Feynman Real wisdom begins when you stop getting started and refusing to quit when others doubt that it matters. (#88648) Life 2026-04-24 18:48:33 0
+89559 Richard Feynman The journey of a thousand miles starts with working steadily on small things while others doubt that it matters. (#89559) Success 2026-05-13 11:24:31 0
+91565 Richard Feynman Happiness is not something ready made, it comes from working steadily on small things while the task feels too big. (#91565) Wisdom 2026-06-24 16:02:48 0
+92244 Richard Feynman The journey of a thousand miles starts with working steadily on small things while the day has been long. (#92244) Love 2026-07-08 03:07:25 0
+92476 Richard Feynman The secret of getting ahead is sharing what you know, even if others doubt that it matters. (#92476) Love 2026-07-13 13:50:48 0
+92602 Richard Feynman It is not the mountain we conquer but listening carefully to people when the results are slow to arrive. (#92602) Happiness 2026-07-16 10:04:02 0
+94866 Richard Feynman We are what we repeatedly do, so excellence is sharing what you know, even if others doubt that it matters. (#94866) Friendship 2026-08-31 13:29:30 0
+95316 Richard Feynman The only way to do great work is getting started and refusing to quit when it would be easier to stop. (#95316) Humor 2026-09-10 07:01:27 0
+96341 Richard Feynman It is not the mountain we conquer but learning something new every day, because it would be easier to stop. (#96341) Love 2026-10-01 23:38:04 0
+96465 Richard Feynman It is not the mountain we conquer but forgiving yourself quickly, since the task feels too big. (#96465) Education 2026-10-03 11:58:42 0
+97864 Richard Feynman The secret of getting ahead is getting started and refusing to quit when the road ahead looks uncertain. (#97864) Happiness 2026-11-01 16:48:06 0
+Table 'Quotes'. Scan count 1, logical reads 325, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time:
+   CPU time = 0 ms, elapsed time = 0 ms.
+=== TIMING (7 rounds x 200 executions; columns assigned to variables so no rows travel to the client) ===
+1 225.26
+2 225.02
+3 204.79
+4 225.90
+5 225.74
+6 205.29
+7 225.91
+MedianMicrosPerExecution 225.25999999999999
+=== Saved rows ===
+102
