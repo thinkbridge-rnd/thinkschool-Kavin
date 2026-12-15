@@ -17,11 +17,12 @@ Extend the existing Day 3 CI pipeline (not replace it) so that every change is b
 | Item | Status |
 | --- | --- |
 | GitHub Actions runs of this workflow | **passed**: all three jobs in both the push run ([48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682)) and the PR run ([48473550100](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48473550100)) (section 10) |
-| `Quotes.Tests.SqlServer` with coverage (real SQL Server 2022) | **passed in CI** (both runs); **17 passed, 0 failed, 0 skipped locally** with Docker (section 9.1). The CI test count is **unconfirmed** (CI logs not read yet) |
-| Complete four-project coverage percentage | **97.7%** in the push run and **97.7%** locally (both 2517 of 2574 lines, section 9.1); the earlier local three-project figure was 87.95%. The PR run's percentage is **unconfirmed** (its gate passed, so it is at least 70%) |
+| `Quotes.Tests.SqlServer` with coverage (real SQL Server 2022) | **passed in CI** (both runs); **17 passed, 0 failed, 0 skipped locally** with Docker (section 9.1). **17 passed, 0 failed, 0 skipped in CI** (run 48473550100 log; section 14) |
+| Complete four-project coverage percentage | **97.7%** in the push run and **97.7%** locally (both 2517 of 2574 lines, section 9.1); the earlier local three-project figure was 87.95%. The PR run's gate logged **97.78% (2517 of 2574)** (section 14) |
 | `push` trigger (any branch) | **verified**: run 48464645682 was push-triggered (section 10) |
 | `pull_request` trigger into `main` | **verified**: run 48473550100 was triggered by [PR #15](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/15) (section 10) |
-| Branch protection on `main` | **verified**: ruleset "Main Branch Protection", Active, all three CI checks required (section 8) |
+| Branch protection on `main` | **verified** through the GitHub API and a screenshot: ruleset 29166623, Active, pull request required, strict policy, all three CI checks required, no bypass actors (section 14) |
+| Failed required CI blocks merging | **verified** by a controlled negative test, PR #43: `BLOCKED`, merge button disabled (section 14) |
 
 ## 2. Implementation summary
 
@@ -129,7 +130,7 @@ python .github/scripts/check_coverage.py TestResults/coverage-report/Cobertura.x
 
 ## 8. Branch protection
 
-**Configured and verified** (ruleset creation confirmed by Kavin's screenshot):
+**Configured.** The first version of this table rested on a screenshot of the ruleset creation. The settings were later read from the GitHub API and tested (section 14):
 
 | Setting | Value |
 | --- | --- |
@@ -138,7 +139,7 @@ python .github/scripts/check_coverage.py TestResults/coverage-report/Cobertura.x
 | Target branch | `main` |
 | Required status checks | all three CI checks, with GitHub Actions as the source |
 
-The confirmed evidence covers the items in this table only. The other recommended settings below (pull request required, up-to-date branches, blocked force pushes and deletions) are recorded as recommendations, not as verified configuration.
+The other settings below (pull request required, up-to-date branches, blocked force pushes and deletions) were verified from the GitHub API in Attempt 2; see section 14.
 
 The setup steps, after the workflow has run once on GitHub (check names only appear after a run):
 
@@ -223,7 +224,7 @@ The gate's threshold boundary on this report: it passes at 70% and at 97.78%, an
 
 ## 10. CI verification
 
-**GitHub Actions run [48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682), as reported from GitHub Actions: all three jobs passed.** The run was **push-triggered**, as shown on the run page (screenshot checked by Kavin).
+**GitHub Actions run [48464645682](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48464645682), all three jobs passed.** The run was **push-triggered**, as shown on the run page (screenshot checked by Kavin).
 
 | Job | Result |
 | --- | --- |
@@ -251,7 +252,7 @@ Reading the numbers:
 - 2517 / 2574 = 97.79%. ReportGenerator truncates to one decimal (97.7%), as it showed 87.956% as 87.9% locally.
 - Branch coverage did not change: the SQL Server tests covered new lines but no additional branches.
 
-**Pull-request-triggered run [48473550100](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48473550100), for [PR #15](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/15), as reported from GitHub Actions: all three jobs passed.**
+**Pull-request-triggered run [48473550100](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48473550100), for [PR #15](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/15), all three jobs passed.**
 
 | Job | Result |
 | --- | --- |
@@ -259,14 +260,11 @@ Reading the numbers:
 | SQL Server 2022 integration tests (Testcontainers) | **passed**, 1 min 14 s |
 | Coverage gate (QuotesApi line coverage) | **passed**, 21 s |
 | Total duration | 1 min 58 s |
-| Artifacts | 4 (expected: `test-results`, `sqlserver-test-results`, `coverage-fast`, `coverage-sqlserver`; names not checked) |
+| Artifacts | 4 (expected: `test-results`, `sqlserver-test-results`, `coverage-fast`, `coverage-sqlserver`; names confirmed through the GitHub API in Attempt 2, section 14) |
 
-This verifies the `pull_request` trigger. The gate passing means all four coverage reports were present and line coverage was at least 70%. **The exact percentage of this run was not read** from its job summary.
+This verifies the `pull_request` trigger. The gate passing means all four coverage reports were present and line coverage was at least 70%. The gate log of this run reads "QuotesApi line coverage: 97.78% (2517 of 2574 lines); minimum 70%" (section 14).
 
-**Unconfirmed, until the CI logs are checked:**
-
-- **The CI `Quotes.Tests.SqlServer` test count** (both runs). The job passing means `check_trx.py` found at least one test, every test executed and passed, and none were skipped. It does not give the count. Locally the count is 17 (section 9.1).
-- **The PR run's exact coverage percentage.**
+The two items that were unconfirmed in Attempt 1 (the CI SQL Server test count and this run's coverage percentage) were read from the CI logs in Attempt 2: 17 tests and 97.78%. See section 14.
 
 ## 11. What did I learn?
 
@@ -291,13 +289,114 @@ This verifies the `pull_request` trigger. The gate passing means all four covera
 
 ## 13. Known limitations
 
-- **Unconfirmed:** the CI `Quotes.Tests.SqlServer` test count (17 locally, section 9.1) and the PR run's exact coverage percentage (section 10). The push and PR runs both passed, and branch protection is active (sections 8 and 10).
-- Branch protection is verified for the ruleset name, enforcement, target and the three required checks only (section 8).
+- Remaining limitations of the CI and branch-protection evidence are listed in section 14.5.
 - The first local coverage figure (87.95%) covers three of four projects. With Docker, the local four-project figure (97.7%, section 9.1) equals CI.
-- The CI results in section 10 are as reported from the GitHub Actions run page. I have not opened the run's artifacts here (no GitHub CLI on this machine).
+- The CI results in section 10 were re-checked against GitHub's API and run logs in Attempt 2 (section 14).
 - A commit pushed to a branch with an open PR into `main` runs CI twice (once for `push`, once for `pull_request`).
 - A cancelled run's gate starts and fails. This is intentional, but it shows a red job on superseded runs.
 - Line coverage only; branch coverage (93.6% locally) is reported in the job summary but not enforced.
 - `QuotesApi.Services.SystemClock` (the production `IClock`) has 0% coverage, because the tests use a fake clock by design. Not excluded.
 - `dotnet list package --vulnerable` now reports `Microsoft.Bcl.Cryptography` 10.0.2 (High, GHSA-jhxf-6qff-p2jg). It comes in transitively through `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.15 in the production project. It is present on `main` and not introduced here (Day 3 piece 7 recorded no vulnerable packages on 2026-12-09). It is to be assessed and fixed separately.
 - The ReportGenerator tool is downloaded from nuget.org on every gate run (pinned version, no lock hash).
+
+## 14. Attempt 2: mentor feedback resolution
+
+Mentor feedback: *"Approve after verifying branch protection and failed-CI merge restrictions. The reported GitHub Actions results and repository settings have not been independently verified."*
+
+Everything in this section was read from GitHub (the `gh` CLI with the account's existing token, the Actions logs, and three screenshots) on 2026-12-15. Nothing here is a local result. The workflow was inspected in `.github/workflows/ci.yml`: triggers (`push` on `**`, `pull_request` into `main`), .NET 10, restore, build, test with `XPlat Code Coverage`, TRX and Cobertura artifact uploads with `if: always()`, the 70% gate, and no `continue-on-error`.
+
+### 14.1 Original CI (PR #15)
+
+| Item | Evidence |
+| --- | --- |
+| Pull request | [PR #15](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/15), merged 2026-12-10 as `df69302` |
+| Run | [48473550100](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/48473550100), `pull_request`, branch `day4-ci-pipeline` |
+| Commit | `309ad8a`, an intermediate PR commit (the final PR head is `fdf7911`) |
+| Jobs | Build and test, SQL Server 2022 integration tests, Coverage gate: all three **success** |
+| Tests | **532 passed**, 0 failed, 0 skipped (184 unit, 26 domain, 305 SQLite integration, 17 SQL Server) |
+| Line coverage | **97.78% (2517 of 2574 lines)**, minimum 70% |
+| Artifacts | 4, none expired: `test-results`, `coverage-fast`, `sqlserver-test-results`, `coverage-sqlserver` |
+
+### 14.2 Latest verified CI on `main`
+
+| Item | Evidence |
+| --- | --- |
+| Run | [49520711311](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/49520711311), `push`, branch `main` |
+| Commit | `90ab13a` (merge of PR #42) |
+| Jobs | all three **success** |
+| Tests | **811 passed**, 0 failed, 0 skipped (306 unit, 29 domain, 448 SQLite integration, 28 SQL Server) |
+| Line coverage | **98.38% (2872 of 2919 lines)**, minimum 70% |
+| Artifacts | the same 4, none expired |
+
+### 14.3 Branch protection
+
+Read from the GitHub API (`rulesets/29166623` and the effective rules for `main`) and the ruleset page ([rule 29166623](https://github.com/thinkbridge-rnd/thinkschool-Kavin/rules/29166623), screenshot [03](evidence/03-main-branch-protection.png)):
+
+| Setting | Value |
+| --- | --- |
+| Ruleset | "Main Branch Protection", ID **29166623**, enforcement **active**, applies to 1 target: `main` (the default branch) |
+| Pull requests | **mandatory** (0 approving reviews required) |
+| Required status checks | `Build and test (.NET 10, Release)`, `SQL Server 2022 integration tests (Testcontainers)`, `Coverage gate (QuotesApi line coverage)`, source GitHub Actions (integration 15368) |
+| Strict status check policy | **enabled** (the branch must be up to date) |
+| Bypass actors | **none** configured; `current_user_can_bypass` is `never` for the authenticated user, who has admin permission |
+| Force pushes, deletion | **restricted** (`non_fast_forward` and `deletion` rules) |
+| Classic branch protection | none (the API returns 404 "Branch not protected") |
+| Ruleset "Kavin" (28989398) | `disabled`, so it has no effect |
+
+### 14.4 Negative CI demonstration (failed CI blocks the merge)
+
+A temporary branch added one intentionally failing unit test (`TemporaryCiNegativeDemoTests.cs`, a single `Assert.Fail`). Nothing else changed: no production code, existing tests, workflows, dependencies or settings.
+
+| Item | Evidence |
+| --- | --- |
+| Pull request | [PR #43](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/43), "TEST ONLY — Day 4 CI merge protection verification — DO NOT MERGE", a normal PR (**not a draft**) |
+| Head commit | `e458d297d21a7c9e63aa8c8ab938b41d1a5fa309` |
+| PR run | [49528018930](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/49528018930), **failure** |
+| Push run | [49527995533](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/49527995533), **failure** |
+| Build and test | **failure** at "Test (unit, domain, SQLite integration)": `Failed: 1, Passed: 306, Skipped: 0, Total: 307`. The 306 existing unit tests passed and one intentional test failed. |
+| SQL Server integration | **success** |
+| Coverage gate | **failure** at "Check test jobs succeeded", because the test job failed: `build-and-test: failure; sqlserver-integration: success`, then `A test job did not succeed, so coverage is not evaluated.` |
+| `mergeStateStatus` | **BLOCKED**; `mergeable` was `MERGEABLE` (no merge conflict) |
+| `statusCheckRollup` | all three required checks reported for both the push and the pull_request run: Build and test **FAILURE**, Coverage gate **FAILURE**, SQL Server **SUCCESS** |
+| Branch up to date | the PR's base commit was `90ab13a`, equal to `origin/main` when checked, so the strict-policy restriction did not apply |
+| Other rules | no review is required and there is no bypass actor, so the only unmet rule was the required status checks |
+
+Log excerpt: `INTENTIONAL FAILURE: temporary Day 4 Piece 1 CI merge-protection demonstration.`
+
+Screenshots (cropped to the GitHub page content; see section 15):
+
+- [01-failed-ci-merge-blocked.png](evidence/01-failed-ci-merge-blocked.png): PR #43 with four failing checks, each marked "Required", and the "Merge pull request" button disabled.
+- [02-failed-ci-run.png](evidence/02-failed-ci-run.png): run 49528018930 with Build and test and Coverage gate failed and SQL Server passed.
+- [03-main-branch-protection.png](evidence/03-main-branch-protection.png): the active "Main Branch Protection" ruleset. Its status-check section is collapsed in the image, so the check names come from the API.
+
+**Cleanup (verified).** PR #43 was closed without merging (state `CLOSED`, `mergedAt` null, no merge commit). Commit `e458d29` is not an ancestor of `origin/main`, and `TemporaryCiNegativeDemoTests` does not exist in `origin/main`. The remote branch `test/ci-negative-demo` was deleted. Its temporary worktree was clean with no unpushed commits, and was removed without force. The local branch `test/ci-negative-demo` still exists.
+
+A real failure also fits this pattern: PR #36 run [49343593871](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/49343593871) (commit `f34e1ae`) failed in the same two jobs. That PR later turned green, so it does not show a blocked merge.
+
+### 14.5 Limitations
+
+- **Organization-level rulesets could not be inspected.** The API needs the `admin:org` scope, which was not requested. The repository's effective rules for `main` list only the ruleset above.
+- **No merge was attempted.** The block is shown by `BLOCKED` with every other rule satisfied, and by the disabled merge button.
+- **Direct push restrictions were verified through configuration**, not by trying to push to `main`.
+- **The negative test did not evaluate a coverage percentage below 70%.** It verified the rejection of a failed test job only. The 70% check is covered by Attempt 1's local tests (section 9) and by the passing runs above.
+- Screenshot 03 does not show the expanded required-check list, so the names were read from the API.
+
+## 15. Independent review (Copilot)
+
+| Item | Result |
+| --- | --- |
+| Verdict | **APPROVED WITH LIMITATIONS** |
+| Findings | Critical 0, High 0, Medium 0, **Low 3** |
+| Independently verified | both CI runs (48473550100 and 49520711311), the test counts, the coverage figures, the active ruleset and the blocked PR #43 |
+
+Resolutions of the Low findings (the review text itself is not reproduced here; these are the actions taken after it):
+
+1. **Screenshots:** the three screenshots were cropped to remove browser tabs, the address bar, other personal information and the operating system taskbar. Only the GitHub page content remains: the PR number, failed required checks, disabled merge button, run result and ruleset details. GitHub's content was not recreated or altered. The uncropped originals are kept outside the repository.
+2. **Temporary local branch:** the local branch `test/ci-negative-demo` is kept on purpose. The remote branch and PR #43 are closed and deleted as recorded in section 14.4.
+3. **Screenshot 03:** it is kept even though its required-checks section is collapsed, because the three exact check names were verified through the GitHub API (section 14.3).
+
+Limits of the review:
+
+- Copilot could not execute local Git diff commands.
+- The bypass-actor result (none configured; the authenticated user cannot bypass) was read by Claude with authenticated API access. Copilot did not confirm it independently.
+- Organization-level rulesets remain inaccessible without the `admin:org` scope (section 14.5).
