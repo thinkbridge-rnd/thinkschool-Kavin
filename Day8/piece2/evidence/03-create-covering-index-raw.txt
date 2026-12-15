@@ -1,0 +1,4 @@
+Changed database context to 'd8_piece2'.
+1 CLUSTERED CIX_Quotes_Id 3684
+5 NONCLUSTERED IX_Quotes_Author 512
+6 NONCLUSTERED IX_Quotes_Author_Covering 3658

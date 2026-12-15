@@ -1,0 +1,12 @@
+Changed database context to 'd8_piece2'.
+102 102 0 0 IDENTICAL
+before 102 1661702106 5017753
+after 102 1661702106 5017753
+CIX_Quotes_Id CLUSTERED 3684 28.78
+IX_Quotes_Author NONCLUSTERED 512 4.00
+IX_Quotes_Author_Covering NONCLUSTERED 3658 28.58
+IX_Quotes_Author_Covering 1 0 Author
+IX_Quotes_Author_Covering 0 1 Category
+IX_Quotes_Author_Covering 0 1 CreatedAt
+IX_Quotes_Author_Covering 0 1 IsDeleted
+IX_Quotes_Author_Covering 0 1 Text
