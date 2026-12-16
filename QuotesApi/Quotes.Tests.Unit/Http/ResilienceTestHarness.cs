@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using QuotesApi.Extensions;
+using QuotesApi.Services;
 
 namespace Quotes.Tests.Unit.Http;
 
@@ -15,7 +16,7 @@ internal sealed class ResilienceTestHarness : IDisposable
 
     private readonly ServiceProvider _provider;
 
-    public ResilienceTestHarness(ScriptedHandler handler)
+    public ResilienceTestHarness(ScriptedHandler handler, Action<HttpResilienceOptions>? configure = null)
     {
         Handler = handler;
         Time = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
@@ -24,6 +25,8 @@ internal sealed class ResilienceTestHarness : IDisposable
         var services = new ServiceCollection();
         services.AddLogging(b => b.AddProvider(Logs).SetMinimumLevel(LogLevel.Trace));
         services.AddSingleton<TimeProvider>(Time);
+        if (configure is not null)
+            services.Configure(configure);
         services.AddHttpClient(ClientName)
             .AddQuotesResilience()
             .ConfigurePrimaryHttpMessageHandler(() => handler);

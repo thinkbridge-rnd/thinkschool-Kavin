@@ -1,0 +1,1224 @@
+Test run for C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.Unit\bin\Release\net10.0\Quotes.Tests.Unit.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\bin\Release\net10.0\Quotes.Tests.SqlServer.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Tests.Domain\bin\Release\net10.0\Tests.Domain.dll (.NETCoreApp,Version=v10.0)
+Test run for C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.Integration\bin\Release\net10.0\Quotes.Tests.Integration.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.A total of 1 test files matched the specified pattern.
+
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 1 s - Tests.Domain.dll (net10.0)
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:   306, Skipped:     0, Total:   306, Duration: 3 s - Quotes.Tests.Unit.dll (net10.0)
+[xUnit.net 00:00:13.86]     Quotes.Tests.SqlServer.SqlServerQuoteApiTests.DeleteQuote_OwnedByAnotherUser_Returns403AndTheQuoteIsNotDeleted [FAIL]
+[xUnit.net 00:00:13.89]     Quotes.Tests.SqlServer.SqlServerQuoteApiTests.CreateQuote_WithoutAccessToken_Returns401AndSavesNothing [FAIL]
+[xUnit.net 00:00:13.90]     Quotes.Tests.SqlServer.SqlServerQuoteApiTests.CreateQuote_InvalidBody_Returns400ValidationProblemDetailsAndSavesNothing [FAIL]
+[xUnit.net 00:00:13.92]     Quotes.Tests.SqlServer.SqlServerQuoteApiTests.CreateQuote_ThenGetById_RoundTripsUnicodeTextThroughSqlServer [FAIL]
+[xUnit.net 00:00:13.93]     Quotes.Tests.SqlServer.SqlServerCollectionConcurrencyTests.AddItem_TwoQuotesConcurrentlyIntoTheLastFreeSlot_OnlyOneIsSavedAndTheLimitHolds [FAIL]
+[xUnit.net 00:00:13.94]     Quotes.Tests.SqlServer.SqlServerCollectionConcurrencyTests.AddItem_SameQuoteConcurrently_OneSucceedsOneConflictsAndOneItemIsSaved [FAIL]
+[xUnit.net 00:00:13.94]     Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Database_StartupFailsBeforeTheMigration_DisposeStillSucceedsAndLeavesNoDatabase [FAIL]
+[xUnit.net 00:00:13.95]     Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Database_AfterTheFactoryIsDisposed_IsDropped [FAIL]
+[xUnit.net 00:00:13.95]     Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Database_TwoFactories_UseSeparateCatalogsAndDoNotShareData [FAIL]
+  Failed Quotes.Tests.SqlServer.SqlServerQuoteApiTests.DeleteQuote_OwnedByAnotherUser_Returns403AndTheQuoteIsNotDeleted [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerQuoteApiTests.CreateQuote_WithoutAccessToken_Returns401AndSavesNothing [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerQuoteApiTests.CreateQuote_InvalidBody_Returns400ValidationProblemDetailsAndSavesNothing [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerQuoteApiTests.CreateQuote_ThenGetById_RoundTripsUnicodeTextThroughSqlServer [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerCollectionConcurrencyTests.AddItem_TwoQuotesConcurrentlyIntoTheLastFreeSlot_OnlyOneIsSavedAndTheLimitHolds [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerCollectionConcurrencyTests.AddItem_SameQuoteConcurrently_OneSucceedsOneConflictsAndOneItemIsSaved [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Database_StartupFailsBeforeTheMigration_DisposeStillSucceedsAndLeavesNoDatabase [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Database_AfterTheFactoryIsDisposed_IsDropped [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Database_TwoFactories_UseSeparateCatalogsAndDoNotShareData [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+[xUnit.net 00:00:13.97]     Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Startup_SqlServerProvider_AppliesEverySqlServerMigrationWithNoPendingModelChanges [FAIL]
+[xUnit.net 00:00:13.98]     Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Startup_SqlServerProvider_ResolvesSqlServerContextConnectedToSqlServer2022 [FAIL]
+[xUnit.net 00:00:13.98]     Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Refresh_WhenCommitFails_RollsBackAndLeavesTheOriginalTokenActiveWithNoReplacement [FAIL]
+[xUnit.net 00:00:13.99]     Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Logout_AtASubMillisecondTime_StoresRevokedAtAndExpiresAtWithFullPrecision [FAIL]
+[xUnit.net 00:00:14.00]     Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Refresh_SameTokenThreeTimesConcurrently_OneSucceedsTheOthersAre401AndNoActiveTokenRemains [FAIL]
+[xUnit.net 00:00:14.01]     Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Refresh_SameTokenConcurrently_OneSucceedsOneDetectsReuseAndNoActiveTokenRemains [FAIL]
+[xUnit.net 00:00:14.01]     Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Refresh_ThenReuseOfTheReplacedToken_Returns401AndRevokesTheWholeFamily [FAIL]
+[xUnit.net 00:00:14.02]     Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Login_WithDifferentlyCasedAndPaddedEmail_FindsTheNormalizedUser [FAIL]
+[xUnit.net 00:00:14.03]     Quotes.Tests.SqlServer.SqlServerDatabaseFailureTests.InjectedCommandTimeout_OnWrite_StaysHttp500_AndRecordsErrorAndTraceTags [FAIL]
+  Failed Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Startup_SqlServerProvider_AppliesEverySqlServerMigrationWithNoPendingModelChanges [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerInfrastructureTests.Startup_SqlServerProvider_ResolvesSqlServerContextConnectedToSqlServer2022 [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Refresh_WhenCommitFails_RollsBackAndLeavesTheOriginalTokenActiveWithNoReplacement [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Logout_AtASubMillisecondTime_StoresRevokedAtAndExpiresAtWithFullPrecision [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Refresh_SameTokenThreeTimesConcurrently_OneSucceedsTheOthersAre401AndNoActiveTokenRemains [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Refresh_SameTokenConcurrently_OneSucceedsOneDetectsReuseAndNoActiveTokenRemains [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Refresh_ThenReuseOfTheReplacedToken_Returns401AndRevokesTheWholeFamily [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerRefreshTokenTests.Login_WithDifferentlyCasedAndPaddedEmail_FindsTheNormalizedUser [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerDatabaseFailureTests.InjectedCommandTimeout_OnWrite_StaysHttp500_AndRecordsErrorAndTraceTags [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+[xUnit.net 00:00:14.04]     Quotes.Tests.SqlServer.SqlServerDatabaseFailureTests.InjectedCommandTimeout_OnRead_Returns503WithRetryAfter [FAIL]
+[xUnit.net 00:00:14.05]     Quotes.Tests.SqlServer.SqlServerDatabaseFailureTests.InjectedDeadlock_OnAuthenticationEndpoint_Returns503WithoutRetryAfter [FAIL]
+[xUnit.net 00:00:14.06]     Quotes.Tests.SqlServer.SqlServerDatabaseFailureTests.InjectedDeadlock_OnQuoteCreate_Returns503WithRetryAfter_AndRecordsWarningAndTraceTags [FAIL]
+[xUnit.net 00:00:14.06]     Quotes.Tests.SqlServer.SqlServerTelemetryTests.CreateQuote_AzureMonitorOn_OneSqlClientSpanPerCommandAndNoEfCoreDuplicate [FAIL]
+[xUnit.net 00:00:14.07]     Quotes.Tests.SqlServer.SqlServerTelemetryTests.CreateQuote_AzureMonitorOff_OneEfCoreSpanPerCommandWithItsStatement [FAIL]
+[xUnit.net 00:00:14.08]     Quotes.Tests.SqlServer.SqlServerRealTimeoutTests.RealCommandTimeout_OnWriteWaitingForALock_Returns500AndTheWriteIsNotSaved [FAIL]
+[xUnit.net 00:00:14.08]     Quotes.Tests.SqlServer.SqlServerRealTimeoutTests.RealCommandTimeout_OnRead_Returns503WithRetryAfter_ThenRecoversAfterTheLockIsReleased [FAIL]
+[xUnit.net 00:00:14.09]     Quotes.Tests.SqlServer.BlockedRequestWatcherTests.WaitUntilBlocked_WhenTheTestIsCancelled_PropagatesCancellationInsteadOfADeadlineFailure [FAIL]
+[xUnit.net 00:00:14.09]     Quotes.Tests.SqlServer.BlockedRequestWatcherTests.WaitUntilBlocked_WhenTheRequestAlreadyFinished_FailsImmediately [FAIL]
+  Failed Quotes.Tests.SqlServer.SqlServerDatabaseFailureTests.InjectedCommandTimeout_OnRead_Returns503WithRetryAfter [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerDatabaseFailureTests.InjectedDeadlock_OnAuthenticationEndpoint_Returns503WithoutRetryAfter [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerDatabaseFailureTests.InjectedDeadlock_OnQuoteCreate_Returns503WithRetryAfter_AndRecordsWarningAndTraceTags [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerTelemetryTests.CreateQuote_AzureMonitorOn_OneSqlClientSpanPerCommandAndNoEfCoreDuplicate [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerTelemetryTests.CreateQuote_AzureMonitorOff_OneEfCoreSpanPerCommandWithItsStatement [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerRealTimeoutTests.RealCommandTimeout_OnWriteWaitingForALock_Returns500AndTheWriteIsNotSaved [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.SqlServerRealTimeoutTests.RealCommandTimeout_OnRead_Returns503WithRetryAfter_ThenRecoversAfterTheLockIsReleased [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.BlockedRequestWatcherTests.WaitUntilBlocked_WhenTheTestIsCancelled_PropagatesCancellationInsteadOfADeadlineFailure [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+  Failed Quotes.Tests.SqlServer.BlockedRequestWatcherTests.WaitUntilBlocked_WhenTheRequestAlreadyFinished_FailsImmediately [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+[xUnit.net 00:00:14.10]     Quotes.Tests.SqlServer.BlockedRequestWatcherTests.WaitUntilBlocked_WhenNothingIsBlocked_FailsWithinTheDeadline [FAIL]
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+  Failed Quotes.Tests.SqlServer.BlockedRequestWatcherTests.WaitUntilBlocked_WhenNothingIsBlocked_FailsWithinTheDeadline [1 ms]
+  Error Message:
+   Assembly fixture type 'Quotes.Tests.SqlServer.SqlServerContainerFixture' threw in its constructor
+---- DotNet.Testcontainers.Builders.DockerUnavailableException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured.
+You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file.
+For more information, visit: https://dotnet.testcontainers.org/custom_configuration/.
+  Details: 
+    Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+-------- System.AggregateException : One or more errors occurred. (Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.)
+------------ DotNet.Testcontainers.Builders.DockerUnavailableException : Failed to connect to Docker endpoint at 'npipe://./pipe/docker_engine'.
+---------------- System.TimeoutException : The operation has timed out.
+  Stack Trace:
+  
+----- Inner Stack Trace -----
+   at DotNet.Testcontainers.Guard.ThrowIf[TType](ArgumentInfo`1& argument, Func`2 condition, Func`2 ifClause) in /_/src/Testcontainers/Guard.Null.cs:line 62
+   at DotNet.Testcontainers.Builders.AbstractBuilder`4.Validate() in /_/src/Testcontainers/Builders/AbstractBuilder`4.cs:line 153
+   at DotNet.Testcontainers.Builders.ContainerBuilder`3.Validate() in /_/src/Testcontainers/Builders/ContainerBuilder`3.cs:line 529
+   at Testcontainers.MsSql.MsSqlBuilder.Validate() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 129
+   at Testcontainers.MsSql.MsSqlBuilder.Build() in /_/src/Testcontainers.MsSql/MsSqlBuilder.cs:line 108
+   at Quotes.Tests.SqlServer.SqlServerContainerFixture..ctor() in C:\Users\Kavin\thinkschool-Kavin-d5p6a2\QuotesApi\Quotes.Tests.SqlServer\SqlServerContainerFixture.cs:line 40
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+
+----- Inner Stack Trace -----
+   at System.IO.Pipes.NamedPipeClientStream.ConnectInternal(Int32 timeout, CancellationToken cancellationToken, Int32 startTime)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Docker.DotNet.NPipe.DockerHandlerFactory.<>c__DisplayClass5_0.<<CreateHandler>b__0>d.MoveNext() in /_/src/Docker.DotNet.NPipe/DockerHandlerFactory.cs:line 58
+--- End of stack trace from previous location ---
+   at Microsoft.Net.Http.Client.ManagedHandler.ProcessRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 158
+   at Microsoft.Net.Http.Client.ManagedHandler.SendAsync(HttpRequestMessage httpRequestMessage, CancellationToken cancellationToken) in /_/src/Microsoft.Net.Http.Client/ManagedHandler.cs:line 75
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at Docker.DotNet.DockerClient.PrivateMakeRequestAsync(TimeSpan timeout, HttpCompletionOption completionOption, HttpMethod method, String path, IQueryString queryString, IDictionary`2 headers, IRequestContent data, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 393
+   at Docker.DotNet.DockerClient.MakeRequestAsync[T](IEnumerable`1 errorHandlers, HttpMethod method, String path, IQueryString queryString, IRequestContent body, IDictionary`2 headers, TimeSpan timeout, CancellationToken cancellationToken) in /_/src/Docker.DotNet/DockerClient.cs:line 173
+   at Docker.DotNet.SystemOperations.PingAsync(CancellationToken cancellationToken) in /_/src/Docker.DotNet/Endpoints/SystemOperations.cs:line 33
+   at DotNet.Testcontainers.Builders.DockerEndpointAuthenticationProvider.<>c__DisplayClass5_0.<<IsAvailable>b__0>d.MoveNext() in /_/src/Testcontainers/Builders/DockerEndpointAuthenticationProvider.cs:line 46
+
+Failed!  - Failed:    28, Passed:     0, Skipped:     0, Total:    28, Duration: 69 ms - Quotes.Tests.SqlServer.dll (net10.0)
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:   448, Skipped:     0, Total:   448, Duration: 21 s - Quotes.Tests.Integration.dll (net10.0)
