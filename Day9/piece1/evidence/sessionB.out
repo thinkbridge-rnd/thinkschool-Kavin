@@ -1,0 +1,69 @@
+>>> [setup] init
+sessionB_spid
+-------------
+64
+DONE_2
+>>> [E1_dirty_read_READ_UNCOMMITTED] [1] update, uncommitted
+note|Balance
+----|-------
+B uncommitted|5000.00
+DONE_3
+>>> [E1_dirty_read_READ_UNCOMMITTED] [3] rollback
+DONE_5
+>>> [E1_dirty_read_READ_UNCOMMITTED] @@TRANCOUNT
+spid|trancount_B
+----|-----------
+64|0
+DONE_8
+>>> [E2_dirty_read_prevented_READ_COMMITTED] [5] update, uncommitted
+DONE_9
+>>> [E2_dirty_read_prevented_READ_COMMITTED] [7] rollback (releases A)
+DONE_11
+>>> [E2_dirty_read_prevented_READ_COMMITTED] @@TRANCOUNT
+spid|trancount_B
+----|-----------
+64|0
+DONE_14
+>>> [E3_non_repeatable_READ_COMMITTED] [2] update+commit (not blocked)
+DONE_16
+>>> [E3_non_repeatable_READ_COMMITTED] @@TRANCOUNT
+spid|trancount_B
+----|-----------
+64|0
+DONE_19
+>>> [E4_non_repeatable_prevented_REPEATABLE_READ] [5] update (should block)
+DONE_21
+>>> [E4_non_repeatable_prevented_REPEATABLE_READ] [7] commit, read result
+note|Balance
+----|-------
+B committed|1500.00
+DONE_23
+>>> [E4_non_repeatable_prevented_REPEATABLE_READ] @@TRANCOUNT
+spid|trancount_B
+----|-----------
+64|0
+DONE_25
+>>> [E5_phantom_REPEATABLE_READ] [2] insert+commit (not blocked)
+DONE_27
+>>> [E5_phantom_REPEATABLE_READ] @@TRANCOUNT
+spid|trancount_B
+----|-----------
+64|0
+DONE_30
+>>> [E6_phantom_prevented_SERIALIZABLE] [5] insert (should block)
+DONE_32
+>>> [E6_phantom_prevented_SERIALIZABLE] [7] commit, count after
+note|cnt
+----|---
+B committed|3
+DONE_34
+>>> [E6_phantom_prevented_SERIALIZABLE] @@TRANCOUNT
+spid|trancount_B
+----|-----------
+64|0
+DONE_36
+>>> [final] @@TRANCOUNT
+spid|trancount_B
+----|-----------
+64|0
+DONE_38
