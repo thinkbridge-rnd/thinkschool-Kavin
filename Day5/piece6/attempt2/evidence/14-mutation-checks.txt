@@ -1,0 +1,10 @@
+M1 Entra backchannel not wired to the resilience client: CAUGHT  | No test matches the given testcase filter `FullyQualifiedNam | Failed!  - Failed:     9, Passed:     0, Skipped:     0, Tot
+M2 backchannel caches one handler chain (defeats rotation): CAUGHT  | No test matches the given testcase filter `FullyQualifiedNam | Failed!  - Failed:     1, Passed:     0, Skipped:     0, Tot
+M3 break duration setting ignored: CAUGHT  | No test matches the given testcase filter `FullyQualifiedNam | Failed!  - Failed:     2, Passed:     0, Skipped:     0, Tot
+M4 handler lifetime setting not applied: CAUGHT  | Failed!  - Failed:     1, Passed:     0, Skipped:     0, Tot | Failed!  - Failed:     2, Passed:     0, Skipped:     0, Tot
+M5 attempt-vs-total timeout compatibility check removed: CAUGHT  | Failed!  - Failed:     2, Passed:    24, Skipped:     0, Tot | Failed!  - Failed:     1, Passed:     3, Skipped:     0, Tot
+M6 startup validation (ValidateOnStart) removed: CAUGHT  | No test matches the given testcase filter `FullyQualifiedNam | Failed!  - Failed:     4, Passed:     0, Skipped:     0, Tot
+M7 Polly meter not registered with OpenTelemetry: CAUGHT  | No test matches the given testcase filter `FullyQualifiedNam | Failed!  - Failed:     1, Passed:     0, Skipped:     0, Tot
+M8 total timeout setting ignored: SURVIVED  | No test matches the given testcase filter `FullyQualifiedNam | Passed!  - Failed:     0, Passed:     1, Skipped:     0, Tot
+M9 half-open trial logging removed: CAUGHT  | Passed!  - Failed:     0, Passed:     1, Skipped:     0, Tot | Failed!  - Failed:     1, Passed:     0, Skipped:     0, Tot
+M8 total timeout setting ignored: CAUGHT  | No test matches the given testcase filter `FullyQualifiedNam | Failed!  - Failed:     1, Passed:     0, Skipped:     0, Tot

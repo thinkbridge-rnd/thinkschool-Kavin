@@ -48,9 +48,12 @@ public static class EntraIdAuthenticationExtensions
                 "EntraId:ClockSkewSeconds must be between 0 and 300.")
             .ValidateOnStart();
 
+        // Entra metadata and JWKS downloads go through this named client's resilience pipeline.
+        services.AddEntraMetadataHttpClient();
+
         services.AddOptions<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme)
-            .Configure<IOptions<EntraIdOptions>, IClock, IOptions<AuthenticationErrorOptions>, IHostEnvironment>(
-                (options, entraOptions, clock, errorOptions, environment) =>
+            .Configure<IOptions<EntraIdOptions>, IClock, IOptions<AuthenticationErrorOptions>, IHostEnvironment, IServiceProvider>(
+                (options, entraOptions, clock, errorOptions, environment, provider) =>
             {
                 var entra = entraOptions.Value;
 
@@ -68,6 +71,10 @@ public static class EntraIdAuthenticationExtensions
                 // refreshed automatically when Entra rotates them. Only https is allowed.
                 options.Authority = entra.Authority;
                 options.RequireHttpsMetadata = true;
+
+                // Metadata and JWKS requests take the retry, circuit-breaker and timeout
+                // pipeline of the "entra-metadata" client (see EntraMetadataHttpClient).
+                options.BackchannelHttpHandler = EntraMetadataHttpClient.CreateBackchannelHandler(provider);
 
                 options.TokenValidationParameters = new TokenValidationParameters
                 {

@@ -1,10 +1,14 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Http;
+using Microsoft.Extensions.Options;
 using Polly;
+using QuotesApi.Services;
 using Polly.CircuitBreaker;
 using Polly.Retry;
 using Polly.Timeout;
@@ -13,12 +17,11 @@ namespace QuotesApi.Extensions;
 
 // Resilience for outbound HTTP, attached to a named HttpClient.
 //
-// The API has no outbound HTTP call of its own today: JWT validation is local, and
-// Entra ID metadata/JWKS fetching happens inside the JwtBearer handler, which has its
-// own configuration manager and is deliberately left alone. So this is NOT wired into
-// Program.cs; a future typed client opts in with
+// The one real outbound dependency is Entra ID's OpenID Connect metadata and JWKS, fetched
+// by the JwtBearer handler. EntraMetadataHttpClient routes that fetch through a named client
+// registered with this extension. Any other client opts in with
 //     services.AddHttpClient("name").AddQuotesResilience();
-// and the tests exercise exactly this registration.
+// Operational values come from HttpResilienceOptions (appsettings and environment variables).
 //
 // Strategy order (outermost first). Order is behaviour, not style:
 //   1. total timeout   - one budget for the whole call, backoff waits included
@@ -31,6 +34,7 @@ public static class HttpResilience
 {
     public const string PipelineName = "quotes-http-resilience";
     public const string LoggerCategory = "QuotesApi.HttpResilience";
+    public const string PollyMeterName = "Polly";
 
     public static readonly TimeSpan TotalTimeout = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(3);
@@ -54,6 +58,9 @@ public static class HttpResilience
     // Long enough for a struggling dependency to recover, short enough that the API
     // is not shut out of it for a whole minute after a blip.
     public static readonly TimeSpan BreakerBreakDuration = TimeSpan.FromSeconds(15);
+
+    // IHttpClientFactory's own default, stated here so it is a visible, configurable choice.
+    public static readonly TimeSpan HandlerLifetime = TimeSpan.FromMinutes(2);
 
     // Only safe methods are retried. A retried POST can create a second resource,
     // and nothing here can prove a given endpoint is idempotent.
@@ -91,8 +98,22 @@ public static class HttpResilienceExtensions
     {
         string clientName = builder.Name;
 
+        // Defaults apply when the application has not bound the section; the application
+        // registers the bound, start-validated version (AddQuotesHttpResilience).
+        builder.Services.AddOptions<HttpResilienceOptions>();
+        builder.Services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IValidateOptions<HttpResilienceOptions>, HttpResilienceOptionsValidator>());
+
+        // The factory reads this when it builds a handler chain, so it can come from
+        // configuration even though the client is registered before configuration is read.
+        builder.Services.AddOptions<HttpClientFactoryOptions>(clientName)
+            .Configure<IOptions<HttpResilienceOptions>>((factory, resilience) =>
+                factory.HandlerLifetime = resilience.Value.HandlerLifetime);
+
         builder.AddResilienceHandler(HttpResilience.PipelineName, (pipeline, context) =>
         {
+            HttpResilienceOptions settings = context.ServiceProvider
+                .GetRequiredService<IOptions<HttpResilienceOptions>>().Value;
             ILogger logger = context.ServiceProvider
                 .GetRequiredService<ILoggerFactory>()
                 .CreateLogger(HttpResilience.LoggerCategory);
@@ -104,22 +125,32 @@ public static class HttpResilienceExtensions
             // logger is turned off for this pipeline (metrics are a separate channel; not checked here).
             pipeline.ConfigureTelemetry(NullLoggerFactory.Instance);
 
-            pipeline.AddTimeout(HttpResilience.TotalTimeout);
+            pipeline.AddTimeout(new TimeoutStrategyOptions
+            {
+                Timeout = settings.TotalTimeout,
+                OnTimeout = _ =>
+                {
+                    logger.LogError(
+                        "HTTP total timeout of {TimeoutMs} ms reached for client {ClientName}",
+                        settings.TotalTimeout.TotalMilliseconds, clientName);
+                    return default;
+                },
+            });
 
             pipeline.AddRetry(new HttpRetryStrategyOptions
             {
-                MaxRetryAttempts = HttpResilience.MaxRetryAttempts,
+                MaxRetryAttempts = settings.MaxRetryAttempts,
                 BackoffType = DelayBackoffType.Exponential,
-                UseJitter = true,
-                Delay = HttpResilience.InitialRetryDelay,
-                MaxDelay = HttpResilience.MaxRetryDelay,
+                UseJitter = settings.UseJitter,
+                Delay = settings.InitialRetryDelay,
+                MaxDelay = settings.MaxRetryDelay,
                 // The method comes from the pipeline context, not the response, because
                 // an exception outcome has no response to read it from. No request
                 // means no proof it is safe, so it is not retried.
                 ShouldHandle = args => ValueTask.FromResult(
                     args.Context.GetRequestMessage() is { } request
                     && HttpResilience.IsRetryableMethod(request.Method)
-                    && ShouldRetry(args.Outcome, time)),
+                    && ShouldRetry(args.Outcome, time, settings.MaxRetryAfter)),
                 DelayGenerator = args => ValueTask.FromResult(args.Outcome.Result is { } r
                     ? HttpResilience.ReadRetryAfter(r, time.GetUtcNow())
                     : null),
@@ -129,7 +160,7 @@ public static class HttpResilienceExtensions
                     logger.LogWarning(
                         "HTTP retry {Attempt} of {MaxAttempts} for client {ClientName} in {DelayMs} ms after {Failure}",
                         args.AttemptNumber + 1,
-                        HttpResilience.MaxRetryAttempts,
+                        settings.MaxRetryAttempts,
                         clientName,
                         args.RetryDelay.TotalMilliseconds,
                         args.Outcome.Result is { } r
@@ -141,16 +172,21 @@ public static class HttpResilienceExtensions
 
             pipeline.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
             {
-                FailureRatio = HttpResilience.BreakerFailureRatio,
-                SamplingDuration = HttpResilience.BreakerSamplingDuration,
-                MinimumThroughput = HttpResilience.BreakerMinimumThroughput,
-                BreakDuration = HttpResilience.BreakerBreakDuration,
+                FailureRatio = settings.BreakerFailureRatio,
+                SamplingDuration = settings.BreakerSamplingDuration,
+                MinimumThroughput = settings.BreakerMinimumThroughput,
+                BreakDuration = settings.BreakerBreakDuration,
                 ShouldHandle = args => ValueTask.FromResult(HttpResilience.IsTransientFailure(args.Outcome)),
                 OnOpened = args =>
                 {
                     logger.LogError(
                         "HTTP circuit opened for client {ClientName} for {BreakSeconds} s",
                         clientName, args.BreakDuration.TotalSeconds);
+                    return default;
+                },
+                OnHalfOpened = _ =>
+                {
+                    logger.LogWarning("HTTP circuit half-open for client {ClientName}: sending a trial request", clientName);
                     return default;
                 },
                 OnClosed = _ =>
@@ -160,7 +196,17 @@ public static class HttpResilienceExtensions
                 },
             });
 
-            pipeline.AddTimeout(HttpResilience.AttemptTimeout);
+            pipeline.AddTimeout(new TimeoutStrategyOptions
+            {
+                Timeout = settings.AttemptTimeout,
+                OnTimeout = _ =>
+                {
+                    logger.LogWarning(
+                        "HTTP attempt timeout of {TimeoutMs} ms reached for client {ClientName}",
+                        settings.AttemptTimeout.TotalMilliseconds, clientName);
+                    return default;
+                },
+            });
         });
 
         return builder;
@@ -168,12 +214,12 @@ public static class HttpResilienceExtensions
 
     // A transient failure is retried unless the server asked for a pause longer than
     // the cap: then the response is surfaced instead of being waited out.
-    private static bool ShouldRetry(Outcome<HttpResponseMessage> outcome, TimeProvider time)
+    private static bool ShouldRetry(Outcome<HttpResponseMessage> outcome, TimeProvider time, TimeSpan maxRetryAfter)
     {
         if (!HttpResilience.IsTransientFailure(outcome)) return false;
         if (outcome.Result is { } response
             && HttpResilience.ReadRetryAfter(response, time.GetUtcNow()) is { } wait
-            && wait > HttpResilience.MaxRetryAfter)
+            && wait > maxRetryAfter)
             return false;
         return true;
     }

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
@@ -25,6 +26,11 @@ public static class TelemetryExtensions
 
         services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddService(ServiceName))
+            // Polly's meter ("Polly"): resilience.polly.strategy.events (retry, circuit
+            // opened/closed, timeout) and attempt durations. Without this line the meter is
+            // emitted but no MeterProvider listens, so nothing would reach an exporter. The
+            // Azure Monitor distro, when enabled, adds the exporter to this same provider.
+            .WithMetrics(metrics => metrics.AddMeter(HttpResilience.PollyMeterName))
             .WithTracing(tracing =>
             {
                 // Instrumentation defaults are kept on purpose: no request or response

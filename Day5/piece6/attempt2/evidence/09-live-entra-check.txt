@@ -1,0 +1,10 @@
+OPTIONAL live check (separate from the mandatory, offline CI tests). One read-only GET each, 2026-12-16.
+
+1) Through the API's real 'entra-metadata' pipeline (a temporary opt-in xUnit test, since removed: CI fails on any skipped test, so an opt-in test cannot live in the suite):
+  Passed Quotes.Tests.Integration.Resilience.ResilienceHostConfigurationTests.LiveEntra_OneReadOnlyMetadataRequest_ThroughTheRealPipeline [647 ms]
+ LIVE Entra metadata: HTTP 200, 1728 bytes, has jwks_uri=True, has issuer=True
+
+2) Reproducible script (scripts/live-entra-check.sh, curl, certificate verified):
+HTTP 200, 1728 bytes, TLS certificate verified, 0.197148s
+issuer template: https://login.microsoftonline.com/{tenantid}/v2.0
+has jwks_uri: True
