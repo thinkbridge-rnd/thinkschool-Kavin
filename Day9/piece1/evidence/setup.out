@@ -1,0 +1,13 @@
+Changed database context to 'ThinkschoolDay9'.
+name|is_read_committed_snapshot_on|snapshot_isolation_state_desc
+----|-----------------------------|-----------------------------
+ThinkschoolDay9|0|OFF
+AccountId|Owner|Balance
+---------|-----|-------
+1|Alice|1000.00
+2|Bob|2000.00
+OrderId|CustomerId|Amount
+-------|----------|------
+1|10|100.00
+2|11|150.00
+3|12|300.00

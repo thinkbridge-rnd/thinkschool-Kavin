@@ -1,0 +1,54 @@
+[setup] 00_setup.sql OK
+[setup] session A: init
+[setup] session B: init
+[setup] reset.sql OK
+[E1_dirty_read_READ_UNCOMMITTED] session B: [1] update, uncommitted
+[E1_dirty_read_READ_UNCOMMITTED] session A: [2] read RU
+[E1_dirty_read_READ_UNCOMMITTED] session B: [3] rollback
+[E1_dirty_read_READ_UNCOMMITTED] session A: [4] re-read after rollback
+[E1_dirty_read_READ_UNCOMMITTED] session A: @@TRANCOUNT
+[E1_dirty_read_READ_UNCOMMITTED] session B: @@TRANCOUNT
+[E1_dirty_read_READ_UNCOMMITTED] open transactions (server-wide): 0
+[E1_dirty_read_READ_UNCOMMITTED] reset.sql OK
+[E2_dirty_read_prevented_READ_COMMITTED] session B: [5] update, uncommitted
+[E2_dirty_read_prevented_READ_COMMITTED] session A: [6] read RC (should block)
+[E2_dirty_read_prevented_READ_COMMITTED] session B: [7] rollback (releases A)
+[E2_dirty_read_prevented_READ_COMMITTED] session A: [8] commit
+[E2_dirty_read_prevented_READ_COMMITTED] session A: @@TRANCOUNT
+[E2_dirty_read_prevented_READ_COMMITTED] session B: @@TRANCOUNT
+[E2_dirty_read_prevented_READ_COMMITTED] open transactions (server-wide): 0
+[E2_dirty_read_prevented_READ_COMMITTED] reset.sql OK
+[E3_non_repeatable_READ_COMMITTED] session A: [1] first read
+[E3_non_repeatable_READ_COMMITTED] session B: [2] update+commit (not blocked)
+[E3_non_repeatable_READ_COMMITTED] session A: [3] second read + commit
+[E3_non_repeatable_READ_COMMITTED] session A: @@TRANCOUNT
+[E3_non_repeatable_READ_COMMITTED] session B: @@TRANCOUNT
+[E3_non_repeatable_READ_COMMITTED] open transactions (server-wide): 0
+[E3_non_repeatable_READ_COMMITTED] reset.sql OK
+[E4_non_repeatable_prevented_REPEATABLE_READ] session A: [4] first read
+[E4_non_repeatable_prevented_REPEATABLE_READ] session B: [5] update (should block)
+[E4_non_repeatable_prevented_REPEATABLE_READ] session A: [6] second read + commit (releases B)
+[E4_non_repeatable_prevented_REPEATABLE_READ] session B: [7] commit, read result
+[E4_non_repeatable_prevented_REPEATABLE_READ] session A: @@TRANCOUNT
+[E4_non_repeatable_prevented_REPEATABLE_READ] session B: @@TRANCOUNT
+[E4_non_repeatable_prevented_REPEATABLE_READ] open transactions (server-wide): 0
+[E4_non_repeatable_prevented_REPEATABLE_READ] reset.sql OK
+[E5_phantom_REPEATABLE_READ] session A: [1] range read
+[E5_phantom_REPEATABLE_READ] session B: [2] insert+commit (not blocked)
+[E5_phantom_REPEATABLE_READ] session A: [3] second range read + commit
+[E5_phantom_REPEATABLE_READ] session A: @@TRANCOUNT
+[E5_phantom_REPEATABLE_READ] session B: @@TRANCOUNT
+[E5_phantom_REPEATABLE_READ] open transactions (server-wide): 0
+[E5_phantom_REPEATABLE_READ] reset.sql OK
+[E6_phantom_prevented_SERIALIZABLE] session A: [4] range read
+[E6_phantom_prevented_SERIALIZABLE] session B: [5] insert (should block)
+[E6_phantom_prevented_SERIALIZABLE] session A: [6] second range read + commit (releases B)
+[E6_phantom_prevented_SERIALIZABLE] session B: [7] commit, count after
+[E6_phantom_prevented_SERIALIZABLE] session A: @@TRANCOUNT
+[E6_phantom_prevented_SERIALIZABLE] session B: @@TRANCOUNT
+[E6_phantom_prevented_SERIALIZABLE] open transactions (server-wide): 0
+[E6_phantom_prevented_SERIALIZABLE] reset.sql OK
+[final] session A: @@TRANCOUNT
+[final] session B: @@TRANCOUNT
+[final] open transactions (server-wide): 0
+ALL EXPERIMENTS COMPLETED
