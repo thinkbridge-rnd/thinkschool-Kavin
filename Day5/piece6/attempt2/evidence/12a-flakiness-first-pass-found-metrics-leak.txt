@@ -1,0 +1,40 @@
+run 1 integration Resilience:
+  Failed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.PollyMetrics_AreExportedByTheAppsMeterProvider [426 ms]
+Failed!  - Failed:     1, Passed:    26, Skipped:     1, Total:    28, Duration: 6 s - Quotes.Tests.Integration.dll (net10.0)
+run 2 integration Resilience:
+Passed!  - Failed:     0, Passed:    27, Skipped:     1, Total:    28, Duration: 6 s - Quotes.Tests.Integration.dll (net10.0)
+run 3 integration Resilience:
+  Failed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.PollyMetrics_AreExportedByTheAppsMeterProvider [401 ms]
+Failed!  - Failed:     1, Passed:    26, Skipped:     1, Total:    28, Duration: 6 s - Quotes.Tests.Integration.dll (net10.0)
+run 4 integration Resilience:
+Passed!  - Failed:     0, Passed:    27, Skipped:     1, Total:    28, Duration: 6 s - Quotes.Tests.Integration.dll (net10.0)
+run 5 integration Resilience:
+Passed!  - Failed:     0, Passed:    27, Skipped:     1, Total:    28, Duration: 5 s - Quotes.Tests.Integration.dll (net10.0)
+run 6 integration Resilience:
+  Failed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.PollyMetrics_AreExportedByTheAppsMeterProvider [442 ms]
+Failed!  - Failed:     1, Passed:    26, Skipped:     1, Total:    28, Duration: 6 s - Quotes.Tests.Integration.dll (net10.0)
+run 7 integration Resilience:
+  Failed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.PollyMetrics_AreExportedByTheAppsMeterProvider [498 ms]
+Failed!  - Failed:     1, Passed:    26, Skipped:     1, Total:    28, Duration: 6 s - Quotes.Tests.Integration.dll (net10.0)
+run 8 integration Resilience:
+  Failed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.PollyMetrics_AreExportedByTheAppsMeterProvider [436 ms]
+Failed!  - Failed:     1, Passed:    26, Skipped:     1, Total:    28, Duration: 6 s - Quotes.Tests.Integration.dll (net10.0)
+run 9 integration Resilience:
+  Failed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.PollyMetrics_AreExportedByTheAppsMeterProvider [464 ms]
+Failed!  - Failed:     1, Passed:    26, Skipped:     1, Total:    28, Duration: 5 s - Quotes.Tests.Integration.dll (net10.0)
+run 10 integration Resilience:
+  Failed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.PollyMetrics_AreExportedByTheAppsMeterProvider [438 ms]
+Failed!  - Failed:     1, Passed:    26, Skipped:     1, Total:    28, Duration: 6 s - Quotes.Tests.Integration.dll (net10.0)
+run 1 unit Http:
+Passed!  - Failed:     0, Passed:    68, Skipped:     0, Total:    68, Duration: 14 s - Quotes.Tests.Unit.dll (net10.0)
+run 2 unit Http:
+Passed!  - Failed:     0, Passed:    68, Skipped:     0, Total:    68, Duration: 14 s - Quotes.Tests.Unit.dll (net10.0)
+run 3 unit Http:
+Passed!  - Failed:     0, Passed:    68, Skipped:     0, Total:    68, Duration: 14 s - Quotes.Tests.Unit.dll (net10.0)
+run 4 unit Http:
+  Failed Quotes.Tests.Unit.Http.CircuitBreakerLifecycleTests.HalfOpen_AfterBreakDuration_OneTrialRequestReachesTheDependency [353 ms]
+Failed!  - Failed:     1, Passed:    67, Skipped:     0, Total:    68, Duration: 14 s - Quotes.Tests.Unit.dll (net10.0)
+run 5 unit Http:
+Passed!  - Failed:     0, Passed:    68, Skipped:     0, Total:    68, Duration: 14 s - Quotes.Tests.Unit.dll (net10.0)
+run 6 unit Http:
+Passed!  - Failed:     0, Passed:    68, Skipped:     0, Total:    68, Duration: 14 s - Quotes.Tests.Unit.dll (net10.0)

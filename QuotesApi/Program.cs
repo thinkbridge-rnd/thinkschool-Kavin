@@ -10,6 +10,7 @@ builder.Services.AddSerilogLogging();
 builder.Services.AddOpenTelemetryTracing(builder.Configuration);
 builder.Services.AddAzureMonitorExport(builder.Configuration, builder.Environment);
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddQuotesHttpResilience(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 
 // Liveness only: no checks are registered, so /health answers 200 "Healthy" while the process

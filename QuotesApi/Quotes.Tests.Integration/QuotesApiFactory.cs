@@ -129,6 +129,14 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     // spans anywhere, even in the Development environment, whose appsettings sets one.
     public string OtlpEndpoint { get; init; } = string.Empty;
 
+    // False: the Entra handler downloads metadata and keys over the network, through the
+    // API's real "entra-metadata" resilience pipeline (a test points EntraId:Instance at a
+    // loopback server and supplies ConfigureServices). True (default): in-memory metadata.
+    public bool InMemoryEntraMetadata { get; init; } = true;
+
+    // Extra service registrations applied last, for a test that must replace a dependency.
+    public Action<IServiceCollection>? ConfigureServices { get; init; }
+
     // True adds Spans to this host's TracerProvider (the real registration, not a separate
     // listener), so a test can check the spans the app produced.
     public bool CollectSpans { get; init; }
@@ -236,13 +244,18 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
             // Instead of downloading Entra's metadata and keys over the network, the
             // Entra handler gets them from memory. Runs after JwtBearer's own
             // post-configuration, so it replaces the network-backed manager.
-            services.PostConfigure<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme, options =>
+            if (InMemoryEntraMetadata)
             {
-                var metadata = new OpenIdConnectConfiguration { Issuer = EntraIssuer };
-                metadata.SigningKeys.Add(EntraSigningKey);
-                options.Configuration = metadata;
-                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(metadata);
-            });
+                services.PostConfigure<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme, options =>
+                {
+                    var metadata = new OpenIdConnectConfiguration { Issuer = EntraIssuer };
+                    metadata.SigningKeys.Add(EntraSigningKey);
+                    options.Configuration = metadata;
+                    options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(metadata);
+                });
+            }
+
+            ConfigureServices?.Invoke(services);
 
             services.RemoveAll<IDbContextOptionsConfiguration<QuoteDbContext>>();
             var connectionString = DatabaseConnectionString;

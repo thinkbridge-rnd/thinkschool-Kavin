@@ -1,0 +1,4 @@
+== ORIGINAL code (return invoker.SendAsync inside using), new regression test:
+Build succeeded.
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.InFlightBackchannelResponse_SurvivesHandlerRotationAndFactoryCleanup [13 s]
+ original chain disposed by the factory while its response body was still in flight: True
