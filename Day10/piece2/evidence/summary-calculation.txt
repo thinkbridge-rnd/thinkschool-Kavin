@@ -1,0 +1,10 @@
+Benchmark summary calculations (from the raw artifacts; BenchmarkDotNet reports allocation in rounded KB, not bytes)
+reduction % = (whole - projected) / whole * 100
+
+Run 1 (benchmark-artifacts/, started by Claude Code): means from the log "Mean = " lines
+  time:  16.287 ms -> 15.850 ms = 2.68 %   StdDev 0.263 ms vs 0.272 ms
+  alloc: 763.5 KB -> 667.13 KB = 12.62 %
+Run 2 (benchmark-artifacts-run2-manual/, started manually by the author): means from the log
+  time:  16.640 ms -> 15.806 ms = 5.01 %   StdDev 0.175 ms vs 0.710 ms
+  alloc: 763.53 KB -> 666.71 KB = 12.68 %
+Both: 5 warm-up + 20 measured iterations, 1,000 rows returned, results verified identical in GlobalSetup.
