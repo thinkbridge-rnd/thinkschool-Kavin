@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Day 10 Piece 1: EF Core change tracker demonstrations and the tracking vs AsNoTracking
+       benchmark. Standalone exercise: reuses the Quote entity from QuotesApi and a SQL Server
+       database named ThinkschoolDay10Piece1*, never the application's database. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <ProjectReference Include="../../../QuotesApi/QuotesApi.csproj" />
+  </ItemGroup>
+
+</Project>
