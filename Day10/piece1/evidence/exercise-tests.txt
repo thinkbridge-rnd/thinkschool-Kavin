@@ -1,0 +1,23 @@
+﻿Test run for <REPO>\Day10\piece1\ChangeTrackerExercise.Tests\bin\Release\net10.0\ChangeTrackerExercise.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v4.0.1+0f7d528729 (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.32]   Discovering: ChangeTrackerExercise.Tests
+[xUnit.net 00:00:00.59]   Discovered:  ChangeTrackerExercise.Tests
+[xUnit.net 00:00:00.85]   Starting:    ChangeTrackerExercise.Tests
+  Passed ChangeTrackerExercise.Tests.ChangeTrackerTests.IdentityResolution_RepeatedQuote_OnlyTrackingAndResolutionShareInstance [2 s]
+  Passed ChangeTrackerExercise.Tests.ChangeTrackerTests.IdentityResolution_AcrossQueries_OnlyTrackingKeepsSameInstance [979 ms]
+  Passed ChangeTrackerExercise.Tests.ChangeTrackerTests.EntityStates_FullLifecycle_ReportsEachState [953 ms]
+  Passed ChangeTrackerExercise.Tests.SeededTenThousandTests.Queries_TrackedAndNoTracking_ReturnIdenticalRecords [992 ms]
+  Passed ChangeTrackerExercise.Tests.SeededTenThousandTests.TrackedQuery_TenThousandRows_TracksEveryEntity [239 ms]
+  Passed ChangeTrackerExercise.Tests.SeededTenThousandTests.Seed_BenchmarkDataSet_HasExactlyTenThousandDeterministicQuotes [91 ms]
+  Passed ChangeTrackerExercise.Tests.SeededTenThousandTests.NoTrackingQuery_TenThousandRows_TracksNothing [93 ms]
+  Passed ChangeTrackerExercise.Tests.ChangeTrackerTests.Persistence_DetachedModificationWithUpdate_IsSaved [933 ms]
+  Passed ChangeTrackerExercise.Tests.ChangeTrackerTests.Persistence_DetachedModification_IsNotSaved [823 ms]
+  Passed ChangeTrackerExercise.Tests.ChangeTrackerTests.IdentityResolution_EntryCounts_AreZeroUnlessTracking [762 ms]
+[xUnit.net 00:00:09.15]   Finished:    ChangeTrackerExercise.Tests (ID = '896d3dc1743ddbf6a69666e54e172f646c0c7f72dd37554de9f05dc13d550911')
+  Passed ChangeTrackerExercise.Tests.ChangeTrackerTests.Persistence_TrackedModification_IsSavedBySaveChanges [833 ms]
+
+Test Run Successful.
+Total tests: 11
+     Passed: 11
+ Total time: 9.7775 Seconds
