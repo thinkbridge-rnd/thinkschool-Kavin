@@ -1,0 +1,23 @@
+Release build of QuotesApi.slnx: 0 warnings, 0 errors
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 1 s - Tests.Domain.dll (net10.0)
+Passed!  - Failed:     0, Passed:   345, Skipped:     0, Total:   345, Duration: 14 s - Quotes.Tests.Unit.dll (net10.0)
+  Failed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.CallerCancellation_StopsTheRealRequest_WithoutRetryOrCircuitFailure [646 ms]
+Failed!  - Failed:     1, Passed:   476, Skipped:     0, Total:   477, Duration: 26 s - Quotes.Tests.Integration.dll (net10.0)
+NOTE: CallerCancellation_StopsTheRealRequest_WithoutRetryOrCircuitFailure failed in 5 of 5 local runs (full project and in isolation). It is a 150 ms timing test in QuotesApi code this piece does not touch (git status shows only Day10/piece2/ as changed). Not fixed here.
+
+## Follow-up investigation (appended; the results above are unchanged)
+The failure above is intermittent, not constant: "5 of 5" describes only that first series of runs.
+- Clean baseline d02243d (temporary detached worktree, same code as this branch's base): same failure message
+  ("Expected: 1, Actual: 0"); 1 failed in a first batch of 3 runs, then 3 failed / 5 passed in 8 runs.
+- Current branch: 1 failed / 7 passed in 8 runs.
+- Consistent with a timing race: the test cancels after a fixed 150 ms and then asserts the server saw the request;
+  the server records a request only when its handler runs, so a slow first connection / JIT warm-up makes the count 0.
+  This is the likely cause from reading the code, not proven by a fix.
+- Not fixed here: the test is unrelated to Piece 2 and no application code, existing tests or CI were changed.
+- git fetch origin main failed ("Needed a single revision"), so the latest remote main was NOT confirmed;
+  "clean baseline" means local main at d02243d.
+- Quotes.Tests.SqlServer (Testcontainers): 28/28 passed (47 s).
+- Piece 2 tests: 21/21 passed (local; not part of GitHub CI).
+- Last full regression across all suites: 899 passed, 1 failed (900 total):
+  Tests.Domain 29 + Quotes.Tests.Unit 345 + Quotes.Tests.Integration 476 (1 failed of 477) + Quotes.Tests.SqlServer 28 + Piece 2 21.
+- Later confirmation: before submission `git fetch origin` succeeded; origin/main = d02243d = the clean baseline and this branch's merge base.

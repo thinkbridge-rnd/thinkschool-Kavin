@@ -1,0 +1,78 @@
+Environment: Development; sensitive data logging: ENABLED
+Filter: !IsDeleted && Author.StartsWith("Author 04"); expected matches: 1000 of 10000
+
+== 1. Original query: whole Quote entities ==
+C#: context.Quotes.AsNoTracking().Where(q => !q.IsDeleted && q.Author.StartsWith(prefix)).OrderBy(q => q.Id).ToListAsync()
+Executed SQL (EF Core LogTo):
+Executed DbCommand (46ms) [Parameters=[@authorPrefix_startswith='Author 04%' (Size = 4000)], CommandType='Text', CommandTimeout='30']
+SELECT [q].[Id], [q].[Author], [q].[IsDeleted], [q].[OwnerId], [q].[Text]
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] LIKE @authorPrefix_startswith ESCAPE N'\'
+ORDER BY [q].[Id]
+ToQueryString():
+DECLARE @authorPrefix_startswith nvarchar(4000) = N'Author 04%';
+
+SELECT [q].[Id], [q].[Author], [q].[IsDeleted], [q].[OwnerId], [q].[Text]
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] LIKE @authorPrefix_startswith ESCAPE N'\'
+ORDER BY [q].[Id]
+Rows returned: 1000; selected columns: 5 (Id, Author, IsDeleted, OwnerId, Text)
+
+== 2. Projected query: DTO with Select() ==
+C#: same query + .Select(q => new QuoteSummary(q.Id, q.Author, q.Text))
+Executed SQL (EF Core LogTo):
+Executed DbCommand (4ms) [Parameters=[@authorPrefix_startswith='Author 04%' (Size = 4000)], CommandType='Text', CommandTimeout='30']
+SELECT [q].[Id], [q].[Author], [q].[Text]
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] LIKE @authorPrefix_startswith ESCAPE N'\'
+ORDER BY [q].[Id]
+ToQueryString():
+DECLARE @authorPrefix_startswith nvarchar(4000) = N'Author 04%';
+
+SELECT [q].[Id], [q].[Author], [q].[Text]
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] LIKE @authorPrefix_startswith ESCAPE N'\'
+ORDER BY [q].[Id]
+Rows returned: 1000; selected columns: 3 (Id, Author, Text)
+
+== 3. Comparison ==
+Selected columns: whole entity 5 -> projection 3
+Id/Author/Text identical for all 1000 records: True
+
+== 4. Accidental client-side filtering (AsEnumerable before Where) ==
+C#: context.Quotes.AsNoTracking().OrderBy(q => q.Id).AsEnumerable().Where(q => !q.IsDeleted && q.Author.StartsWith(prefix, Ordinal)).Select(...).ToList()
+Executed SQL (EF Core LogTo):
+Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT [q].[Id], [q].[Author], [q].[IsDeleted], [q].[OwnerId], [q].[Text]
+FROM [Quotes] AS [q]
+ORDER BY [q].[Id]
+SQL has a WHERE clause: False
+Rows fetched from SQL Server: 10000; rows kept by the .NET filter: 1000
+
+== 5. Fix: filter stays in IQueryable until materialization ==
+C#: the projected query from section 2, executed with ToListAsync()
+Executed SQL (EF Core LogTo):
+Executed DbCommand (3ms) [Parameters=[@authorPrefix_startswith='Author 04%' (Size = 4000)], CommandType='Text', CommandTimeout='30']
+SELECT [q].[Id], [q].[Author], [q].[Text]
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] LIKE @authorPrefix_startswith ESCAPE N'\'
+ORDER BY [q].[Id]
+SQL has a WHERE clause: True
+Rows fetched from SQL Server: 1000; rows returned: 1000
+Rows fetched: 10000 -> 1000 (fetched 9000 fewer)
+Final results identical (same records, same order): True
+
+== 6. Unsupported LINQ translation ==
+6a. Untranslatable method inside Where(): EF Core throws, it does not fall back to the client.
+InvalidOperationException: The LINQ expression 'DbSet<Quote>()
+    .Where(q => QuoteQueries.Describe(q.Author) == "<<Author 042>>")' could not be translated. Additional information: Translation of method 'QueryProjectionExercise.QuoteQueries.Describe' failed. If this method can be mapped to your custom function, see https://go.microsoft.com/fwlink/?linkid=2132413 for more information. Either rewrite the query in a form that can be translated, or switch to client evaluation explicitly by inserting a call to 'AsEnumerable', 'AsAsyncEnumerable', 'ToList', or 'ToListAsync'. See https://go.microsoft.com/fwlink/?linkid=2101038 for more information.
+
+6b. Untranslatable method in the final top-level Select(): allowed, runs in .NET after the rows arrive.
+Executed SQL (EF Core LogTo):
+Executed DbCommand (5ms) [Parameters=[@authorPrefix_startswith='Author 04%' (Size = 4000)], CommandType='Text', CommandTimeout='30']
+SELECT [q].[Author]
+FROM [Quotes] AS [q]
+WHERE [q].[Author] LIKE @authorPrefix_startswith ESCAPE N'\'
+ORDER BY [q].[Id]
+Rows: 1000; first: <<Author 040>>
+

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Real SQL Server tests for the Day 10 Piece 2 exercise. They need DAY10_SQL_CONNECTION
+       (a SQL Server connection string without a database); every test database is created
+       with the ThinkschoolDay10Piece2 prefix and dropped afterwards. Not part of
+       QuotesApi.slnx: CI has no server for them and its "every test project is run" check
+       would fail. Same package versions as Day10/piece1 and Quotes.Tests.SqlServer. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" Version="7.2.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" PrivateAssets="all" />
+    <ProjectReference Include="../QueryProjectionExercise/QueryProjectionExercise.csproj" />
+  </ItemGroup>
+
+</Project>

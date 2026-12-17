@@ -1,0 +1,14 @@
+## Mutation 1: projection also selects OwnerId (adds a column, changes Text)
+  Failed QueryProjectionExercise.Tests.QueryProjectionTests.ProjectedQuery_Executed_SelectsOnlyRequiredColumns
+  Failed QueryProjectionExercise.Tests.QueryProjectionTests.ClientSideAndServerSideFilter_SameCriteria_ReturnEquivalentResults
+  Failed QueryProjectionExercise.Tests.QueryProjectionTests.WholeEntityAndProjection_SameFilter_ReturnIdenticalFieldValues
+Failed!  - Failed:     3, Passed:    18, Skipped:     0, Total:    21, Duration: 7 s - QueryProjectionExercise.Tests.dll (net10.0)
+
+## Mutation 2: IsDevelopment always true
+  Failed QueryProjectionExercise.Tests.SensitiveDataLoggingTests.SensitiveDataLogging_OutsideDevelopment_IsDisabled(environment: null)
+  Failed QueryProjectionExercise.Tests.SensitiveDataLoggingTests.SensitiveDataLogging_OutsideDevelopment_IsDisabled(environment: "Staging")
+  Failed QueryProjectionExercise.Tests.SensitiveDataLoggingTests.SensitiveDataLogging_OutsideDevelopment_IsDisabled(environment: "development")
+  Failed QueryProjectionExercise.Tests.SensitiveDataLoggingTests.SensitiveDataLogging_OutsideDevelopment_IsDisabled(environment: "Production")
+  Failed QueryProjectionExercise.Tests.SensitiveDataLoggingTests.SensitiveDataLogging_OutsideDevelopment_IsDisabled(environment: "")
+  Failed QueryProjectionExercise.Tests.SensitiveDataLoggingTests.ParameterValuesInSqlLog_OutsideDevelopment_AreHidden
+Failed!  - Failed:     6, Passed:    15, Skipped:     0, Total:    21, Duration: 7 s - QueryProjectionExercise.Tests.dll (net10.0)
