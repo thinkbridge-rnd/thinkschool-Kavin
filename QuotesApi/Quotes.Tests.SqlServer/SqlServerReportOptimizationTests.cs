@@ -87,6 +87,12 @@ public sealed class SqlServerReportOptimizationTests(SqlServerContainerFixture s
             // Legacy rows Quote.Create would never write: trailing spaces, and a text with trailing spaces.
             await db.Database.ExecuteSqlRawAsync(
                 "INSERT INTO Quotes (Author, [Text], IsDeleted) VALUES (N'Zoë   ', N'padded  ', 0), (N'Emile', N'x   ', 0)", Ct);
+            // Supplementary characters (surrogate pairs) in Text, with and without trailing spaces.
+            // Parameters, so the emoji reach SQL Server as nvarchar values, not as SQL text.
+            var emojiPadded = "😀🎉 hi 𝒳𠜎  ";
+            var emojiOnly = "😀😀😀";
+            await db.Database.ExecuteSqlAsync(
+                $"INSERT INTO Quotes (Author, [Text], IsDeleted) VALUES (N'Emoji', {emojiPadded}, 0), (N'Emoji', {emojiOnly}, 0), (N'😀 emoji', {emojiPadded}, 0)", Ct);
             return 0;
         });
 
@@ -138,13 +144,14 @@ public sealed class SqlServerReportOptimizationTests(SqlServerContainerFixture s
     public async Task Migration_NarrowAuthor_ValueLongerThan200_FailsAndKeepsData()
     {
         await using var database = await OldSchemaDatabase.CreateAsync(sqlServer);
-        await database.ExecuteAsync($"INSERT INTO Quotes (Author, [Text], IsDeleted) VALUES (N'{new string('a', 201)}', N't', 1)");
+        var tooLong = new string('a', 201);
+        await database.ExecuteAsync($"INSERT INTO Quotes (Author, [Text], IsDeleted) VALUES ({tooLong}, N't', 1)");
 
         var act = () => database.MigrateToLatestAsync();
 
         (await act.Should().ThrowAsync<SqlException>()).WithMessage("*NarrowQuoteAuthor*longer than 200*");
-        (await database.ScalarAsync("SELECT MAX(LEN(Author)) FROM Quotes")).Should().Be(201, "nothing was truncated, soft-deleted rows included");
-        (await database.ScalarAsync("SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Quotes') AND name = 'Author' AND max_length = -1"))
+        (await database.ScalarAsync("SELECT CAST(MAX(LEN(Author)) AS int) AS Value FROM Quotes")).Should().Be(201, "nothing was truncated, soft-deleted rows included");
+        (await database.ScalarAsync("SELECT COUNT(*) AS Value FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Quotes') AND name = 'Author' AND max_length = -1"))
             .Should().Be(1, "the column is still nvarchar(max)");
     }
 
@@ -152,11 +159,12 @@ public sealed class SqlServerReportOptimizationTests(SqlServerContainerFixture s
     public async Task Migration_NarrowAuthor_ValueOfExactly200_KeepsTheValue()
     {
         await using var database = await OldSchemaDatabase.CreateAsync(sqlServer);
-        await database.ExecuteAsync($"INSERT INTO Quotes (Author, [Text], IsDeleted) VALUES (N'{new string('b', 200)}', N't', 0)");
+        var maxLength = new string('b', 200);
+        await database.ExecuteAsync($"INSERT INTO Quotes (Author, [Text], IsDeleted) VALUES ({maxLength}, N't', 0)");
 
         await database.MigrateToLatestAsync();
 
-        (await database.ScalarAsync("SELECT LEN(Author) FROM Quotes")).Should().Be(200);
+        (await database.ScalarAsync("SELECT CAST(LEN(Author) AS int) AS Value FROM Quotes")).Should().Be(200);
     }
 
     // A database at the schema before this piece (Author is nvarchar(max), no index).
@@ -182,16 +190,16 @@ public sealed class SqlServerReportOptimizationTests(SqlServerContainerFixture s
             await db.Database.MigrateAsync(Ct);
         }
 
-        public async Task ExecuteAsync(string sql)
+        public async Task ExecuteAsync(FormattableString sql)
         {
             await using var db = NewContext();
-            await db.Database.ExecuteSqlRawAsync(sql, Ct);
+            await db.Database.ExecuteSqlAsync(sql, Ct);
         }
 
         public async Task<int> ScalarAsync(string sql)
         {
             await using var db = NewContext();
-            return await db.Database.SqlQueryRaw<int>($"SELECT CAST(({sql}) AS int) AS Value").SingleAsync(Ct);
+            return await db.Database.SqlQueryRaw<int>(sql).SingleAsync(Ct);
         }
 
         private SqlServerQuoteDbContext NewContext() => new(

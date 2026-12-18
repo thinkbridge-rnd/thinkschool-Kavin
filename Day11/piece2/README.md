@@ -115,7 +115,7 @@ New and changed tests:
   index with `INCLUDE (Text)`; a 201-character author makes the migration fail with the clear message and leaves
   the data and the column unchanged; a 200-character author survives.
 - Final verification additions: SQL Server parity with the original DISTINCT + per-author algorithm on Unicode
-  (accents, CJK, emoji, `ß`), trailing-space authors/texts and case-variant authors (identical authors, counts,
+  (accents, CJK, emoji, `ß`, and surrogate-pair emoji / `𝒳` / `𠜎` inside quote Text, with and without trailing spaces), trailing-space authors/texts and case-variant authors (identical authors, counts,
   lengths, ids, order; no code change needed); SQLite migration test (a 300-character author, soft-deleted and
   Unicode rows survive `Up` and `Down`, filtered index created).
 - `DatabaseProviderRegistrationTests`: the SQL Server theory asserted "exactly one migration"; it now asserts the set
@@ -148,6 +148,7 @@ INCLUDE (...) WHERE IsDeleted = 0` (run with `sqlcmd -I`, because filtered index
 - Storage and write cost of the covering index (32 MB for 100k rows, one extra write per quote change) was not
   measured for write throughput. If the report is not needed in production, a migration dropping the index and
   keeping the narrowed column still gives most of the gain (variant A, 45x in this test).
+- `LEN()` counts UTF-16 code units under the default (non-`_SC`) collation, like C# `Length`, so emoji and other supplementary characters match (tested). A database using a supplementary-character (`_SC`) collation would count them as one and the totals would differ.
 - Narrowing needs existing data <= 200 characters; if not, the migration stops and nothing changes.
 - `Text` lengths larger than int.MaxValue are not a concern (`Quote.MaxTextLength` is 1,000).
 

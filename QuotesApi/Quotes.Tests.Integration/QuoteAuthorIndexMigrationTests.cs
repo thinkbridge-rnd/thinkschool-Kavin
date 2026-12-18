@@ -25,8 +25,9 @@ public sealed class QuoteAuthorIndexMigrationTests : IDisposable
         await using (var db = CreateContext())
         {
             await db.GetService<IMigrator>().MigrateAsync(MigrationBefore, Ct);
-            await db.Database.ExecuteSqlRawAsync(
-                $"INSERT INTO Quotes (Id, Author, Text, IsDeleted) VALUES (1, 'Ada', 'x', 0), (2, '{longAuthor}', 'y', 1), (3, 'Zoë 日本', 'z', 0)", Ct);
+            // ExecuteSqlAsync turns the interpolated values into SQL parameters.
+            await db.Database.ExecuteSqlAsync(
+                $"INSERT INTO Quotes (Id, Author, Text, IsDeleted) VALUES (1, 'Ada', 'x', 0), (2, {longAuthor}, 'y', 1), (3, 'Zoë 日本', 'z', 0)", Ct);
         }
         var before = await ReadRowsAsync();
 
