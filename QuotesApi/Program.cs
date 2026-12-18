@@ -51,6 +51,8 @@ await app.SeedDevelopmentUserAsync(app.Lifetime.ApplicationStopping);
 app.MapQuoteEndpoints();
 app.MapCollectionEndpoints();
 app.MapAuthEndpoints();
+app.MapProfilingEndpoints();
+
 // Probes use GET (or HEAD); anything else is 405. Anonymous on purpose: an orchestrator has
 // no token, and the response carries no data.
 app.MapHealthChecks("/health")
