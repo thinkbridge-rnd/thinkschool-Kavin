@@ -1,0 +1,10 @@
+$ az bicep build --file infra/main.bicep
+exit=0 (no output = no errors or warnings)
+
+$ az bicep lint --file infra/main.bicep
+
+exit=0 (no diagnostics)
+
+$ az bicep version
+Bicep CLI version 0.49.2 (b34271ac51)
+

@@ -1,0 +1,6 @@
+﻿== Entity states ==
+EntityStateReport { BeforeAdd = Detached, AfterAdd = Added, AfterSave = Unchanged, AfterModify = Modified, AfterRemove = Deleted, AfterDeleteSave = Detached, NoTrackingLoaded = Detached }
+== Identity resolution ==
+IdentityReport { TrackingSameInstance = True, NoTrackingSameInstance = False, IdentityResolutionSameInstance = True, NoteCount = 3, TrackingEntries = 4, NoTrackingEntries = 0, IdentityResolutionEntries = 0, TrackingAcrossQueriesSameInstance = True, IdentityResolutionAcrossQueriesSameInstance = False }
+== Persistence ==
+PersistenceReport { TrackedSaveRows = 1, TrackedPersisted = True, DetachedSaveRows = 0, DetachedPersisted = False, UpdateSaveRows = 1, UpdatePersisted = True }

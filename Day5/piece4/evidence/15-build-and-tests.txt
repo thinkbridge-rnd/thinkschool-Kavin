@@ -1,0 +1,13 @@
+Local build and tests on the final code (Release). No application source files were changed in this phase.
+
+$ dotnet build QuotesApi.slnx -c Release   (exit 0)
+    0 Warning(s)
+    0 Error(s)
+
+$ dotnet test QuotesApi.slnx -c Release --no-build   (exit 0)
+Passed!  - Failed:     0, Passed:   226, Skipped:     0, Total:   226, Duration: 806 ms - Quotes.Tests.Unit.dll (net10.0)
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 1 s - Tests.Domain.dll (net10.0)
+Passed!  - Failed:     0, Passed:   410, Skipped:     0, Total:   410, Duration: 23 s - Quotes.Tests.Integration.dll (net10.0)
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 47 s - Quotes.Tests.SqlServer.dll (net10.0)
+
+Total: 226 + 29 + 410 + 19 = 684 passed, 0 failed, 0 skipped.

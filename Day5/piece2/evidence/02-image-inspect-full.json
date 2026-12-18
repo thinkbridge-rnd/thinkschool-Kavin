@@ -1,0 +1,69 @@
+[
+    {
+        "Id": "sha256:2b150f2a1fb281c3970f7d017828f2d198a15321eb52ff77088249ef4bc1569e",
+        "RepoTags": [
+            "quotes-api:0.1.0"
+        ],
+        "RepoDigests": [
+            "quotes-api@sha256:2b150f2a1fb281c3970f7d017828f2d198a15321eb52ff77088249ef4bc1569e"
+        ],
+        "Created": "2026-12-11T05:25:26.5134205Z",
+        "Config": {
+            "User": "1654",
+            "ExposedPorts": {
+                "8080/tcp": {}
+            },
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "APP_UID=1654",
+                "ASPNETCORE_HTTP_PORTS=8080",
+                "DOTNET_RUNNING_IN_CONTAINER=true",
+                "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true",
+                "DOTNET_VERSION=10.0.16",
+                "ASPNET_VERSION=10.0.16"
+            ],
+            "Entrypoint": [
+                "dotnet",
+                "/app/QuotesApi.dll"
+            ],
+            "WorkingDir": "/app/",
+            "Labels": {
+                "net.dot.runtime.majorminor": "10.0",
+                "net.dot.sdk.version": "10.0.404",
+                "org.opencontainers.artifact.created": "2026-12-11T05:25:23.7112418Z",
+                "org.opencontainers.image.authors": "QuotesApi",
+                "org.opencontainers.image.base.digest": "sha256:01d37ca8bf9b6ab06a807f924bc1cd4fc3e2c09b1438a3d97fc87e407bbfde51",
+                "org.opencontainers.image.base.name": "mcr.microsoft.com/dotnet/aspnet:10.0-alpine",
+                "org.opencontainers.image.created": "2026-12-11T05:25:23.7112418Z",
+                "org.opencontainers.image.version": "1.0.0"
+            }
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 266527343,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064",
+                "sha256:482f5cce2e0a92567764bf5bacfb617409f40538ee1bed63435a005f05a5e0ac",
+                "sha256:4711ba2be42c4fede2918af5989da99bd73015b56d30275d2641eb1cf6897369",
+                "sha256:9834392e0fe7f37eb43f71e0126bc77fa869971e3418622e3f0fe10f03f5f534",
+                "sha256:c9779f778defd62314a75e54e0f7de57792bda7df159310d10986f551260e901",
+                "sha256:5f87f46aa6c5eaebd86807d37a0e49405f78c1a51502b664190f51a27649f48e",
+                "sha256:f3cc6f5ae71d02305e6ee6398f33d7e8f3725ade79feb7fe9f4414bb2a3c2bba"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-11T05:25:28.567089046Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+            "digest": "sha256:2b150f2a1fb281c3970f7d017828f2d198a15321eb52ff77088249ef4bc1569e",
+            "size": 1407,
+            "annotations": {
+                "io.containerd.image.name": "docker.io/library/quotes-api:0.1.0",
+                "org.opencontainers.image.ref.name": "0.1.0"
+            }
+        }
+    }
+]

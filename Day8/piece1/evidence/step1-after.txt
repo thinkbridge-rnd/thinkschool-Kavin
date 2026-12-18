@@ -1,0 +1,7 @@
+=== Index state ===
+1 CLUSTERED CIX_Quotes_Id
+=== Q1 ===
+Table 'Quotes'. Scan count 1, logical reads 6, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+   CPU time = 0 ms,  elapsed time = 0 ms.
+=== Q1 fingerprint ===
+Q1 50 -1541570019 2501225

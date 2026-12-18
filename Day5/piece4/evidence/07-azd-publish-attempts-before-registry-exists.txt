@@ -1,0 +1,12 @@
+Three LOCAL attempts to observe azd's own container build with 'azd publish quotes-api'. Nothing was pushed or created in Azure. In none of them did azd reach the build step, so azd's real build command is still UNOBSERVED.
+
+1) --to localhost:5999/quotes-api, before AZURE_RESOURCE_GROUP was set in the azd environment (exit 1):
+ERROR: getting target resource: resolving target resource via external service target: getting default resource groups for environment: quotes-api-day5: resource not found: 0 resource groups with prefix or suffix with value: 'quotes-api-day5'
+
+2) after AZURE_RESOURCE_GROUP was set, no registry endpoint (exit 1):
+ERROR: failed publishing service 'quotes-api': logging in to registry: could not determine container registry endpoint, ensure 'registry' has been set in the docker options or 'AZURE_CONTAINER_REGISTRY_ENDPOINT' environment variable has been set
+
+3) in a throwaway azd environment (quotes-local-check) with a fake registry endpoint localhost:5999 (exit 1):
+ERROR: failed publishing service 'quotes-api': logging in to registry: failed logging into container registry, token: failed getting ACR token: Post "https://localhost:5999/oauth2/exchange": dial tcp [::1]:5999: connectex: No connection could be made because the target machine actively refused it., admin: cannot find registry with name 'localhost:5999' and subscriptionId '<GUID-REDACTED>'
+
+Conclusion: azd logs in to the registry before it builds, so the real build command can only be observed once the registry exists. The throwaway environment folder still exists locally (git-ignored, not used for deployment); the real environment quotes-api-day5 is the default again.

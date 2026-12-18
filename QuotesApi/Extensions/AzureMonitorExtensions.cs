@@ -10,13 +10,21 @@ namespace QuotesApi.Extensions;
 
 // Sends traces, metrics and logs to Application Insights. Off unless
 // ApplicationInsights:Enabled is true, so development, tests and CI need no Azure access.
-// The connection string is never configuration: it is read from one Key Vault secret and
-// kept only in AzureMonitorOptions in memory.
+// The connection string is never an ordinary setting. It comes from one of two sources, chosen
+// by ApplicationInsights:ConnectionStringSource, and is kept only in AzureMonitorOptions:
+//   KeyVault (default): one Key Vault secret, read with the host's managed identity.
+//   Environment: the standard APPLICATIONINSIGHTS_CONNECTION_STRING variable, which the
+//                container platform fills from a secret reference. Used where no Key Vault
+//                exists (the Azure Container Apps deployment in Day5/piece5).
 public static class AzureMonitorExtensions
 {
     // Deliberately not the "AzureMonitor" section: the distro binds that section to its own
     // options, so a connection string placed there would bypass Key Vault.
     public const string EnabledSetting = "ApplicationInsights:Enabled";
+    public const string ConnectionStringSourceSetting = "ApplicationInsights:ConnectionStringSource";
+    public const string KeyVaultSource = "KeyVault";
+    public const string EnvironmentSource = "Environment";
+    public const string EnvironmentConnectionStringSetting = "APPLICATIONINSIGHTS_CONNECTION_STRING";
     public const string KeyVaultUriSetting = "ApplicationInsights:KeyVaultUri";
     public const string SecretNameSetting = "ApplicationInsights:ConnectionStringSecretName";
     public const string SamplingRatioSetting = "ApplicationInsights:SamplingRatio";
@@ -42,14 +50,17 @@ public static class AzureMonitorExtensions
 
         var settings = ReadSettings(configuration);
 
-        // A service, so the integration tests can replace it and never call Azure.
-        services.AddSingleton(_ => new SecretClient(
-            settings.KeyVaultUri,
-            CreateCredential(environment),
-            new SecretClientOptions
-            {
-                Retry = { MaxRetries = KeyVaultMaxRetries, NetworkTimeout = KeyVaultNetworkTimeout }
-            }));
+        if (settings.Source == KeyVaultSource)
+        {
+            // A service, so the integration tests can replace it and never call Azure.
+            services.AddSingleton(_ => new SecretClient(
+                settings.KeyVaultUri!,
+                CreateCredential(environment),
+                new SecretClientOptions
+                {
+                    Retry = { MaxRetries = KeyVaultMaxRetries, NetworkTimeout = KeyVaultNetworkTimeout }
+                }));
+        }
 
         // Adds the Azure Monitor exporters to the same providers that AddOpenTelemetryTracing
         // and AddSerilogLogging use, plus its own ASP.NET Core, HttpClient and SqlClient
@@ -66,22 +77,34 @@ public static class AzureMonitorExtensions
 
         // Registered after UseAzureMonitor, so these values win over its defaults, over an
         // "AzureMonitor" configuration section and over APPLICATIONINSIGHTS_CONNECTION_STRING.
-        // Runs when the telemetry providers are first built, during host startup.
-        services.AddOptions<AzureMonitorOptions>()
-            .Configure<SecretClient>((options, secrets) =>
-            {
-                options.ConnectionString = ReadConnectionString(secrets, settings);
+        // The Key Vault read runs when the telemetry providers are first built, during host
+        // startup.
+        var azureMonitorOptions = services.AddOptions<AzureMonitorOptions>();
+        if (settings.Source == KeyVaultSource)
+        {
+            azureMonitorOptions.Configure<SecretClient>((options, secrets) =>
+                options.ConnectionString = ReadConnectionString(secrets, settings));
+        }
+        else
+        {
+            // Read and checked now, so a missing or malformed value stops startup with a clear
+            // message instead of silently exporting nothing.
+            var connectionString = ReadEnvironmentConnectionString(configuration);
+            azureMonitorOptions.Configure(options => options.ConnectionString = connectionString);
+        }
 
-                // TracesPerSecond wins over SamplingRatio when both are set. Null turns the
-                // distro's default rate limit (5 traces/s) off, so the ratio alone decides.
-                options.SamplingRatio = settings.SamplingRatio;
-                options.TracesPerSecond = settings.TracesPerSecond;
+        azureMonitorOptions.Configure(options =>
+        {
+            // TracesPerSecond wins over SamplingRatio when both are set. Null turns the
+            // distro's default rate limit (5 traces/s) off, so the ratio alone decides.
+            options.SamplingRatio = settings.SamplingRatio;
+            options.TracesPerSecond = settings.TracesPerSecond;
 
-                // Not needed here. Live Metrics keeps a second connection open, and offline
-                // storage would write unsent telemetry to the user profile on disk.
-                options.EnableLiveMetrics = false;
-                options.DisableOfflineStorage = true;
-            });
+            // Not needed here. Live Metrics keeps a second connection open, and offline
+            // storage would write unsent telemetry to the user profile on disk.
+            options.EnableLiveMetrics = false;
+            options.DisableOfflineStorage = true;
+        });
 
         return services;
     }
@@ -103,14 +126,14 @@ public static class AzureMonitorExtensions
         {
             // Synchronous on purpose: options callbacks cannot be async, and this is the
             // SDK's own synchronous method, not a block on a Task.
-            secret = secrets.GetSecret(settings.SecretName).Value;
+            secret = secrets.GetSecret(settings.SecretName!).Value;
         }
         catch (Exception exception) when (exception is RequestFailedException or AuthenticationFailedException)
         {
             // The inner exception carries Azure's status and error code, never the value.
             throw new InvalidOperationException(
                 $"Azure Monitor is enabled, but secret '{settings.SecretName}' could not be read from Key Vault " +
-                $"'{settings.KeyVaultUri.Host}'. Check the sign-in (az login in Development) and the " +
+                $"'{settings.KeyVaultUri!.Host}'. Check the sign-in (az login in Development) and the " +
                 "Key Vault Secrets User role on that secret.",
                 exception);
         }
@@ -127,6 +150,25 @@ public static class AzureMonitorExtensions
         return secret.Value;
     }
 
+    // The message never repeats the value, for the same reason as in ReadConnectionString.
+    private static string ReadEnvironmentConnectionString(IConfiguration configuration)
+    {
+        var value = configuration[EnvironmentConnectionStringSetting];
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException(
+                $"{EnvironmentConnectionStringSetting} must be set when {ConnectionStringSourceSetting} is {EnvironmentSource}.");
+        }
+
+        if (!IsConnectionStringShaped(value))
+        {
+            throw new InvalidOperationException(
+                $"{EnvironmentConnectionStringSetting} is not an Application Insights connection string.");
+        }
+
+        return value;
+    }
+
     private static bool IsConnectionStringShaped(string? value) =>
         !string.IsNullOrWhiteSpace(value)
         && value.Contains("InstrumentationKey=", StringComparison.OrdinalIgnoreCase)
@@ -135,22 +177,36 @@ public static class AzureMonitorExtensions
 
     private static AzureMonitorSettings ReadSettings(IConfiguration configuration)
     {
-        var vaultValue = configuration[KeyVaultUriSetting];
-        if (!Uri.TryCreate(vaultValue, UriKind.Absolute, out var vaultUri)
-            || vaultUri.Scheme != Uri.UriSchemeHttps
-            || vaultUri.UserInfo.Length > 0)
+        var source = configuration[ConnectionStringSourceSetting];
+        if (string.IsNullOrEmpty(source))
+            source = KeyVaultSource;
+        if (source != KeyVaultSource && source != EnvironmentSource)
         {
             throw new InvalidOperationException(
-                $"{KeyVaultUriSetting} must be an absolute https URL without user information when {EnabledSetting} is true.");
+                $"{ConnectionStringSourceSetting} must be {KeyVaultSource} or {EnvironmentSource}.");
         }
 
-        var secretName = configuration[SecretNameSetting];
-        if (string.IsNullOrEmpty(secretName)
-            || secretName.Length > MaxSecretNameLength
-            || !secretName.All(c => char.IsAsciiLetterOrDigit(c) || c == '-'))
+        Uri? vaultUri = null;
+        string? secretName = null;
+        if (source == KeyVaultSource)
         {
-            throw new InvalidOperationException(
-                $"{SecretNameSetting} must be a Key Vault secret name (1-127 letters, digits or dashes).");
+            var vaultValue = configuration[KeyVaultUriSetting];
+            if (!Uri.TryCreate(vaultValue, UriKind.Absolute, out vaultUri)
+                || vaultUri.Scheme != Uri.UriSchemeHttps
+                || vaultUri.UserInfo.Length > 0)
+            {
+                throw new InvalidOperationException(
+                    $"{KeyVaultUriSetting} must be an absolute https URL without user information when {EnabledSetting} is true.");
+            }
+
+            secretName = configuration[SecretNameSetting];
+            if (string.IsNullOrEmpty(secretName)
+                || secretName.Length > MaxSecretNameLength
+                || !secretName.All(c => char.IsAsciiLetterOrDigit(c) || c == '-'))
+            {
+                throw new InvalidOperationException(
+                    $"{SecretNameSetting} must be a Key Vault secret name (1-127 letters, digits or dashes).");
+            }
         }
 
         // Full sampling unless configured: this API's volume is tiny. Production would lower
@@ -164,9 +220,9 @@ public static class AzureMonitorExtensions
         if (tracesPerSecond is { } rate && !(rate > 0 && double.IsFinite(rate)))
             throw new InvalidOperationException($"{TracesPerSecondSetting} must be a finite number greater than 0 when set.");
 
-        return new AzureMonitorSettings(vaultUri, secretName, samplingRatio, tracesPerSecond);
+        return new AzureMonitorSettings(source, vaultUri, secretName, samplingRatio, tracesPerSecond);
     }
 
     private sealed record AzureMonitorSettings(
-        Uri KeyVaultUri, string SecretName, float SamplingRatio, double? TracesPerSecond);
+        string Source, Uri? KeyVaultUri, string? SecretName, float SamplingRatio, double? TracesPerSecond);
 }

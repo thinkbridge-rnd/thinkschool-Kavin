@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web" TreatAsLocalProperty="RuntimeIdentifier">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -8,6 +8,44 @@
     <UserSecretsId>2fa74ea6-cf7f-4c82-a553-9702744b7135</UserSecretsId>
   </PropertyGroup>
 
+  <!-- Container image built by "dotnet publish /t:PublishContainer" (no Dockerfile). The tag is
+       the image version and is bumped by hand. The base image is pinned to the .NET 10 Alpine
+       ASP.NET runtime, which runs as a non-root user and listens on port 8080.
+       ContainerImageName is obsolete in SDK 10 (warning CONTAINER003); ContainerRepository is
+       its replacement and gives the same image name. -->
+  <PropertyGroup>
+    <ContainerRepository>quotes-api</ContainerRepository>
+    <ContainerImageTag>0.1.0</ContainerImageTag>
+    <!-- Feeds the org.opencontainers.image.version label so it always matches the tag. It is
+         container metadata only; the assembly and package version are not changed. -->
+    <ContainerVersion>$(ContainerImageTag)</ContainerVersion>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-alpine</ContainerBaseImage>
+  </PropertyGroup>
+
+  <!-- The command-line options for os linux and arch x64 select linux-x64, which is glibc.
+       The Alpine base image is musl, and Microsoft.Data.Sqlite loads a native library
+       (libe_sqlite3.so) that must match: the glibc build fails at startup with "fcntl64:
+       symbol not found". For an Alpine base image, publish the musl runtime identifier
+       instead. Only a linux-x64 request made together with the PublishContainer target is
+       changed, so plain builds, tests and an ordinary "dotnet publish -r linux-x64" are
+       not affected.
+
+       Why the command line: MSBuild has no property that says which target was requested,
+       and ContainerRuntimeIdentifier only selects the base image, not the native assets that
+       dotnet publish copies. The match is case-insensitive because MSBuild target names are.
+       TreatAsLocalProperty on the Project element lets this file override the command-line
+       value; the override is local to this project, which has no project references. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' and $(ContainerBaseImage.Contains('alpine')) and $([System.Environment]::CommandLine.IndexOf('PublishContainer', System.StringComparison.OrdinalIgnoreCase)) &gt;= 0">
+    <RuntimeIdentifier>linux-musl-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <!-- Fail fast when the override could not apply (for example the container target was
+       started some other way): a glibc build on an Alpine base image crashes at startup. -->
+  <Target Name="_QuotesApiGuardAlpineRuntime" BeforeTargets="PublishContainer"
+          Condition="$(ContainerBaseImage.Contains('alpine')) and '$(RuntimeIdentifier)' != '' and !$(RuntimeIdentifier.Contains('musl'))">
+    <Error Code="QUOTES001" Text="The base image '$(ContainerBaseImage)' is Alpine (musl) but RuntimeIdentifier is '$(RuntimeIdentifier)'. SQLite's native library would fail at startup. Publish with -r linux-musl-x64." />
+  </Target>
+
   <ItemGroup>
     <!-- Azure Monitor distro (UseAzureMonitor). Its OpenTelemetry dependencies are minimums
          (1.15.x), so the 1.20.x packages below stay as they are. Key Vault: one secret read
@@ -16,6 +54,10 @@
     <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" Version="1.6.0" />
     <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.12.0" />
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+    <!-- Security pin, not used directly: Microsoft.IdentityModel 8.x (through JwtBearer and
+         SqlClient) requires only >= 10.0.2, which is affected by GHSA-jhxf-6qff-p2jg
+         (CVE-2026-128145, fixed in 10.0.16). Remove once IdentityModel requires >= 10.0.16. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <!-- The EF Core packages are pinned together to one verified patch (10.0.16); upgrade them together. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
@@ -24,6 +66,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
     <!-- OpenTelemetry stays on the 1.20.x line: 1.21.0 adds System.Diagnostics.DiagnosticSource
          11.0.0, an app-local copy that replaces the .NET 10 runtime's own. The EF Core
          instrumentation has never had a stable release; this beta is pinned exactly. -->

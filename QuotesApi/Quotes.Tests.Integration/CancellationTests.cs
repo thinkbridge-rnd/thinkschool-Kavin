@@ -1,12 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using QuotesApi.Data;
 using QuotesApi.Middleware;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
+using QuotesApi.Services;
 using Xunit;
 
 namespace Quotes.Tests.Integration;
@@ -56,6 +60,24 @@ public sealed class CancellationTests : IAsyncLifetime
 
         var saved = await LoadCollectionAsync(collection.Id);
         Assert.Empty(saved.Items);
+    }
+
+    [Fact]
+    public async Task CreateQuote_CancellationReachesEfCoreAndSavesNothing()
+    {
+        // Through QuoteCreationService and the repository: the token that reaches the
+        // database command is the request's, and a cancelled create leaves no row.
+        const string text = "Cancelled before it was saved.";
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/quotes")
+        {
+            Content = JsonContent.Create(new CreateQuoteRequest("Ada", text))
+        };
+
+        await CancelRequestAtNextDatabaseReadAsync(request);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var saved = await scope.ServiceProvider.GetRequiredService<IQuoteRepository>().GetAllAsync(1, 100, Ct);
+        Assert.DoesNotContain(saved, quote => quote.Text == text);
     }
 
     [Fact]
@@ -124,10 +146,114 @@ public sealed class CancellationTests : IAsyncLifetime
             () => quotes.GetAllAsync(1, 10, cancellation.Token));
     }
 
-    private async Task CancelRequestAtNextDatabaseReadAsync(HttpRequestMessage request)
+    // --- Collection endpoints: one read-boundary and one pre-commit-write-boundary test each ---
+
+    [Fact]
+    public async Task CreateCollection_CancellationReachesEfCoreBeforeCommitAndSavesNothing()
+    {
+        const string name = "Cancelled before commit";
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/collections")
+        {
+            Content = JsonContent.Create(new CreateCollectionRequest(name))
+        };
+
+        await CancelRequestAtNextDatabaseWriteAsync(request);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
+        Assert.False(await db.Collections.AnyAsync(c => c.Name == name, Ct));
+    }
+
+    [Fact]
+    public async Task AddCollectionItem_CancellationReachesEfCoreBeforeCommitAndAddsNothing()
+    {
+        var collection = await CreateCollectionAsync();
+        var quote = await CreateQuoteAsync();
+        using var request = AddItemRequest(collection.Id, quote.Id);
+
+        await CancelRequestAtNextDatabaseWriteAsync(request);
+
+        Assert.Empty((await LoadCollectionAsync(collection.Id)).Items);
+    }
+
+    [Fact]
+    public async Task DeleteCollectionItem_CancellationReachesEfCore()
+    {
+        var (collection, quote) = await CreateCollectionWithItemAsync();
+        using var request = DeleteItemRequest(collection.Id, quote.Id);
+
+        await CancelRequestAtNextDatabaseReadAsync(request);
+
+        Assert.Single((await LoadCollectionAsync(collection.Id)).Items);
+    }
+
+    [Fact]
+    public async Task DeleteCollectionItem_CancellationReachesEfCoreBeforeCommitAndKeepsTheItem()
+    {
+        var (collection, quote) = await CreateCollectionWithItemAsync();
+        using var request = DeleteItemRequest(collection.Id, quote.Id);
+
+        await CancelRequestAtNextDatabaseWriteAsync(request);
+
+        var saved = await LoadCollectionAsync(collection.Id);
+        Assert.Equal(quote.Id, Assert.Single(saved.Items).QuoteId);
+    }
+
+    [Fact]
+    public async Task CollectionService_HonoursAnAlreadyCancelledTokenAndWritesNothing()
+    {
+        _ = Client;
+        var collection = await CreateCollectionAsync();
+        var quote = await CreateQuoteAsync();
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<ICollectionService>();
+        var owner = new ClaimsPrincipal(new ClaimsIdentity());
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => service.GetByIdAsync(collection.Id, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => service.CreateAsync("Never saved", "internal:1", cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => service.AddItemAsync(collection.Id, quote.Id, owner, cancellation.Token));
+
+        Assert.Empty((await LoadCollectionAsync(collection.Id)).Items);
+        var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
+        Assert.False(await db.Collections.AnyAsync(c => c.Name == "Never saved", Ct));
+    }
+
+    private static HttpRequestMessage AddItemRequest(int collectionId, int quoteId) =>
+        new(HttpMethod.Post, $"/api/collections/{collectionId}/items")
+        {
+            Content = JsonContent.Create(new AddCollectionItemRequest(quoteId))
+        };
+
+    private static HttpRequestMessage DeleteItemRequest(int collectionId, int quoteId) =>
+        new(HttpMethod.Delete, $"/api/collections/{collectionId}/items/{quoteId}");
+
+    private async Task<(CollectionResponse Collection, QuoteResponse Quote)> CreateCollectionWithItemAsync()
+    {
+        var collection = await CreateCollectionAsync();
+        var quote = await CreateQuoteAsync();
+        using var request = AddItemRequest(collection.Id, quote.Id);
+        using var response = await Client.SendAsync(request, Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (collection, quote);
+    }
+
+    private Task CancelRequestAtNextDatabaseReadAsync(HttpRequestMessage request) =>
+        CancelRequestAtDatabaseCommandAsync(request, writesOnly: false);
+
+    // The pre-commit boundary: the request is held at its first INSERT/UPDATE/DELETE, which EF Core
+    // runs inside the SaveChanges transaction, so the transaction has not committed yet.
+    private Task CancelRequestAtNextDatabaseWriteAsync(HttpRequestMessage request) =>
+        CancelRequestAtDatabaseCommandAsync(request, writesOnly: true);
+
+    private async Task CancelRequestAtDatabaseCommandAsync(HttpRequestMessage request, bool writesOnly)
     {
         var interceptor = _factory.CommandCancellation;
-        interceptor.Arm();
+        interceptor.Arm(writesOnly);
         using var cancellation = new CancellationTokenSource(TestTimeout + TestTimeout);
         var responseTask = Client.SendAsync(
             request,
@@ -138,6 +264,8 @@ public sealed class CancellationTests : IAsyncLifetime
         {
             await interceptor.Started.WaitAsync(TestTimeout, Ct);
             Assert.True(interceptor.ObservedToken.CanBeCanceled);
+            if (writesOnly)
+                Assert.Matches(@"^\s*(INSERT|UPDATE|DELETE)[ (]", interceptor.ObservedCommandText.ToUpperInvariant());
 
             cancellation.Cancel();
             await interceptor.CancellationObserved.WaitAsync(TestTimeout, Ct);

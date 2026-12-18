@@ -1,0 +1,27 @@
+== smoke test started 2026-12-15T09:25:44Z
+PASS GET     /health                            expected=200 actual=200 53.824s  health, first request (may be a cold start)
+PASS GET     /health                            expected=200 actual=200  0.065s  health again (warm)
+PASS HEAD    /health                            expected=200 actual=200  0.061s  health accepts HEAD
+PASS POST    /health                            expected=405 actual=405  0.077s  health rejects POST
+PASS GET     /api/quotes                        expected=200 actual=200  1.548s  list quotes
+PASS GET     /api/quotes?page=1&size=2          expected=200 actual=200  0.387s  list quotes, page 1 size 2
+PASS GET     /api/quotes?size=101               expected=400 actual=400  0.251s  pagination: size over 100
+PASS GET     /api/quotes?page=0                 expected=400 actual=400  0.137s  pagination: page 0
+PASS GET     /api/quotes?size=0                 expected=400 actual=400  0.083s  pagination: size 0
+PASS GET     /api/quotes/999999                 expected=404 actual=404  0.207s  quote that does not exist
+PASS GET     /api/quotes/abc                    expected=404 actual=404  0.088s  quote id not an integer (route constraint)
+PASS GET     /api/collections/999999            expected=404 actual=404  0.406s  collection that does not exist
+PASS POST    /api/quotes                        expected=401 actual=401  0.064s  create quote without a token
+PASS POST    /api/quotes                        expected=401 actual=401  0.076s  create quote with a malformed bearer token
+PASS DELETE  /api/quotes/1                      expected=401 actual=401  0.110s  delete quote without a token
+PASS POST    /api/collections                   expected=401 actual=401  0.079s  create collection without a token
+PASS POST    /api/collections/1/items           expected=401 actual=401  0.067s  add collection item without a token
+PASS DELETE  /api/collections/1/items/1         expected=401 actual=401  0.081s  remove collection item without a token
+PASS POST    /api/auth/login                    expected=400 actual=400  0.086s  login: empty body fails validation
+PASS POST    /api/auth/login                    expected=401 actual=401  9.933s  login: unknown account
+PASS POST    /api/auth/refresh                  expected=400 actual=400  0.054s  refresh: empty body fails validation
+PASS POST    /api/auth/refresh                  expected=401 actual=401  0.080s  refresh: invalid token
+PASS POST    /api/auth/logout                   expected=400 actual=400  0.122s  logout: empty body fails validation
+PASS POST    /api/auth/logout                   expected=204 actual=204  0.062s  logout: unknown token (idempotent, documented 204)
+PASS GET     /api/does-not-exist                expected=404 actual=404  0.103s  unknown route
+== finished 2026-12-15T09:26:56Z: PASS=25 FAIL=0

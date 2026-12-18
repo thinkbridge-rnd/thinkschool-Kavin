@@ -363,6 +363,10 @@ The secrets file is `%APPDATA%\Microsoft\UserSecrets\2fa74ea6-cf7f-4c82-a553-970
 
 Only results actually observed are recorded here. Nothing in this section is simulated.
 
+Screenshot of the recorded Entra ID verification results (no tokens or credentials visible):
+
+![Entra ID verification results](evidence/Entra_Verification.jpg)
+
 ### Before review hardening (commit `5f35978`)
 
 Performed by the author with a real Microsoft Entra ID tenant, the device code flow and `curl.exe`. **Real Microsoft browser sign-in and access-token retrieval succeeded.** Check A, the actual response:

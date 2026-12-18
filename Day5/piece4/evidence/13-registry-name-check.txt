@@ -1,0 +1,5 @@
+$ az acr check-name -n thinkschoolkavinacr
+{
+  "available": true,
+  "reason": null
+}

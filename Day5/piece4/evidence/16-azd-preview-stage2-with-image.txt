@@ -1,0 +1,22 @@
+azd provision --preview with SERVICE_QUOTES_API_IMAGE_NAME set to a bootstrap image name (stage 2). READ-ONLY (exit 0). The variable was set on the real azd environment for this preview and then restored to an empty value.
+
+
+Previewing Azure resource changes (azd provision --preview)
+This is a preview. No changes will be applied to your Azure resources.
+
+Initialize bicep provider
+Reading subscription and location from environment...
+Subscription: Azure subscription 1 (<GUID-REDACTED>)
+Location: Central India
+
+Creating a deployment plan
+Generating infrastructure preview
+  Resources:
+
+  Create : Container App              : quotes-api
+  Skip   : Container Apps Environment : thinkschool-env
+  Create : Container Registry         : thinkschoolkavinacr
+
+SUCCESS: Generated provisioning preview in 25 seconds.
+You can view the current resources under the resource group thinkschool-rg in Azure Portal:
+https://portal.azure.com/#@/resource/subscriptions/<GUID-REDACTED>/resourceGroups/thinkschool-rg/overview

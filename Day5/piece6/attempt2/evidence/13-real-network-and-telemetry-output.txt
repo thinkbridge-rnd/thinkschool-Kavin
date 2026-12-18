@@ -1,0 +1,43 @@
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.BadGatewayThenSuccess_IsRetried [790 ms]
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.CallerCancellation_StopsTheRealRequest_WithoutRetryOrCircuitFailure [287 ms]
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.Certificate_NotThePinnedOne_IsRejected [304 ms]
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.PersistentFailure_FinalResponseReturned_CircuitOpens_ThenRejectsWithoutContactingTheServer [279 ms]
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.TransientFailuresThenSuccess_OverRealTcp_AreRetried [192 ms]
+  Passed Quotes.Tests.Integration.Resilience.ResilienceHostConfigurationTests.RunningApp_ConfigurationOverride_ReachesTheEntraClientFactoryLifetime [2 s]
+  Passed Quotes.Tests.Integration.Resilience.ResilienceHostConfigurationTests.Startup_InvalidResilienceSetting_StopsTheApplicationBeforeItServesTraffic(key: "HttpResilience:TotalTimeout", value: "-00:00:10", expectedMessage: "TotalTimeout") [49 ms]
+  Passed Quotes.Tests.Integration.Resilience.ResilienceHostConfigurationTests.Startup_InvalidResilienceSetting_StopsTheApplicationBeforeItServesTraffic(key: "HttpResilience:BreakerFailureRatio", value: "1.5", expectedMessage: "BreakerFailureRatio") [19 ms]
+  Passed Quotes.Tests.Integration.Resilience.ResilienceHostConfigurationTests.Startup_InvalidResilienceSetting_StopsTheApplicationBeforeItServesTraffic(key: "HttpResilience:AttemptTimeout", value: "00:00:20", expectedMessage: "AttemptTimeout must be shorter th
+  Passed Quotes.Tests.Integration.Resilience.ResilienceHostConfigurationTests.Startup_InvalidResilienceSetting_StopsTheApplicationBeforeItServesTraffic(key: "HttpResilience:MaxRetryAttempts", value: "0", expectedMessage: "MaxRetryAttempts") [15 ms]
+  Passed Quotes.Tests.Integration.Resilience.ResilienceHostConfigurationTests.RunningApp_WithoutOverrides_UsesTheRequiredDefaultsFromAppsettings [320 ms]
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.OpenCircuit_AfterTheBreakDurationAndRecovery_HalfOpensAndCloses [1 s]
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.SlowMetadataAttempt_TimesOutAndIsRetried [3 s]
+  Passed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.RetryLogs_FromTheRunningApp_HaveSafeStructuredFieldsOnly [3 s]
+ [Warning] QuotesApi.HttpResilience: HTTP retry 1 of 3 for client "entra-metadata" in 26.3059 ms after "HTTP 503" | scope Uri=https://127.0.0.1:60514/0d1e2f3a-4b5c-4d6e-8f70-112233445566/v2.0/.well-known/openid-configuration
+ [Warning] QuotesApi.HttpResilience: HTTP retry 2 of 3 for client "entra-metadata" in 12.0981 ms after "HTTP 503" | scope Uri=https://127.0.0.1:60514/0d1e2f3a-4b5c-4d6e-8f70-112233445566/v2.0/.well-known/openid-configuration
+  Passed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.OutboundHttpSpans_ShowEveryAttemptAgainstTheMetadataEndpoint [649 ms]
+ span System.Net.Http.HttpRequestOut kind=Client status=503 target=127.0.0.1:60537 duration=18.0 ms
+ span System.Net.Http.HttpRequestOut kind=Client status=503 target=127.0.0.1:60537 duration=1.0 ms
+ span System.Net.Http.HttpRequestOut kind=Client status=200 target=127.0.0.1:60537 duration=1.5 ms
+ span System.Net.Http.HttpRequestOut kind=Client status=200 target=127.0.0.1:60537 duration=0.6 ms
+ span OpenTelemetry.Instrumentation.EntityFrameworkCore.Execute kind=Client status= target=: duration=0.4 ms
+ span OpenTelemetry.Instrumentation.EntityFrameworkCore.Execute kind=Client status= target=: duration=0.3 ms
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.InvalidTokens_AreStillRejected_WhenMetadataComesFromTheNetwork [717 ms]
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.EveryAttemptHangs_TotalTimeoutEndsTheWholeOperation_AndTheFailureIsNotSwallowed [1 s]
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.TransientMetadataFailures_AreRetried_AndSignInStillSucceeds [418 ms]
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.SlowResponse_AttemptTimeoutFires_AndTheRetrySucceeds [626 ms]
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.SigningKeyRotation_UnknownKid_RefreshesThroughThePipelineAndValidates [663 ms]
+  Passed Quotes.Tests.Integration.Resilience.RealNetworkResilienceTests.PostFailure_IsNotRetried_AndTheFailureIsReturned [176 ms]
+  Passed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.CircuitAndTimeoutEvents_AreLogged_AndFinalFailureIsNotSwallowed [1 s]
+ final status during outage: 401
+  Passed Quotes.Tests.Integration.Resilience.ResilienceTelemetryTests.PollyMetrics_AreExportedByTheAppsMeterProvider [644 ms]
+ resilience.polly.strategy.events  <probe>-quotes-http-resilience/|PipelineExecuting  count=2
+ resilience.polly.strategy.events  <probe>-quotes-http-resilience/CircuitBreaker|OnCircuitOpened  count=1
+ resilience.polly.strategy.events  <probe>-quotes-http-resilience/Retry|OnRetry  count=3
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.EntraBackchannel_AfterTheHandlerLifetime_SendsMetadataRefreshesThroughTheNewChain [1 s]
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.PersistentMetadataOutage_OpensCircuit_RejectsWithoutContactingTheServer_AndRecovers [1 s]
+ outage: first request -> 401, request while circuit open -> 401
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.MetadataIsCached_SecondRequestDoesNotDownloadAgain [463 ms]
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.ValidToken_MetadataAndKeysDownloadedOverRealHttps_Authenticates [405 ms]
+  Passed Quotes.Tests.Integration.Resilience.EntraMetadataResilienceTests.EntraScheme_UsesTheNamedResilientClient_ThroughTheFactoryChainHandler [314 ms]
+Total tests: 28
+     Passed: 28

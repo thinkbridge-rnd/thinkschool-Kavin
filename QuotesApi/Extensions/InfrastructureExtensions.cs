@@ -49,9 +49,12 @@ public static class InfrastructureExtensions
                 $"{ProviderSetting} must be '{SqliteProvider}' or '{SqlServerProvider}'.");
         }
 
-        services.AddTransient<AddCollectionItemEndpoint>();
+        services.AddScoped<ICollectionService, CollectionService>();
         services.AddScoped<IQuoteRepository, QuoteRepository>();
         services.AddScoped<ICollectionRepository, CollectionRepository>();
+        // Transient: stateless (holds only the scoped repository), so a new instance per
+        // resolution is cheap and safe. Resolved from the request scope, never the root.
+        services.AddTransient<QuoteCreationService>();
         services.AddSingleton<IClock, SystemClock>();
 
         services.AddProblemDetails();

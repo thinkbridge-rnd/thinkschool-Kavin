@@ -1,0 +1,4 @@
+﻿Tracking  : mean 49,110,974 ns, allocated 15,035,355 B
+NoTracking: mean 33,486,629 ns, allocated 6,988,091 B
+Time improvement (tracking-notracking)/tracking: 31.8%
+Allocation reduction (tracking-notracking)/tracking: 53.5%

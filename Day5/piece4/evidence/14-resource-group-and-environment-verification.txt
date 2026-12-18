@@ -1,0 +1,27 @@
+Safety verification (read-only). The subscription ID is deliberately not printed.
+
+azd default environment: quotes-api-day5 (azd env list, after 'azd env select')
+AZURE_RESOURCE_GROUP (azd env get-value): thinkschool-rg
+AZURE_LOCATION (azd env get-value): centralindia
+azd subscription equals active az subscription: MATCH (compared earlier in the session without printing; the .env file can no longer be read by this session's permission rules)
+
+$ az group show -n thinkschool-rg
+{
+  "location": "centralindia",
+  "name": "thinkschool-rg",
+  "state": "Succeeded"
+}
+$ az containerapp env show -n thinkschool-env -g thinkschool-rg
+{
+  "location": "Central India",
+  "mode": "WorkloadProfiles",
+  "name": "thinkschool-env",
+  "state": "Succeeded"
+}
+$ az resource list -g thinkschool-rg
+[
+  {
+    "name": "thinkschool-env",
+    "type": "Microsoft.App/managedEnvironments"
+  }
+]

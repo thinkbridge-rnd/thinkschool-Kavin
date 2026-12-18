@@ -1,0 +1,68 @@
+{
+  "id": "/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourceGroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+  "location": "Central India",
+  "name": "thinkschool-env",
+  "properties": {
+    "appInsightsConfiguration": null,
+    "appLogsConfiguration": {
+      "destination": "azure-monitor",
+      "logAnalyticsConfiguration": null
+    },
+    "customDomainConfiguration": {
+      "certificateKeyVaultProperties": null,
+      "certificatePassword": null,
+      "certificateValue": null,
+      "customDomainVerificationId": "<REDACTED>",
+      "dnsSuffix": null,
+      "expirationDate": null,
+      "subjectName": null,
+      "thumbprint": null
+    },
+    "daprAIConnectionString": null,
+    "daprAIInstrumentationKey": null,
+    "daprConfiguration": {
+      "version": "1.16.4-msft.15"
+    },
+    "defaultDomain": "<DEFAULT-DOMAIN-REDACTED>",
+    "environmentMode": "WorkloadProfiles",
+    "eventStreamEndpoint": "https://centralindia.azurecontainerapps.dev/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourceGroups/thinkschool-rg/managedEnvironments/thinkschool-env/eventstream",
+    "infrastructureResourceGroup": null,
+    "ingressConfiguration": null,
+    "kedaConfiguration": {
+      "version": "2.20.2"
+    },
+    "openTelemetryConfiguration": null,
+    "peerAuthentication": {
+      "mtls": {
+        "enabled": false
+      }
+    },
+    "peerTrafficConfiguration": {
+      "encryption": {
+        "enabled": false
+      }
+    },
+    "provisioningState": "Succeeded",
+    "publicNetworkAccess": "Enabled",
+    "staticIp": "<PUBLIC-IP-REDACTED>",
+    "vnetConfiguration": null,
+    "workloadProfiles": [
+      {
+        "enableFips": false,
+        "name": "Consumption",
+        "workloadProfileType": "Consumption"
+      }
+    ],
+    "zoneRedundant": false
+  },
+  "resourceGroup": "thinkschool-rg",
+  "systemData": {
+    "createdAt": "2026-12-11T06:57:00.8881274",
+    "createdBy": "<EMAIL-REDACTED>",
+    "createdByType": "User",
+    "lastModifiedAt": "2026-12-11T06:57:00.8881274",
+    "lastModifiedBy": "<EMAIL-REDACTED>",
+    "lastModifiedByType": "User"
+  },
+  "type": "Microsoft.App/managedEnvironments"
+}

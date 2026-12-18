@@ -1,0 +1,24 @@
+Stage 2 PREVIEW (read-only) after azd publish, before azd up.
+
+-- azd provision --preview (exit 0):
+  Create : Container App              : quotes-api
+  Skip   : Container Apps Environment : thinkschool-env
+  Modify : Container Registry         : thinkschoolkavinacr
+SUCCESS: Generated provisioning preview in 26 seconds.
+
+-- ARM what-if (stage 2 parameters, dummy key, real image reference):
+Create    Microsoft.App/containerApps/quotes-api
+Ignore    Microsoft.App/managedEnvironments/thinkschool-env
+Modify    Microsoft.ContainerRegistry/registries/thinkschoolkavinacr
+           Delete    properties.dataEndpointEnabled | before: false | after: null
+           Delete    properties.encryption | before: {"status": "disabled"} | after: null
+           Delete    properties.networkRuleBypassAllowedForTasks | before: false | after: null
+Modify    Microsoft.Authorization/roleAssignments/<name>
+           Modify    properties.principalId | before: "<GUID>" | after: "<template expression resolved at deploy time>"
+           NoEffect  properties.principalType | before: null | after: "ServicePrincipal"
+NoChange  Microsoft.ManagedIdentity/userAssignedIdentities/id-quotes-api
+
+ASSESSMENT of the two Modify entries (stopped to inspect before deploying):
+  Registry: three properties shown as 'Delete' are server-side defaults the template does not specify. Their current values (dataEndpointEnabled=false, encryption disabled, networkRuleBypassAllowedForTasks=false) are the defaults, so no effective change. INFERRED from the values; confirmed afterwards by evidence 25 (registry settings unchanged after azd up).
+  Role assignment: 'before' principalId is the existing identity's principal; 'after' is an expression what-if cannot resolve; principalType change is flagged NoEffect. Same assignment name and principal, so idempotent. Confirmed afterwards by evidence 25.
+  No Replace, no Delete of resources; thinkschool-env Ignore; identity NoChange; Container App Create.

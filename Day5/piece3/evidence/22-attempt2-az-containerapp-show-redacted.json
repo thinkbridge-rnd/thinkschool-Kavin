@@ -1,0 +1,368 @@
+{
+  "id": "/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourceGroups/thinkschool-rg/providers/Microsoft.App/containerapps/quotes-api",
+  "identity": {
+    "type": "UserAssigned",
+    "userAssignedIdentities": {
+      "/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-quotes-api": {
+        "clientId": "<ID-REDACTED>",
+        "principalId": "<ID-REDACTED>"
+      }
+    }
+  },
+  "location": "Central India",
+  "name": "quotes-api",
+  "properties": {
+    "configuration": {
+      "activeRevisionsMode": "Single",
+      "dapr": null,
+      "identitySettings": [],
+      "ingress": {
+        "additionalPortMappings": null,
+        "allowInsecure": false,
+        "clientCertificateMode": null,
+        "corsPolicy": null,
+        "customDomains": null,
+        "exposedPort": 0,
+        "external": true,
+        "fqdn": "quotes-api.<DEFAULT-DOMAIN-REDACTED>.centralindia.azurecontainerapps.io",
+        "ipSecurityRestrictions": null,
+        "stickySessions": null,
+        "targetPort": 8080,
+        "traffic": [
+          {
+            "latestRevision": true,
+            "weight": 100
+          }
+        ],
+        "transport": "Auto"
+      },
+      "maxInactiveRevisions": null,
+      "registries": [
+        {
+          "identity": "/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourceGroups/thinkschool-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-quotes-api",
+          "passwordSecretRef": "",
+          "server": "thinkschoolkavinacr.azurecr.io",
+          "username": ""
+        }
+      ],
+      "runtime": null,
+      "secrets": [
+        {
+          "name": "jwt-signing-key"
+        },
+        {
+          "name": "appinsights-connection-string"
+        }
+      ],
+      "service": null
+    },
+    "customDomainVerificationId": "<REDACTED>",
+    "delegatedIdentities": [],
+    "environmentId": "/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourceGroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "eventStreamEndpoint": "https://centralindia.azurecontainerapps.dev/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourceGroups/thinkschool-rg/containerApps/quotes-api/eventstream",
+    "latestReadyRevisionName": "quotes-api--0000001",
+    "latestRevisionFqdn": "quotes-api--0000001.<DEFAULT-DOMAIN-REDACTED>.centralindia.azurecontainerapps.io",
+    "latestRevisionName": "quotes-api--0000001",
+    "managedEnvironmentId": "/subscriptions/<SUBSCRIPTION-ID-REDACTED>/resourceGroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "networking": null,
+    "outboundIpAddresses": [
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>",
+      "<IP-REDACTED>"
+    ],
+    "provisioningState": "Succeeded",
+    "runningStatus": "Running",
+    "template": {
+      "containers": [
+        {
+          "env": [
+            {
+              "name": "ASPNETCORE_ENVIRONMENT",
+              "value": "Production"
+            },
+            {
+              "name": "Jwt__SigningKey",
+              "secretRef": "jwt-signing-key"
+            },
+            {
+              "name": "ApplicationInsights__Enabled",
+              "value": "true"
+            },
+            {
+              "name": "ApplicationInsights__ConnectionStringSource",
+              "value": "Environment"
+            },
+            {
+              "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
+              "secretRef": "appinsights-connection-string"
+            },
+            {
+              "name": "ApplicationInsights__SamplingRatio",
+              "value": "1"
+            },
+            {
+              "name": "ConnectionStrings__DefaultConnection",
+              "value": "Data Source=/tmp/quotes.db"
+            }
+          ],
+          "image": "thinkschoolkavinacr.azurecr.io/thinkschool-quotes-api/quotes-api-quotes-api-day5:azd-deploy-1796987191",
+          "name": "quotes-api",
+          "probes": [
+            {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/health",
+                "port": 8080
+              },
+              "periodSeconds": 30,
+              "timeoutSeconds": 3,
+              "type": "Liveness"
+            },
+            {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/health",
+                "port": 8080
+              },
+              "periodSeconds": 10,
+              "timeoutSeconds": 3,
+              "type": "Readiness"
+            },
+            {
+              "failureThreshold": 10,
+              "httpGet": {
+                "path": "/health",
+                "port": 8080
+              },
+              "periodSeconds": 5,
+              "timeoutSeconds": 3,
+              "type": "Startup"
+            }
+          ],
+          "resources": {
+            "cpu": 0.25,
+            "ephemeralStorage": "1Gi",
+            "memory": "0.5Gi"
+          }
+        }
+      ],
+      "initContainers": null,
+      "revisionSuffix": "",
+      "scale": {
+        "cooldownPeriod": 300,
+        "maxReplicas": 1,
+        "minReplicas": 0,
+        "pollingInterval": 30,
+        "rules": [
+          {
+            "http": {
+              "metadata": {
+                "concurrentRequests": "10"
+              }
+            },
+            "name": "http-concurrency"
+          }
+        ]
+      },
+      "serviceBinds": null,
+      "terminationGracePeriodSeconds": null,
+      "volumes": null
+    },
+    "workloadProfileName": "Consumption"
+  },
+  "resourceGroup": "thinkschool-rg",
+  "systemData": {
+    "createdAt": "2026-12-11T09:41:46.0471434",
+    "createdBy": "<EMAIL-REDACTED>",
+    "createdByType": "User",
+    "lastModifiedAt": "2026-12-11T11:08:41.9336883",
+    "lastModifiedBy": "<EMAIL-REDACTED>",
+    "lastModifiedByType": "User"
+  },
+  "tags": {
+    "assessment": "day5-piece4",
+    "azd-env-name": "quotes-api-day5",
+    "azd-service-name": "quotes-api",
+    "managed-by": "azd",
+    "project": "thinkschool"
+  },
+  "type": "Microsoft.App/containerApps"
+}

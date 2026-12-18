@@ -1,0 +1,1 @@
+3ce135b7da77 quotes-api:0.1.0 Up 15 seconds 127.0.0.1:8080->8080/tcp quotes-api-day5-test

@@ -1,0 +1,75 @@
+SCALE-TO-ZERO, COLD START AND INGESTION VOLUME (genuine measurements, one sample each).
+
+== 1. Scale to zero was observed
+Replica count polled every ~55 s with 'az containerapp replica list' (transcribed from the session output, not saved to a file at the time).
+The last real requests were sent at 11:11:44Z. Probes alone did not keep the replica alive:
+    11:18:09Z 1   11:19:09Z 1   11:20:06Z 1   11:21:04Z 1   11:22:02Z 1
+    11:23:07Z 0   11:24:05Z 0   11:25:02Z 0   11:26:00Z 0   11:26:58Z 0
+So the replica was removed about 11 minutes after the last request (between 11:22:02Z and 11:23:07Z).
+
+== 2. Cold start measured by the client (curl, one request into zero replicas)
+replicas before: 0
+start_utc 11:27:34
+COLD  GET /health 200 total=52.771702s connect=0.019417s starttransfer=52.771626s
+WARM  GET /health 200 total=0.053870s
+WARM  GET /api/quotes 200 total=0.337660s
+WARM  GET /api/quotes 200 total=0.106186s
+end_utc 11:28:28
+replicas after: 1
+
+== 3. What Application Insights recorded for those requests (everything 11:27:00Z to 11:29:00Z, first 12 rows)
+    requests
+    | where timestamp between (datetime(2026-12-11T11:27:00Z) .. datetime(2026-12-11T11:29:00Z))
+    | project timestamp, name, resultCode, duration
+    | order by timestamp asc
+    | take 12
+
+    timestamp                    | name             | resultCode | duration
+    2026-12-11T11:28:22.9847678Z | GET /health      | 200        | 104.492 
+    2026-12-11T11:28:23.1022587Z | GET /health      | 200        | 4.538   
+    2026-12-11T11:28:23.1022589Z | GET /health      | 200        | 4.517   
+    2026-12-11T11:28:27.3080513Z | GET /health      | 200        | 4.372   
+    2026-12-11T11:28:27.4209775Z | GET /health      | 200        | 0.638   
+    2026-12-11T11:28:27.5089838Z | GET /api/quotes/ | 200        | 291.653 
+    2026-12-11T11:28:27.9021835Z | GET /api/quotes/ | 200        | 59.968  
+    2026-12-11T11:28:33.1006988Z | GET /health      | 200        | 0.72    
+    2026-12-11T11:28:43.0998124Z | GET /health      | 200        | 0.746   
+    2026-12-11T11:28:53.100882Z  | GET /health      | 200        | 0.586   
+    2026-12-11T11:28:53.102182Z  | GET /health      | 200        | 0.391   
+    (11 rows)
+
+Reading it: the server-side duration of every request in the window is at most 104.5 ms, but the client waited 52.77 s for the first answer.
+The platform start-up time (replica creation, image pull and container start, before the app can accept a request) is NOT part of requests.duration.
+The first row (104.5 ms at 11:28:22.98Z) is the first request the new process handled; it matches a startup probe or the client's request, so which of the
+first rows is the client's own request is not certain. The statement above does not depend on that mapping.
+
+== 4. Ingestion volume, billed size (workspace log-thinkschool-quotes, _BilledSize)
+A) Everything since the component was created, up to about 11:16:49Z, including my 36-request burst:
+    union AppRequests, AppTraces, AppDependencies, AppMetrics, AppExceptions
+    | where TimeGenerated > ago(2h)
+    | summarize rows=count(), billedKB=round(sum(_BilledSize)/1024.0, 1) by Type
+    | order by billedKB desc
+
+    Type            | rows | billedKB
+    AppMetrics      | 150  | 100.3   
+    AppTraces       | 106  | 94.1    
+    AppRequests     | 101  | 77.3    
+    AppDependencies | 20   | 20.6    
+    (4 rows)
+    total about 292.3 KB
+
+B) Quiet window 11:12:00Z to 11:22:00Z (replica running, only probe traffic, no requests from me):
+    union AppRequests, AppTraces, AppDependencies, AppMetrics, AppExceptions
+    | where TimeGenerated between (datetime(2026-12-11T11:12:00Z) .. datetime(2026-12-11T11:22:00Z))
+    | summarize rows=count(), billedKB=round(sum(_BilledSize)/1024.0, 1) by Type
+    | order by billedKB desc
+
+    Type        | rows | billedKB
+    AppMetrics  | 203  | 134.2   
+    AppTraces   | 82   | 73.5    
+    AppRequests | 82   | 60.8    
+    (3 rows)
+    total about 268.5 KB in 10 minutes
+
+Extrapolation (crude, INFERRED, assumes a replica running all day at this probe-only rate): 268.5 KB x 6 x 24 = 37.8 MB per day = 0.037 GB per day,
+about 37% of the 0.1 GB daily cap. With scale-to-zero the replica runs only after real traffic (about 13 minutes per visit here), so the real figure is lower.

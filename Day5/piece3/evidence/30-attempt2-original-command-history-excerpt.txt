@@ -1,0 +1,21 @@
+# Excerpt of the local PowerShell command history (PSReadLine ConsoleHost_history.txt), lines 3027-3045.
+# Commands only. PSReadLine does not store output or timestamps. Copied verbatim, nothing edited.
+az login
+az account show
+az group create -n thinkschool-rg -l centralindia
+az containerapp env create -n thinkschool-env -g thinkschool-rg -l centralindia
+az provider show --namespace Microsoft.App --query registrationState -o tsv
+az provider register --namespace Microsoft.App --wait
+az provider register --namespace Microsoft.OperationalInsights --wait
+az provider show --namespace Microsoft.App --query registrationState -o tsv
+az provider show --namespace Microsoft.OperationalInsights --query registrationState -o tsv
+az containerapp env list -g thinkschool-rg -o table
+az containerapp env create -n thinkschool-env -g thinkschool-rg -l centralindia
+az containerapp env show -n thinkschool-env -g thinkschool-rg --query properties.provisioningState -o tsv
+az containerapp env show -n thinkschool-env -g thinkschool-rg -o json
+cls
+az group show -n thinkschool-rg --query "{Name:name,Location:location,State:properties.provisioningState}" -o table
+cls
+az containerapp env show -n thinkschool-env -g thinkschool-rg --query "{Name:name,Location:location,State:properties.provisioningState,Mode:properties.environmentMode}" -o table
+cls
+az containerapp env show -n thinkschool-env -g thinkschool-rg --query "{Name:name,Logging:properties.appLogsConfiguration.destination,WorkloadProfiles:properties.workloadProfiles,PublicNetworkAccess:properties.publicNetworkAccess}" -o json

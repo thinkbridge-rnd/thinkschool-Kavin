@@ -1,0 +1,199 @@
+### sessions A and B (distinct SPIDs)
+session_id|login_name|program_name|status
+----------|----------|------------|------
+52|NT AUTHORITY\SYSTEM|SQLServerCEIP|sleeping
+64|sa|SQLCMD|sleeping
+69|sa|SQLCMD|sleeping
+71|sa|SQLCMD|running
+
+(4 rows affected)
+
+Changed database context to 'ThinkschoolDay9'.
+AccountId|Owner|Balance
+---------|-----|-------
+1|Alice|1000.00
+2|Bob|2000.00
+OrderId|CustomerId|Amount
+-------|----------|------
+1|10|100.00
+2|11|150.00
+3|12|300.00
+OpenTransactionsInThisSession
+-----------------------------
+0
+### [E1_dirty_read_READ_UNCOMMITTED] open transactions after experiment (expect 0 rows)
+session_id|open_transaction_count
+----------|----------------------
+
+(0 rows affected)
+
+Changed database context to 'ThinkschoolDay9'.
+AccountId|Owner|Balance
+---------|-----|-------
+1|Alice|1000.00
+2|Bob|2000.00
+OrderId|CustomerId|Amount
+-------|----------|------
+1|10|100.00
+2|11|150.00
+3|12|300.00
+OpenTransactionsInThisSession
+-----------------------------
+0
+### [E2_dirty_read_prevented_READ_COMMITTED] blocking state (blocked session, blocker, wait type)
+blocked_spid|blocker_spid|wait_type|wait_ms|wait_resource
+------------|------------|---------|-------|-------------
+69|64|LCK_M_S|55|KEY: 12:72057594045726720 (8194443284a0)
+
+(1 rows affected)
+
+### [E2_dirty_read_prevented_READ_COMMITTED] locks held/waiting
+spid|resource_type|request_mode|request_status
+----|-------------|------------|--------------
+64|PAGE|IX|GRANT
+64|KEY|X|GRANT
+69|PAGE|IS|GRANT
+69|KEY|S|WAIT
+
+(4 rows affected)
+
+### [E2_dirty_read_prevented_READ_COMMITTED] open transactions after experiment (expect 0 rows)
+session_id|open_transaction_count
+----------|----------------------
+
+(0 rows affected)
+
+Changed database context to 'ThinkschoolDay9'.
+AccountId|Owner|Balance
+---------|-----|-------
+1|Alice|1000.00
+2|Bob|2000.00
+OrderId|CustomerId|Amount
+-------|----------|------
+1|10|100.00
+2|11|150.00
+3|12|300.00
+OpenTransactionsInThisSession
+-----------------------------
+0
+### [E3_non_repeatable_READ_COMMITTED] open transactions after experiment (expect 0 rows)
+session_id|open_transaction_count
+----------|----------------------
+
+(0 rows affected)
+
+Changed database context to 'ThinkschoolDay9'.
+AccountId|Owner|Balance
+---------|-----|-------
+1|Alice|1000.00
+2|Bob|2000.00
+OrderId|CustomerId|Amount
+-------|----------|------
+1|10|100.00
+2|11|150.00
+3|12|300.00
+OpenTransactionsInThisSession
+-----------------------------
+0
+### [E4_non_repeatable_prevented_REPEATABLE_READ] blocking state (blocked session, blocker, wait type)
+blocked_spid|blocker_spid|wait_type|wait_ms|wait_resource
+------------|------------|---------|-------|-------------
+64|69|LCK_M_X|44|KEY: 12:72057594045726720 (8194443284a0)
+
+(1 rows affected)
+
+### [E4_non_repeatable_prevented_REPEATABLE_READ] locks held/waiting
+spid|resource_type|request_mode|request_status
+----|-------------|------------|--------------
+64|PAGE|IX|GRANT
+64|KEY|X|WAIT
+69|PAGE|IS|GRANT
+69|KEY|S|GRANT
+
+(4 rows affected)
+
+### [E4_non_repeatable_prevented_REPEATABLE_READ] open transactions after experiment (expect 0 rows)
+session_id|open_transaction_count
+----------|----------------------
+
+(0 rows affected)
+
+Changed database context to 'ThinkschoolDay9'.
+AccountId|Owner|Balance
+---------|-----|-------
+1|Alice|1000.00
+2|Bob|2000.00
+OrderId|CustomerId|Amount
+-------|----------|------
+1|10|100.00
+2|11|150.00
+3|12|300.00
+OpenTransactionsInThisSession
+-----------------------------
+0
+### [E5_phantom_REPEATABLE_READ] open transactions after experiment (expect 0 rows)
+session_id|open_transaction_count
+----------|----------------------
+
+(0 rows affected)
+
+Changed database context to 'ThinkschoolDay9'.
+AccountId|Owner|Balance
+---------|-----|-------
+1|Alice|1000.00
+2|Bob|2000.00
+OrderId|CustomerId|Amount
+-------|----------|------
+1|10|100.00
+2|11|150.00
+3|12|300.00
+OpenTransactionsInThisSession
+-----------------------------
+0
+### [E6_phantom_prevented_SERIALIZABLE] blocking state (blocked session, blocker, wait type)
+blocked_spid|blocker_spid|wait_type|wait_ms|wait_resource
+------------|------------|---------|-------|-------------
+64|69|LCK_M_RIn_NL|39|KEY: 12:72057594045857792 (c2e42a75c575)
+
+(1 rows affected)
+
+### [E6_phantom_prevented_SERIALIZABLE] locks held/waiting
+spid|resource_type|request_mode|request_status
+----|-------------|------------|--------------
+64|PAGE|IX|GRANT
+64|PAGE|IX|GRANT
+64|KEY|X|GRANT
+64|KEY|RangeI-N|WAIT
+69|KEY|RangeS-S|GRANT
+69|KEY|RangeS-S|GRANT
+69|KEY|RangeS-S|GRANT
+69|PAGE|IS|GRANT
+69|KEY|RangeS-S|GRANT
+
+(9 rows affected)
+
+### [E6_phantom_prevented_SERIALIZABLE] open transactions after experiment (expect 0 rows)
+session_id|open_transaction_count
+----------|----------------------
+
+(0 rows affected)
+
+Changed database context to 'ThinkschoolDay9'.
+AccountId|Owner|Balance
+---------|-----|-------
+1|Alice|1000.00
+2|Bob|2000.00
+OrderId|CustomerId|Amount
+-------|----------|------
+1|10|100.00
+2|11|150.00
+3|12|300.00
+OpenTransactionsInThisSession
+-----------------------------
+0
+### [final] open transactions after experiment (expect 0 rows)
+session_id|open_transaction_count
+----------|----------------------
+
+(0 rows affected)
+

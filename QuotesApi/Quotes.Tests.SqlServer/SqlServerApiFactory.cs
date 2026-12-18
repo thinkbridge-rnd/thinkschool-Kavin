@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Serilog.Core;
 using Azure.Security.KeyVault.Secrets;
 using OpenTelemetry.Trace;
 using Quotes.Tests.Integration;
@@ -43,12 +44,26 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
 
     public string DatabaseName { get; }
 
+    private string ConnectionString => CommandTimeoutSeconds is { } seconds
+        ? $"{_sqlServer.ConnectionStringFor(DatabaseName).TrimEnd(';')};Command Timeout={seconds}"
+        : _sqlServer.ConnectionStringFor(DatabaseName);
+
     // Sub-millisecond on purpose: SQL Server's datetimeoffset(7) must keep all 7 digits.
     public FakeClock Clock { get; } = new(new DateTimeOffset(2026, 12, 9, 10, 0, 0, TimeSpan.Zero).AddTicks(1_234_567));
 
     public ConcurrentSaveGate SaveGate { get; } = new();
 
     public CommitFailureInjector CommitFailure { get; } = new();
+
+    // Fails every command with a given exception while armed, before it reaches the database.
+    public DatabaseFailureInjector DatabaseFailure { get; } = new();
+
+    // Every Serilog event the host writes, for tests of what the app logged.
+    public CapturingLogSink Logs { get; } = new();
+
+    // Set by tests that need a real SQL Server command timeout through the API; null keeps
+    // the SqlClient default (30 s).
+    public int? CommandTimeoutSeconds { get; init; }
 
     // Set by telemetry tests: turns Azure Monitor on with this fake Key Vault client, so no
     // test reads a real vault.
@@ -65,7 +80,7 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
 
         // Host settings, visible to AddInfrastructure when Program registers services.
         builder.UseSetting(InfrastructureExtensions.ProviderSetting, InfrastructureExtensions.SqlServerProvider);
-        builder.UseSetting("ConnectionStrings:DefaultConnection", _sqlServer.ConnectionStringFor(DatabaseName));
+        builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
 
         // Telemetry is off unless a test turns it on: no OTLP export and no Azure Monitor,
         // whatever the developer's environment variables say.
@@ -93,6 +108,9 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            // AddSerilogLogging's ReadFrom.Services adds this sink to the host's logger.
+            services.AddSingleton<ILogEventSink>(Logs);
+
             services.RemoveAll<IClock>();
             services.AddSingleton<IClock>(Clock);
 
@@ -108,7 +126,7 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
             // Adds interceptors to the production options instead of replacing them:
             // UseSqlServer and the SQL Server migrations stay as configured by the API.
             services.ConfigureDbContext<SqlServerQuoteDbContext>(options =>
-                options.AddInterceptors(SaveGate, CommitFailure));
+                options.AddInterceptors(SaveGate, CommitFailure, DatabaseFailure));
         });
     }
 

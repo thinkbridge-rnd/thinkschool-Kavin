@@ -1,0 +1,5 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-x64\QuotesApi.dll
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-x64\publish\
+C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj(46,5): error QUOTES001: The base image 'mcr.microsoft.com/dotnet/aspnet:10.0-alpine' is Alpine (musl) but RuntimeIdentifier is 'linux-x64'. SQLite's native library would fail at startup. Publish with -r linux-musl-x64.

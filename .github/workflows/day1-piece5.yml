@@ -1,0 +1,37 @@
+name: Day 1 Piece 5
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'Day1/piece5/**'
+      - '.github/workflows/day1-piece5.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Day1/piece5/**'
+      - '.github/workflows/day1-piece5.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Day1/piece5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        run: dotnet restore OrderRefactoring.sln
+      - name: Build (Release)
+        run: dotnet build OrderRefactoring.sln --configuration Release --no-restore
+      - name: Test (Release)
+        run: dotnet test OrderRefactoring.sln --configuration Release --no-build --no-restore

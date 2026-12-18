@@ -1,0 +1,6 @@
+  Determining projects to restore...
+  Restored C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj (in 634 ms).
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-musl-x64\QuotesApi.dll
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-musl-x64\publish\
+  Building image 'quotes-api' with tags '0.1.0' on top of base image 'mcr.microsoft.com/dotnet/aspnet:10.0-alpine'.
+  Pushed image 'quotes-api:0.1.0' to local registry via 'docker'.

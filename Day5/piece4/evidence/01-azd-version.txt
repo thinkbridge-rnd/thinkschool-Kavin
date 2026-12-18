@@ -1,0 +1,6 @@
+$ azd version
+azd version 1.40.2 (commit 6ba5f20eb1f6ea74b0afe0c4e675b6a3ea522d4a) (stable)
+exit=0
+
+$ az version (azure-cli only)
+2.94.1

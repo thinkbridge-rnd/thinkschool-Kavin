@@ -1,0 +1,104 @@
+SUPPORTING QUERIES used to interpret the required result (Application Insights, classic schema; genuine results).
+
+### A. Same as the required query but without the probe-dominated GET /health
+Scope: Application Insights
+
+Query (ai-nohealth.kql):
+    requests
+    | where timestamp > ago(30m)
+    | where name != "GET /health"
+    | summarize count(), p50=percentile(duration, 50), p99=percentile(duration, 99) by name
+    | order by p99 desc
+
+Result (as returned by the query API):
+    name              | count_ | p50   | p99     
+    ------------------+--------+-------+---------
+    GET /api/quotes/  | 20     | 2.304 | 1140.629
+    POST /api/quotes/ | 6      | 0.545 | 7.913   
+    GET /             | 1      | 1.881 | 1.881   
+    (3 rows)
+
+### B. The six slowest requests
+Scope: Application Insights
+
+Query (ai-slowest.kql):
+    requests
+    | where timestamp > ago(30m)
+    | top 6 by duration desc
+    | project timestamp, name, resultCode, duration, cloud_RoleName
+
+Result (as returned by the query API):
+    timestamp                    | name             | resultCode | duration | cloud_RoleName
+    -----------------------------+------------------+------------+----------+---------------
+    2026-12-11T11:11:12.8724972Z | GET /api/quotes/ | 200        | 1140.629 | quotes-api    
+    2026-12-11T11:11:15.1298104Z | GET /api/quotes/ | 200        | 478.535  | quotes-api    
+    2026-12-11T11:09:38.6264248Z | GET /health      | 200        | 102.394  | quotes-api    
+    2026-12-11T11:11:16.7271276Z | GET /api/quotes/ | 200        | 77.95    | quotes-api    
+    2026-12-11T11:11:18.979616Z  | GET /api/quotes/ | 200        | 25.961   | quotes-api    
+    2026-12-11T11:11:26.9834006Z | GET /api/quotes/ | 200        | 21.883   | quotes-api    
+    (6 rows)
+
+### C. The first five GET /api/quotes requests in time order
+Scope: Application Insights
+
+Query (ai-firstperendpoint.kql):
+    requests
+    | where timestamp > ago(30m) and name == "GET /api/quotes/"
+    | order by timestamp asc
+    | project timestamp, duration
+    | take 5
+
+Result (as returned by the query API):
+    timestamp                    | duration
+    -----------------------------+---------
+    2026-12-11T11:11:12.8724972Z | 1140.629
+    2026-12-11T11:11:15.1298104Z | 478.535 
+    2026-12-11T11:11:16.7271276Z | 77.95   
+    2026-12-11T11:11:17.8522019Z | 2.493   
+    2026-12-11T11:11:18.979616Z  | 25.961  
+    (5 rows)
+
+### D. The GET / request that was not sent by the exercise
+Scope: Application Insights
+
+Query (ai-root.kql):
+    requests
+    | where timestamp > ago(30m) and name == "GET /"
+    | project timestamp, name, resultCode, duration, url
+
+Result (as returned by the query API):
+    timestamp                    | name  | resultCode | duration | url                                                                        
+    -----------------------------+-------+------------+----------+----------------------------------------------------------------------------
+    2026-12-11T11:10:47.2809371Z | GET / | 404        | 1.881    | http://quotes-api.<APP-DOMAIN>/
+    (1 rows)
+
+### E. Duplicate check (69 rows = 69 distinct request ids, 1 role instance: one exporter, no duplicate telemetry)
+Scope: Application Insights, fixed window 11:09:00Z to 11:13:00Z
+
+Query (ai-dupes.kql):
+    requests
+    | where timestamp between (datetime(2026-12-11T11:09:00Z) .. datetime(2026-12-11T11:13:00Z))
+    | summarize rows=count(), distinctRequestIds=dcount(id), roleInstances=dcount(cloud_RoleInstance)
+
+Result (as returned by the query API):
+    rows | distinctRequestIds | roleInstances
+    -----+--------------------+--------------
+    69   | 69                 | 1            
+    (1 rows)
+
+### F. Telemetry types ingested in the last 30 minutes
+Scope: Application Insights
+
+Query (ai-tables.kql):
+    union requests, dependencies, traces, exceptions, customMetrics
+    | where timestamp > ago(30m)
+    | summarize rows=count() by itemType
+
+Result (as returned by the query API):
+    itemType     | rows
+    -------------+-----
+    request      | 72  
+    dependency   | 17  
+    trace        | 76  
+    customMetric | 74  
+    (4 rows)

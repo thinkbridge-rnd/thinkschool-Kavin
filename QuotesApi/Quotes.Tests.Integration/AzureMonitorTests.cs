@@ -228,6 +228,111 @@ public sealed class AzureMonitorTests
         await collector.FirstConnection.WaitAsync(TimeSpan.FromSeconds(10), Ct);
     }
 
+    // ---- Connection string from the environment (Azure Container Apps, no Key Vault) ----
+
+    [Fact]
+    public async Task Startup_EnvironmentSource_UsesTheVariableAndNeverTouchesKeyVault()
+    {
+        // Arrange: no vault settings at all, the connection string comes from the variable.
+        var connectionString = FakeConnectionString();
+        var secrets = FakeSecretClient.Returning("must-never-be-read");
+        await using var factory = EnvironmentFactory(secrets, connectionString);
+
+        // Act
+        using var client = factory.CreateClient();
+        var options = factory.Services.GetRequiredService<IOptionsMonitor<AzureMonitorOptions>>().CurrentValue;
+
+        // Assert: same sampling, Live Metrics and offline-storage rules as the Key Vault source.
+        Assert.Empty(secrets.RequestedNames);
+        Assert.Equal(connectionString, options.ConnectionString);
+        Assert.Equal(1.0F, options.SamplingRatio);
+        Assert.Null(options.TracesPerSecond);
+        Assert.False(options.EnableLiveMetrics);
+        Assert.True(options.DisableOfflineStorage);
+        Assert.IsType<OpenTelemetryLoggerProvider>(Assert.Single(factory.Services.GetServices<ILoggerProvider>()));
+    }
+
+    [Fact]
+    public async Task Startup_EnvironmentSourceSamplingConfigured_PassesBothValuesToAzureMonitor()
+    {
+        // Arrange
+        await using var factory = EnvironmentFactory(
+            FakeSecretClient.Returning("unused"),
+            FakeConnectionString(),
+            new()
+            {
+                [AzureMonitorExtensions.SamplingRatioSetting] = "0.5",
+                [AzureMonitorExtensions.TracesPerSecondSetting] = "3"
+            });
+
+        // Act
+        using var client = factory.CreateClient();
+        var options = factory.Services.GetRequiredService<IOptionsMonitor<AzureMonitorOptions>>().CurrentValue;
+
+        // Assert
+        Assert.Equal(0.5F, options.SamplingRatio);
+        Assert.Equal(3.0, options.TracesPerSecond);
+    }
+
+    [Fact]
+    public async Task Startup_EnvironmentSourceWithoutVariable_FailsNamingTheVariable()
+    {
+        // Arrange
+        await using var factory = EnvironmentFactory(FakeSecretClient.Returning("unused"), connectionString: null);
+
+        // Act
+        var failure = Record.Exception(() => factory.CreateClient());
+
+        // Assert
+        Assert.NotNull(failure);
+        Assert.Contains(Chain(failure), e => e is InvalidOperationException
+            && e.Message.Contains(AzureMonitorExtensions.EnvironmentConnectionStringSetting));
+    }
+
+    [Theory]
+    [InlineData("not-a-connection-string")]
+    [InlineData("segment-without-equals")]
+    [InlineData("blank")]
+    public async Task Startup_EnvironmentSourceMalformedValue_FailsWithoutRepeatingTheValue(string problem)
+    {
+        // Arrange
+        const string wrongValue = "wrong-variable-value-5678";
+        var value = problem switch
+        {
+            "not-a-connection-string" => wrongValue,
+            // The distro's own parser would quote this segment; our check must run first.
+            "segment-without-equals" => $"InstrumentationKey={Guid.Empty};{wrongValue}",
+            _ => "   "
+        };
+        await using var factory = EnvironmentFactory(FakeSecretClient.Returning("unused"), value);
+
+        // Act
+        var failure = Record.Exception(() => factory.CreateClient());
+
+        // Assert
+        Assert.NotNull(failure);
+        Assert.Contains(Chain(failure), e => e is InvalidOperationException
+            && e.Message.Contains(AzureMonitorExtensions.EnvironmentConnectionStringSetting));
+        Assert.DoesNotContain(wrongValue, failure.ToString());
+    }
+
+    [Fact]
+    public async Task Startup_UnknownConnectionStringSource_FailsNamingTheSetting()
+    {
+        // Arrange
+        await using var factory = EnabledFactory(
+            FakeSecretClient.Returning(FakeConnectionString()),
+            new() { [AzureMonitorExtensions.ConnectionStringSourceSetting] = "Plain" });
+
+        // Act
+        var failure = Record.Exception(() => factory.CreateClient());
+
+        // Assert
+        Assert.NotNull(failure);
+        Assert.Contains(Chain(failure), e => e is InvalidOperationException
+            && e.Message.Contains(AzureMonitorExtensions.ConnectionStringSourceSetting));
+    }
+
     // ---- Helpers ----
 
     internal static QuotesApiFactory EnabledFactory(
@@ -252,6 +357,25 @@ public sealed class AzureMonitorTests
             CollectSpans = collectSpans,
             OtlpEndpoint = otlpEndpoint
         };
+    }
+
+    internal static QuotesApiFactory EnvironmentFactory(
+        FakeSecretClient secrets,
+        string? connectionString,
+        Dictionary<string, string?>? overrides = null)
+    {
+        var settings = new Dictionary<string, string?>
+        {
+            [AzureMonitorExtensions.EnabledSetting] = "true",
+            [AzureMonitorExtensions.ConnectionStringSourceSetting] = AzureMonitorExtensions.EnvironmentSource,
+            [AzureMonitorExtensions.EnvironmentConnectionStringSetting] = connectionString
+        };
+        foreach (var (key, value) in overrides ?? [])
+            settings[key] = value;
+
+        // The factory insists on a SecretClient whenever Azure Monitor is enabled, so that no
+        // test can reach a real vault. Here it is only a tripwire: it must never be used.
+        return new QuotesApiFactory { SecretClient = secrets, ApplicationInsightsSettings = settings };
     }
 
     // Shaped like a real connection string, but its ingestion endpoint is a loopback port

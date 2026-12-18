@@ -1,0 +1,40 @@
+CONTROLLED REQUESTS to the live API (genuine curl results: status code, seconds). 36 requests, sequential, 1 s apart, no authentication endpoint touched, no load test.
+
+start_utc 11:11:01
+GET /health 200 0.059939
+GET /health 200 0.048671
+GET /health 200 0.068680
+GET /health 200 0.048262
+GET /health 200 0.051632
+GET /health 200 0.046027
+GET /health 200 0.047516
+GET /health 200 0.046939
+GET /health 200 0.052831
+GET /health 200 0.049853
+GET /api/quotes 200 1.190644
+GET /api/quotes 200 0.525922
+GET /api/quotes 200 0.049627
+GET /api/quotes 200 0.045854
+GET /api/quotes 200 0.075820
+GET /api/quotes 200 0.047601
+GET /api/quotes 200 0.057189
+GET /api/quotes 200 0.077474
+GET /api/quotes 200 0.054108
+GET /api/quotes 200 0.084767
+GET /api/quotes 200 0.053176
+GET /api/quotes 200 0.068341
+GET /api/quotes 200 0.047992
+GET /api/quotes 200 0.047271
+GET /api/quotes 200 0.047590
+GET /api/quotes 200 0.051787
+GET /api/quotes 200 0.101863
+GET /api/quotes 200 0.046613
+GET /api/quotes 200 0.049781
+GET /api/quotes 200 0.048007
+POST /api/quotes 401 0.080247
+POST /api/quotes 401 0.049664
+POST /api/quotes 401 0.045873
+POST /api/quotes 401 0.051225
+POST /api/quotes 401 0.048725
+POST /api/quotes 401 0.044535
+end_utc 11:11:44

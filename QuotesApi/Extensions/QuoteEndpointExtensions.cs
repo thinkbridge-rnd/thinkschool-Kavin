@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using QuotesApi.Authorization;
+using QuotesApi.Middleware;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
+using QuotesApi.Services;
 
 namespace QuotesApi.Extensions;
 
@@ -40,7 +42,8 @@ public static class QuoteEndpointExtensions
                 .GetAllAsync(requestedPage, requestedSize, ct);
 
             return Results.Ok(quotes.Select(QuoteResponse.From).ToList());
-        });
+        })
+        .MarkDatabaseRetrySafe(); // read only
 
         // GET quote by ID
         group.MapGet("/{id:int}", async (
@@ -54,14 +57,15 @@ public static class QuoteEndpointExtensions
                 return Results.NotFound();
 
             return Results.Ok(QuoteResponse.From(quote));
-        });
+        })
+        .MarkDatabaseRetrySafe(); // read only
 
         // POST create a quote. Policy can-edit-quotes; the caller becomes the owner.
         group.MapPost("/", async (
             CreateQuoteRequest request,
             ClaimsPrincipal user,
             IOwnerResolver owners,
-            IQuoteRepository repository,
+            QuoteCreationService creation,
             CancellationToken ct) =>
         {
             // The owner comes from validated claims only. The request body has no
@@ -70,7 +74,7 @@ public static class QuoteEndpointExtensions
             if (ownerId is null)
                 return Results.Forbid();
 
-            var result = Quote.Create(request.Author, request.Text, ownerId);
+            var result = await creation.CreateAsync(request, ownerId, ct);
 
             if (!result.IsSuccess)
             {
@@ -85,12 +89,12 @@ public static class QuoteEndpointExtensions
             }
 
             var quote = result.Value;
-            await repository.CreateAsync(quote, ct);
 
             return Results.Created(
                 $"/api/quotes/{quote.Id}", QuoteResponse.From(quote));
         })
-        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes);
+        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
+        .MarkDatabaseRetrySafe(); // one SaveChanges, no other side effect
 
         // DELETE quote by ID. Two named policies, checked in this order:
         //   1. can-edit-quotes (endpoint metadata): no token → 401, no permission → 403
@@ -120,7 +124,8 @@ public static class QuoteEndpointExtensions
 
             return Results.NoContent();
         })
-        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes);
+        .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
+        .MarkDatabaseRetrySafe(); // reads, then one SaveChanges
 
         return app;
     }

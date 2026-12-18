@@ -57,6 +57,8 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     private SqliteConnection? _keepAlive;
     private readonly ConcurrentSaveGate _saveGate = new();
     private readonly CommandCancellationInterceptor _commandCancellation = new();
+    private readonly DatabaseCommandCounter _commandCounter = new();
+    private readonly DatabaseFailureInjector _databaseFailure = new();
     private readonly ConcurrencyConflictSimulator _concurrencyConflict = new();
     private readonly SemaphoreSlim _testUserLock = new(1, 1);
     private string? _signingKeySetting;
@@ -84,6 +86,11 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
 
     public FakeClock Clock { get; } = new(new DateTimeOffset(2026, 4, 5, 6, 7, 8, TimeSpan.Zero));
     public CommandCancellationInterceptor CommandCancellation => _commandCancellation;
+    public DatabaseCommandCounter DatabaseCommands => _commandCounter;
+    public DatabaseFailureInjector DatabaseFailure => _databaseFailure;
+
+    // Which commands the provider accepted and which failed outright, on this host.
+    public CommandOutcomeRecorder CommandOutcomes { get; } = new();
     public byte[] SigningKey { get; }
     public string TestUserPassword { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
     public CapturingLogSink Logs { get; } = new();
@@ -113,9 +120,22 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     // concurrent writers on separate connections, or deleting the file on dispose.
     public bool UseFileDatabase { get; init; }
 
+    // File database only: SQLite's "Default Timeout" in seconds, i.e. how long a command waits
+    // for another connection's write lock. null keeps the provider default (30 s). A test that
+    // really holds the lock sets a short value so the wait is bounded by design.
+    public int? FileDatabaseTimeoutSeconds { get; init; }
+
     // OpenTelemetry:Otlp:Endpoint. Empty (default) means no exporter, so tests never send
     // spans anywhere, even in the Development environment, whose appsettings sets one.
     public string OtlpEndpoint { get; init; } = string.Empty;
+
+    // False: the Entra handler downloads metadata and keys over the network, through the
+    // API's real "entra-metadata" resilience pipeline (a test points EntraId:Instance at a
+    // loopback server and supplies ConfigureServices). True (default): in-memory metadata.
+    public bool InMemoryEntraMetadata { get; init; } = true;
+
+    // Extra service registrations applied last, for a test that must replace a dependency.
+    public Action<IServiceCollection>? ConfigureServices { get; init; }
 
     // True adds Spans to this host's TracerProvider (the real registration, not a separate
     // listener), so a test can check the spans the app produced.
@@ -143,7 +163,7 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
     // Pooling=False: a pooled connection would keep an in-memory database alive (and a
     // file open) after the host is disposed.
     public string DatabaseConnectionString => UseFileDatabase
-        ? new SqliteConnectionStringBuilder { DataSource = _databasePath, Pooling = false }.ToString()
+        ? new SqliteConnectionStringBuilder { DataSource = _databasePath, Pooling = false, DefaultTimeout = FileDatabaseTimeoutSeconds ?? new SqliteConnectionStringBuilder().DefaultTimeout }.ToString()
         : new SqliteConnectionStringBuilder
         {
             DataSource = _databaseName,
@@ -224,20 +244,25 @@ internal sealed class QuotesApiFactory : WebApplicationFactory<Program>
             // Instead of downloading Entra's metadata and keys over the network, the
             // Entra handler gets them from memory. Runs after JwtBearer's own
             // post-configuration, so it replaces the network-backed manager.
-            services.PostConfigure<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme, options =>
+            if (InMemoryEntraMetadata)
             {
-                var metadata = new OpenIdConnectConfiguration { Issuer = EntraIssuer };
-                metadata.SigningKeys.Add(EntraSigningKey);
-                options.Configuration = metadata;
-                options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(metadata);
-            });
+                services.PostConfigure<JwtBearerOptions>(AuthenticationExtensions.EntraIdScheme, options =>
+                {
+                    var metadata = new OpenIdConnectConfiguration { Issuer = EntraIssuer };
+                    metadata.SigningKeys.Add(EntraSigningKey);
+                    options.Configuration = metadata;
+                    options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(metadata);
+                });
+            }
+
+            ConfigureServices?.Invoke(services);
 
             services.RemoveAll<IDbContextOptionsConfiguration<QuoteDbContext>>();
             var connectionString = DatabaseConnectionString;
 
             services.AddDbContext<QuoteDbContext>(options =>
                 options.UseSqlite(connectionString)
-                    .AddInterceptors(_saveGate, _commandCancellation, _concurrencyConflict));
+                    .AddInterceptors(_saveGate, _commandCancellation, _commandCounter, _concurrencyConflict, _databaseFailure, CommandOutcomes));
         });
     }
 
@@ -428,24 +453,34 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
     private TaskCompletionSource _completed = NewSignal();
     private TaskCompletionSource _continue = NewSignal();
     private int _armed;
+    private bool _writesOnly;
 
     private static readonly TimeSpan ContinueTimeout = TimeSpan.FromSeconds(30);
     private CancellationToken _observedToken;
+    private string _observedCommandText = string.Empty;
 
     public Task Started => _started.Task;
     public Task CancellationObserved => _cancellationObserved.Task;
     public Task Completed => _completed.Task;
     public CancellationToken ObservedToken => _observedToken;
 
+    // The SQL of the command the interceptor held. Lets a test prove it stopped at the
+    // boundary it meant to (a read, or an INSERT/UPDATE/DELETE inside SaveChanges).
+    public string ObservedCommandText => _observedCommandText;
+
     public void Continue() => _continue.TrySetResult();
 
-    public void Arm()
+    // writesOnly: hold the first INSERT, UPDATE or DELETE instead of the first command. EF Core
+    // runs those inside the SaveChanges transaction, so cancelling there is the pre-commit boundary.
+    public void Arm(bool writesOnly = false)
     {
         _started = NewSignal();
         _cancellationObserved = NewSignal();
         _completed = NewSignal();
         _continue = NewSignal();
         _observedToken = default;
+        _observedCommandText = string.Empty;
+        _writesOnly = writesOnly;
         Volatile.Write(ref _armed, 1);
     }
 
@@ -457,10 +492,29 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
         InterceptionResult<DbDataReader> result,
         CancellationToken cancellationToken = default)
     {
+        await HoldIfArmedAsync(command, cancellationToken);
+        return result;
+    }
+
+    public override async ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
+        DbCommand command,
+        CommandEventData eventData,
+        InterceptionResult<int> result,
+        CancellationToken cancellationToken = default)
+    {
+        await HoldIfArmedAsync(command, cancellationToken);
+        return result;
+    }
+
+    private async ValueTask HoldIfArmedAsync(DbCommand command, CancellationToken cancellationToken)
+    {
+        if (Volatile.Read(ref _armed) == 0 || (_writesOnly && !IsWrite(command.CommandText)))
+            return;
         if (Interlocked.Exchange(ref _armed, 0) == 0)
-            return result;
+            return;
 
         _observedToken = cancellationToken;
+        _observedCommandText = command.CommandText;
         _started.TrySetResult();
 
         try
@@ -469,7 +523,6 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
             // message instead of waiting forever.
             await _continue.Task.WaitAsync(ContinueTimeout, cancellationToken);
             _completed.TrySetResult();
-            return result;
         }
         catch (OperationCanceledException)
         {
@@ -482,6 +535,14 @@ internal sealed class CommandCancellationInterceptor : DbCommandInterceptor
                 $"The armed database command waited {ContinueTimeout.TotalSeconds:0} s for the test to call " +
                 $"{nameof(CommandCancellationInterceptor)}.{nameof(Continue)}() or cancel the request.", ex);
         }
+    }
+
+    private static bool IsWrite(string sql)
+    {
+        var text = sql.AsSpan().TrimStart();
+        return text.StartsWith("INSERT", StringComparison.OrdinalIgnoreCase)
+            || text.StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+            || text.StartsWith("DELETE", StringComparison.OrdinalIgnoreCase);
     }
 
     private static TaskCompletionSource NewSignal() =>

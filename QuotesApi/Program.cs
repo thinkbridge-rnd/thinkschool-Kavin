@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using QuotesApi.Data;
 using QuotesApi.Extensions;
 using QuotesApi.Middleware;
@@ -9,7 +10,13 @@ builder.Services.AddSerilogLogging();
 builder.Services.AddOpenTelemetryTracing(builder.Configuration);
 builder.Services.AddAzureMonitorExport(builder.Configuration, builder.Environment);
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddQuotesHttpResilience(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
+
+// Liveness only: no checks are registered, so /health answers 200 "Healthy" while the process
+// can serve requests. It does not touch the database, so it cannot slow down or take down
+// the probe when the database is busy.
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
@@ -21,6 +28,11 @@ app.UseMiddleware<ExceptionMiddleware>();
 // endpoint rules such as RequireAuthorization(). Both must run before the endpoints.
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Settings registered with ValidateOnStart (Jwt, EntraId, AuthenticationErrors) are
+// otherwise checked only inside app.Run(), after the migration below. Checking them here
+// first means invalid settings stop the app before it touches the database.
+app.Services.GetRequiredService<IStartupValidator>().Validate();
 
 // Apply database migrations at startup
 using (var scope = app.Services.CreateScope())
@@ -40,5 +52,11 @@ app.MapQuoteEndpoints();
 app.MapCollectionEndpoints();
 app.MapAuthEndpoints();
 app.MapProfilingEndpoints();
+
+// Probes use GET (or HEAD); anything else is 405. Anonymous on purpose: an orchestrator has
+// no token, and the response carries no data.
+app.MapHealthChecks("/health")
+    .AllowAnonymous()
+    .WithMetadata(new HttpMethodMetadata(["GET", "HEAD"]));
 
 app.Run();

@@ -1,0 +1,2 @@
+CONTAINER ID   IMAGE              COMMAND                  STATUS         PORTS                      NAMES
+43774050bd8e   quotes-api:0.1.0   "dotnet /app/QuotesA…"   Up 5 seconds   127.0.0.1:8080->8080/tcp   quotes-api-day5-test

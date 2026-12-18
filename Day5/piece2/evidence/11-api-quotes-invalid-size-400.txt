@@ -1,0 +1,7 @@
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+Date: Fri, 11 Dec 2026 05:26:06 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"pagination":["Invalid page or size. Size must be between 1 and 100."]},"traceId":"00-1476b6256c7dd3da093468a748bf3f97-208f6c98e7328115-01"}

@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using QuotesApi.Extensions;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
+using QuotesApi.Services;
 using Serilog.Events;
 using Xunit;
 
@@ -58,12 +59,12 @@ public sealed class TracingTests
 
         // Custom business span, child of the request span
         var custom = Assert.Single(spans, s => s.Source.Name == TelemetryExtensions.ServiceName);
-        Assert.Equal(AddCollectionItemEndpoint.ActivityName, custom.OperationName);
+        Assert.Equal(CollectionService.ActivityName, custom.OperationName);
         Assert.Equal(ActivityKind.Internal, custom.Kind);
         Assert.Equal(server.SpanId, custom.ParentSpanId);
-        Assert.Equal(collection.Id, custom.GetTagItem(AddCollectionItemEndpoint.CollectionIdTag));
-        Assert.Equal(quote.Id, custom.GetTagItem(AddCollectionItemEndpoint.QuoteIdTag));
-        Assert.Equal("added", custom.GetTagItem(AddCollectionItemEndpoint.OutcomeTag));
+        Assert.Equal(collection.Id, custom.GetTagItem(CollectionService.CollectionIdTag));
+        Assert.Equal(quote.Id, custom.GetTagItem(CollectionService.QuoteIdTag));
+        Assert.Equal("added", custom.GetTagItem(CollectionService.OutcomeTag));
 
         // EF Core spans (this instrumentation still uses the older db.* attribute names):
         // all inside the custom span, covering the two reads and the write.
@@ -98,7 +99,7 @@ public sealed class TracingTests
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var custom = Assert.Single(spans, s => s.OperationName == AddCollectionItemEndpoint.ActivityName);
+        var custom = Assert.Single(spans, s => s.OperationName == CollectionService.ActivityName);
         var events = factory.Logs.Events.Where(e => e.TraceId == traceId).ToList();
         Assert.NotEmpty(events);
         Assert.All(events, e => Assert.Equal(traceId.ToHexString(), CapturingLogSink.ValueOf(e, LoggingExtensions.TraceIdProperty)));
@@ -134,8 +135,8 @@ public sealed class TracingTests
 
         // Assert
         Assert.Equal(expectedStatus, response.StatusCode);
-        var custom = Assert.Single(spans, s => s.OperationName == AddCollectionItemEndpoint.ActivityName);
-        Assert.Equal(outcome, custom.GetTagItem(AddCollectionItemEndpoint.OutcomeTag));
+        var custom = Assert.Single(spans, s => s.OperationName == CollectionService.ActivityName);
+        Assert.Equal(outcome, custom.GetTagItem(CollectionService.OutcomeTag));
         Assert.Equal(ActivityStatusCode.Unset, custom.Status);
         Assert.DoesNotContain(spans.Where(s => s.Source.Name == EfCoreSource).Select(Statement),
             sql => sql.Contains("INSERT") || sql.Contains("UPDATE") || sql.Contains("DELETE"));
@@ -164,9 +165,9 @@ public sealed class TracingTests
         {
             var spans = traces[i];
             var server = Assert.Single(spans, s => s.Kind == ActivityKind.Server);
-            var custom = Assert.Single(spans, s => s.OperationName == AddCollectionItemEndpoint.ActivityName);
+            var custom = Assert.Single(spans, s => s.OperationName == CollectionService.ActivityName);
             Assert.Equal(server.SpanId, custom.ParentSpanId);
-            Assert.Equal(collections[i].Id, custom.GetTagItem(AddCollectionItemEndpoint.CollectionIdTag));
+            Assert.Equal(collections[i].Id, custom.GetTagItem(CollectionService.CollectionIdTag));
             Assert.All(spans.Where(s => s.Source.Name == EfCoreSource), s => Assert.True(IsWithin(s, custom, spans)));
 
             var updated = Assert.Single(factory.Logs.Events,

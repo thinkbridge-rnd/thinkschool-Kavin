@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Day 10 Piece 2: EF Core query translation and projections. Standalone exercise: reuses
+       the Quote entity from QuotesApi and a SQL Server database named ThinkschoolDay10Piece2*,
+       never the application's database. Same package versions as Day10/piece1. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <ProjectReference Include="../../../QuotesApi/QuotesApi.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,25 @@
+Output of 'azd init --from-code -e quotes-api-day5 -l centralindia -s <subscription> --no-prompt' (exit 1):
+
+
+Initializing an app to run on Azure (azd init)
+
+
+Scanning app code in current directory
+  (✓) Done: Scanning app code in current directory
+
+Detected services:
+
+  .NET
+  Detected in: QuotesApi
+
+azd will generate the files necessary to host your app on Azure using Azure Container Apps.
+
+
+ERROR: prompt required
+
+The following prompt requires user input:
+
+  ? Select an option
+
+This prompt cannot be answered non-interactively. To proceed, run this command in interactive mode.
+

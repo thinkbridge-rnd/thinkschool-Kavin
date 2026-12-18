@@ -1,0 +1,20 @@
+azd provision -e quotes-api-day5 --no-prompt   exit=0   duration=64 s (shell); azd reported 1 min 2 s
+
+Provisioning Azure resources (azd provision)
+Provisioning Azure resources can take some time.
+Initialize bicep provider
+Reading subscription and location from environment...
+Subscription: Azure subscription 1 (<GUID-REDACTED>)
+Location: Central India
+Creating a deployment plan
+Comparing deployment state
+Validating deployment
+Creating/Updating resources
+  You can view detailed progress in the Azure Portal:
+  https://portal.azure.com/#view/HubsExtension/DeploymentDetailsBlade/~/overview/id/%2Fsubscriptions%2F<SUB-REDACTED>%2FresourceGroups%2Fthinkschool-rg%2Fproviders%2FMicrosoft.Resources%2Fdeployments%2Fquotes-api-day5-1796987287
+  (✓) Done: Container Registry: thinkschoolkavinacr (1.981s)
+  (✓) Done: Log Analytics workspace: log-thinkschool-quotes (23.614s)
+  (✓) Done: Application Insights: appi-thinkschool-quotes (27.099s)
+SUCCESS: Your application was provisioned in Azure in 1 minute 2 seconds.
+You can view the resources created under the resource group thinkschool-rg in Azure Portal:
+https://portal.azure.com/#@/resource/subscriptions/<GUID-REDACTED>/resourceGroups/thinkschool-rg/overview

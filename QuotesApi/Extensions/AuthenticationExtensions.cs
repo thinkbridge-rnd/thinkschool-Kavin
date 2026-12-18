@@ -23,21 +23,7 @@ public static class AuthenticationExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // Checked when the app starts, so a missing or weak key stops startup
-        // instead of failing on the first login.
-        services.AddOptions<JwtOptions>()
-            .Bind(configuration.GetSection(JwtOptions.SectionName))
-            .Validate(options => !string.IsNullOrWhiteSpace(options.SigningKey),
-                "Jwt:SigningKey is missing. Set it with User Secrets or the Jwt__SigningKey environment variable.")
-            .Validate(options => string.IsNullOrWhiteSpace(options.SigningKey) || options.GetSigningKeyBytes() is not null,
-                "Jwt:SigningKey must be Base64-encoded.")
-            .Validate(options => options.GetSigningKeyBytes() is not { Length: < JwtOptions.MinimumSigningKeyBytes },
-                $"Jwt:SigningKey must decode to at least {JwtOptions.MinimumSigningKeyBytes} bytes (256 bits).")
-            .Validate(options => !string.IsNullOrWhiteSpace(options.Issuer), "Jwt:Issuer is required.")
-            .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "Jwt:Audience is required.")
-            .Validate(options => options.AccessTokenMinutes > 0, "Jwt:AccessTokenMinutes must be greater than 0.")
-            .Validate(options => options.RefreshTokenDays > 0, "Jwt:RefreshTokenDays must be greater than 0.")
-            .ValidateOnStart();
+        services.AddJwtOptions(configuration);
 
         services.AddAuthentication(SelectorScheme)
             .AddJwtBearer(InternalScheme)
@@ -119,6 +105,28 @@ public static class AuthenticationExtensions
 
         return services;
     }
+
+    // Binds the "Jwt" section and validates it when the app starts, so a missing or weak
+    // key or an out-of-range lifetime stops startup instead of failing on the first login.
+    // Messages name the setting, never its value, so a rejected key is never logged.
+    public static OptionsBuilder<JwtOptions> AddJwtOptions(
+        this IServiceCollection services,
+        IConfiguration configuration) =>
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(options => !string.IsNullOrWhiteSpace(options.SigningKey),
+                "Jwt:SigningKey is missing. Set it with User Secrets or the Jwt__SigningKey environment variable.")
+            .Validate(options => string.IsNullOrWhiteSpace(options.SigningKey) || options.GetSigningKeyBytes() is not null,
+                "Jwt:SigningKey must be Base64-encoded.")
+            .Validate(options => options.GetSigningKeyBytes() is not { Length: < JwtOptions.MinimumSigningKeyBytes },
+                $"Jwt:SigningKey must decode to at least {JwtOptions.MinimumSigningKeyBytes} bytes (256 bits).")
+            .Validate(options => !string.IsNullOrWhiteSpace(options.Issuer), "Jwt:Issuer is required.")
+            .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "Jwt:Audience is required.")
+            .Validate(options => options.AccessTokenMinutes is > 0 and <= JwtOptions.MaxAccessTokenMinutes,
+                $"Jwt:AccessTokenMinutes must be between 1 and {JwtOptions.MaxAccessTokenMinutes}.")
+            .Validate(options => options.RefreshTokenDays is > 0 and <= JwtOptions.MaxRefreshTokenDays,
+                $"Jwt:RefreshTokenDays must be between 1 and {JwtOptions.MaxRefreshTokenDays}.")
+            .ValidateOnStart();
 
     // With IncludeErrorDetails off, JwtBearer leaves out both error="invalid_token"
     // and error_description. The error code reveals nothing about which check failed,

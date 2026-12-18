@@ -32,6 +32,8 @@
     <Compile Include="../Quotes.Tests.Integration/ConcurrentSaveGate.cs" Link="Shared/ConcurrentSaveGate.cs" />
     <Compile Include="../Quotes.Tests.Integration/FakeSecretClient.cs" Link="Shared/FakeSecretClient.cs" />
     <Compile Include="../Quotes.Tests.Integration/SpanCollector.cs" Link="Shared/SpanCollector.cs" />
+    <Compile Include="../Quotes.Tests.Integration/CapturingLogSink.cs" Link="Shared/CapturingLogSink.cs" />
+    <Compile Include="../Quotes.Tests.Integration/FailureActivityCapture.cs" Link="Shared/FailureActivityCapture.cs" />
   </ItemGroup>
 
   <ItemGroup>

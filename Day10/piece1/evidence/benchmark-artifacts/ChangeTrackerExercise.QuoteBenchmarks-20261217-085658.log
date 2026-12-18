@@ -1,0 +1,284 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 2 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1/" /p:OutDir="<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\bin\Release\net10.0/" /p:OutputPath="<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\bin\Release\net10.0/" /p:PublishDir="<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\publish/" in <REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1
+// command took 2.06 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1/" /p:OutDir="<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\bin\Release\net10.0/" /p:OutputPath="<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\bin\Release\net10.0/" /p:PublishDir="<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\publish/" --output "<REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\bin\Release\net10.0/" in <REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1
+// command took 13.89 sec and exited with 0
+// ***** Done, took 00:00:16 (16.03 sec)   *****
+// Found 2 benchmarks:
+//   QuoteBenchmarks.AsTracking().ToListAsync(): Job-KNKHQP(IterationCount=20, RunStrategy=Throughput, WarmupCount=5)
+//   QuoteBenchmarks.AsNoTracking().ToListAsync(): Job-KNKHQP(IterationCount=20, RunStrategy=Throughput, WarmupCount=5)
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: QuoteBenchmarks.AsTracking().ToListAsync(): Job-KNKHQP(IterationCount=20, RunStrategy=Throughput, WarmupCount=5)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet ChangeTrackerExercise-Job-KNKHQP-1.dll --anonymousPipes 2036 2008 --benchmarkName ChangeTrackerExercise.QuoteBenchmarks.Tracking --job "IterationCount=20, RunStrategy=Throughput, WarmupCount=5" --benchmarkId 0 in <REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: Job-KNKHQP(IterationCount=20, RunStrategy=Throughput, WarmupCount=5)
+
+// Verified: both queries return the same 10000 rows; ChangeTracker entries tracked=10000, no-tracking=0.
+OverheadJitting  1: 1 op, 233900.00 ns, 233.9000 us/op
+WorkloadJitting  1: 1 op, 162905300.00 ns, 162.9053 ms/op
+
+WorkloadPilot    1: 2 op, 340223400.00 ns, 170.1117 ms/op
+WorkloadPilot    2: 3 op, 424437600.00 ns, 141.4792 ms/op
+WorkloadPilot    3: 4 op, 430958900.00 ns, 107.7397 ms/op
+WorkloadPilot    4: 5 op, 302933800.00 ns, 60.5868 ms/op
+WorkloadPilot    5: 6 op, 328858300.00 ns, 54.8097 ms/op
+WorkloadPilot    6: 7 op, 371893300.00 ns, 53.1276 ms/op
+WorkloadPilot    7: 8 op, 436634800.00 ns, 54.5794 ms/op
+WorkloadPilot    8: 9 op, 487326700.00 ns, 54.1474 ms/op
+WorkloadPilot    9: 10 op, 500983900.00 ns, 50.0984 ms/op
+
+WorkloadWarmup   1: 10 op, 519353000.00 ns, 51.9353 ms/op
+WorkloadWarmup   2: 10 op, 526008500.00 ns, 52.6009 ms/op
+WorkloadWarmup   3: 10 op, 508971600.00 ns, 50.8972 ms/op
+WorkloadWarmup   4: 10 op, 543955700.00 ns, 54.3956 ms/op
+WorkloadWarmup   5: 10 op, 521732800.00 ns, 52.1733 ms/op
+
+// BeforeActualRun
+WorkloadActual   1: 10 op, 516204300.00 ns, 51.6204 ms/op
+WorkloadActual   2: 10 op, 622754800.00 ns, 62.2755 ms/op
+WorkloadActual   3: 10 op, 593165600.00 ns, 59.3166 ms/op
+WorkloadActual   4: 10 op, 517758300.00 ns, 51.7758 ms/op
+WorkloadActual   5: 10 op, 529872600.00 ns, 52.9873 ms/op
+WorkloadActual   6: 10 op, 510776800.00 ns, 51.0777 ms/op
+WorkloadActual   7: 10 op, 486182100.00 ns, 48.6182 ms/op
+WorkloadActual   8: 10 op, 470751900.00 ns, 47.0752 ms/op
+WorkloadActual   9: 10 op, 483344300.00 ns, 48.3344 ms/op
+WorkloadActual  10: 10 op, 486518700.00 ns, 48.6519 ms/op
+WorkloadActual  11: 10 op, 486394000.00 ns, 48.6394 ms/op
+WorkloadActual  12: 10 op, 491366300.00 ns, 49.1366 ms/op
+WorkloadActual  13: 10 op, 489200700.00 ns, 48.9201 ms/op
+WorkloadActual  14: 10 op, 472828400.00 ns, 47.2828 ms/op
+WorkloadActual  15: 10 op, 481633900.00 ns, 48.1634 ms/op
+WorkloadActual  16: 10 op, 471809700.00 ns, 47.1810 ms/op
+WorkloadActual  17: 10 op, 472921500.00 ns, 47.2922 ms/op
+WorkloadActual  18: 10 op, 497409800.00 ns, 49.7410 ms/op
+WorkloadActual  19: 10 op, 488851200.00 ns, 48.8851 ms/op
+WorkloadActual  20: 10 op, 486150900.00 ns, 48.6151 ms/op
+
+// AfterActualRun
+WorkloadResult   1: 10 op, 516204300.00 ns, 51.6204 ms/op
+WorkloadResult   2: 10 op, 517758300.00 ns, 51.7758 ms/op
+WorkloadResult   3: 10 op, 529872600.00 ns, 52.9873 ms/op
+WorkloadResult   4: 10 op, 510776800.00 ns, 51.0777 ms/op
+WorkloadResult   5: 10 op, 486182100.00 ns, 48.6182 ms/op
+WorkloadResult   6: 10 op, 470751900.00 ns, 47.0752 ms/op
+WorkloadResult   7: 10 op, 483344300.00 ns, 48.3344 ms/op
+WorkloadResult   8: 10 op, 486518700.00 ns, 48.6519 ms/op
+WorkloadResult   9: 10 op, 486394000.00 ns, 48.6394 ms/op
+WorkloadResult  10: 10 op, 491366300.00 ns, 49.1366 ms/op
+WorkloadResult  11: 10 op, 489200700.00 ns, 48.9201 ms/op
+WorkloadResult  12: 10 op, 472828400.00 ns, 47.2828 ms/op
+WorkloadResult  13: 10 op, 481633900.00 ns, 48.1634 ms/op
+WorkloadResult  14: 10 op, 471809700.00 ns, 47.1810 ms/op
+WorkloadResult  15: 10 op, 472921500.00 ns, 47.2922 ms/op
+WorkloadResult  16: 10 op, 497409800.00 ns, 49.7410 ms/op
+WorkloadResult  17: 10 op, 488851200.00 ns, 48.8851 ms/op
+WorkloadResult  18: 10 op, 486150900.00 ns, 48.6151 ms/op
+// GC:  19 9 4 150353552 10
+// Threading:  3527 0 10
+
+// AfterAll
+// Benchmark Process 16960 has exited with code 0.
+
+Mean = 49.111 ms, StdErr = 0.403 ms (0.82%), N = 18, StdDev = 1.710 ms
+Min = 47.075 ms, Q1 = 48.206 ms, Median = 48.646 ms, Q3 = 49.590 ms, Max = 52.987 ms
+IQR = 1.384 ms, LowerFence = 46.131 ms, UpperFence = 51.666 ms
+ConfidenceInterval = [47.513 ms; 50.709 ms] (CI 99.9%), Margin = 1.598 ms (3.25% of Mean)
+Skewness = 0.79, Kurtosis = 2.5, MValue = 2.22
+
+// ** Remained 1 (50.0%) benchmark(s) to run. Estimated finish 2026-12-17 8:57 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: QuoteBenchmarks.AsNoTracking().ToListAsync(): Job-KNKHQP(IterationCount=20, RunStrategy=Throughput, WarmupCount=5)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet ChangeTrackerExercise-Job-KNKHQP-1.dll --anonymousPipes 1624 2044 --benchmarkName ChangeTrackerExercise.QuoteBenchmarks.NoTracking --job "IterationCount=20, RunStrategy=Throughput, WarmupCount=5" --benchmarkId 1 in <REPO>\Day10\piece1\ChangeTrackerExercise\bin\Release\net10.0\ChangeTrackerExercise-Job-KNKHQP-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: Job-KNKHQP(IterationCount=20, RunStrategy=Throughput, WarmupCount=5)
+
+// Verified: both queries return the same 10000 rows; ChangeTracker entries tracked=10000, no-tracking=0.
+OverheadJitting  1: 1 op, 190600.00 ns, 190.6000 us/op
+WorkloadJitting  1: 1 op, 71072600.00 ns, 71.0726 ms/op
+
+WorkloadPilot    1: 2 op, 122955800.00 ns, 61.4779 ms/op
+WorkloadPilot    2: 3 op, 212906600.00 ns, 70.9689 ms/op
+WorkloadPilot    3: 4 op, 223695300.00 ns, 55.9238 ms/op
+WorkloadPilot    4: 5 op, 269356200.00 ns, 53.8712 ms/op
+WorkloadPilot    5: 6 op, 250254200.00 ns, 41.7090 ms/op
+WorkloadPilot    6: 7 op, 230204000.00 ns, 32.8863 ms/op
+WorkloadPilot    7: 8 op, 262373700.00 ns, 32.7967 ms/op
+WorkloadPilot    8: 9 op, 284696400.00 ns, 31.6329 ms/op
+WorkloadPilot    9: 10 op, 318571700.00 ns, 31.8572 ms/op
+WorkloadPilot   10: 11 op, 386531900.00 ns, 35.1393 ms/op
+WorkloadPilot   11: 12 op, 384723900.00 ns, 32.0603 ms/op
+WorkloadPilot   12: 13 op, 421993100.00 ns, 32.4610 ms/op
+WorkloadPilot   13: 14 op, 465087400.00 ns, 33.2205 ms/op
+WorkloadPilot   14: 15 op, 484863500.00 ns, 32.3242 ms/op
+WorkloadPilot   15: 16 op, 540583800.00 ns, 33.7865 ms/op
+
+WorkloadWarmup   1: 16 op, 536703400.00 ns, 33.5440 ms/op
+WorkloadWarmup   2: 16 op, 547982700.00 ns, 34.2489 ms/op
+WorkloadWarmup   3: 16 op, 577916700.00 ns, 36.1198 ms/op
+WorkloadWarmup   4: 16 op, 583058000.00 ns, 36.4411 ms/op
+WorkloadWarmup   5: 16 op, 558780500.00 ns, 34.9238 ms/op
+
+// BeforeActualRun
+WorkloadActual   1: 16 op, 543267500.00 ns, 33.9542 ms/op
+WorkloadActual   2: 16 op, 560437500.00 ns, 35.0273 ms/op
+WorkloadActual   3: 16 op, 540963100.00 ns, 33.8102 ms/op
+WorkloadActual   4: 16 op, 550392700.00 ns, 34.3995 ms/op
+WorkloadActual   5: 16 op, 544745200.00 ns, 34.0466 ms/op
+WorkloadActual   6: 16 op, 597406400.00 ns, 37.3379 ms/op
+WorkloadActual   7: 16 op, 551417800.00 ns, 34.4636 ms/op
+WorkloadActual   8: 16 op, 544777500.00 ns, 34.0486 ms/op
+WorkloadActual   9: 16 op, 515801000.00 ns, 32.2376 ms/op
+WorkloadActual  10: 16 op, 533103200.00 ns, 33.3190 ms/op
+WorkloadActual  11: 16 op, 580869300.00 ns, 36.3043 ms/op
+WorkloadActual  12: 16 op, 502655100.00 ns, 31.4159 ms/op
+WorkloadActual  13: 16 op, 518869500.00 ns, 32.4293 ms/op
+WorkloadActual  14: 16 op, 513111000.00 ns, 32.0694 ms/op
+WorkloadActual  15: 16 op, 547205300.00 ns, 34.2003 ms/op
+WorkloadActual  16: 16 op, 508923700.00 ns, 31.8077 ms/op
+WorkloadActual  17: 16 op, 510195600.00 ns, 31.8872 ms/op
+WorkloadActual  18: 16 op, 513582200.00 ns, 32.0989 ms/op
+WorkloadActual  19: 16 op, 532198600.00 ns, 33.2624 ms/op
+WorkloadActual  20: 16 op, 505799200.00 ns, 31.6125 ms/op
+
+// AfterActualRun
+WorkloadResult   1: 16 op, 543267500.00 ns, 33.9542 ms/op
+WorkloadResult   2: 16 op, 560437500.00 ns, 35.0273 ms/op
+WorkloadResult   3: 16 op, 540963100.00 ns, 33.8102 ms/op
+WorkloadResult   4: 16 op, 550392700.00 ns, 34.3995 ms/op
+WorkloadResult   5: 16 op, 544745200.00 ns, 34.0466 ms/op
+WorkloadResult   6: 16 op, 597406400.00 ns, 37.3379 ms/op
+WorkloadResult   7: 16 op, 551417800.00 ns, 34.4636 ms/op
+WorkloadResult   8: 16 op, 544777500.00 ns, 34.0486 ms/op
+WorkloadResult   9: 16 op, 515801000.00 ns, 32.2376 ms/op
+WorkloadResult  10: 16 op, 533103200.00 ns, 33.3190 ms/op
+WorkloadResult  11: 16 op, 580869300.00 ns, 36.3043 ms/op
+WorkloadResult  12: 16 op, 502655100.00 ns, 31.4159 ms/op
+WorkloadResult  13: 16 op, 518869500.00 ns, 32.4293 ms/op
+WorkloadResult  14: 16 op, 513111000.00 ns, 32.0694 ms/op
+WorkloadResult  15: 16 op, 547205300.00 ns, 34.2003 ms/op
+WorkloadResult  16: 16 op, 508923700.00 ns, 31.8077 ms/op
+WorkloadResult  17: 16 op, 510195600.00 ns, 31.8872 ms/op
+WorkloadResult  18: 16 op, 513582200.00 ns, 32.0989 ms/op
+WorkloadResult  19: 16 op, 532198600.00 ns, 33.2624 ms/op
+WorkloadResult  20: 16 op, 505799200.00 ns, 31.6125 ms/op
+// GC:  16 9 3 111809456 16
+// Threading:  5646 0 16
+
+// AfterAll
+// Benchmark Process 12176 has exited with code 0.
+
+Mean = 33.487 ms, StdErr = 0.356 ms (1.06%), N = 20, StdDev = 1.594 ms
+Min = 31.416 ms, Q1 = 32.092 ms, Median = 33.565 ms, Q3 = 34.250 ms, Max = 37.338 ms
+IQR = 2.159 ms, LowerFence = 28.854 ms, UpperFence = 37.488 ms
+ConfidenceInterval = [32.103 ms; 34.871 ms] (CI 99.9%), Margin = 1.384 ms (4.13% of Mean)
+Skewness = 0.65, Kurtosis = 2.69, MValue = 2.22
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-12-17 8:57 (0h 0m from now) **
+Successfully reverted power plan (GUID: 381b4222-f694-41f0-9685-ff5bb260df2e FriendlyName: Balanced)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  evidence\benchmark-artifacts\results\ChangeTrackerExercise.QuoteBenchmarks-report.csv
+  evidence\benchmark-artifacts\results\ChangeTrackerExercise.QuoteBenchmarks-report-github.md
+  evidence\benchmark-artifacts\results\ChangeTrackerExercise.QuoteBenchmarks-report.html
+  evidence\benchmark-artifacts\results\ChangeTrackerExercise.QuoteBenchmarks-report-default.md
+  evidence\benchmark-artifacts\results\ChangeTrackerExercise.QuoteBenchmarks-report-full-compressed.json
+
+// * Detailed results *
+QuoteBenchmarks.AsTracking().ToListAsync(): Job-KNKHQP(IterationCount=20, RunStrategy=Throughput, WarmupCount=5)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 49.111 ms, StdErr = 0.403 ms (0.82%), N = 18, StdDev = 1.710 ms
+Min = 47.075 ms, Q1 = 48.206 ms, Median = 48.646 ms, Q3 = 49.590 ms, Max = 52.987 ms
+IQR = 1.384 ms, LowerFence = 46.131 ms, UpperFence = 51.666 ms
+ConfidenceInterval = [47.513 ms; 50.709 ms] (CI 99.9%), Margin = 1.598 ms (3.25% of Mean)
+Skewness = 0.79, Kurtosis = 2.5, MValue = 2.22
+-------------------- Histogram --------------------
+[47.007 ms ; 48.720 ms) | @@@@@@@@@@
+[48.720 ms ; 50.570 ms) | @@@@
+[50.570 ms ; 52.283 ms) | @@@
+[52.283 ms ; 53.844 ms) | @
+---------------------------------------------------
+
+QuoteBenchmarks.AsNoTracking().ToListAsync(): Job-KNKHQP(IterationCount=20, RunStrategy=Throughput, WarmupCount=5)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 33.487 ms, StdErr = 0.356 ms (1.06%), N = 20, StdDev = 1.594 ms
+Min = 31.416 ms, Q1 = 32.092 ms, Median = 33.565 ms, Q3 = 34.250 ms, Max = 37.338 ms
+IQR = 2.159 ms, LowerFence = 28.854 ms, UpperFence = 37.488 ms
+ConfidenceInterval = [32.103 ms; 34.871 ms] (CI 99.9%), Margin = 1.384 ms (4.13% of Mean)
+Skewness = 0.65, Kurtosis = 2.69, MValue = 2.22
+-------------------- Histogram --------------------
+[31.152 ms ; 32.693 ms) | @@@@@@@@
+[32.693 ms ; 34.634 ms) | @@@@@@@@@
+[34.634 ms ; 36.050 ms) | @
+[36.050 ms ; 37.592 ms) | @@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26300.10251)
+AMD Ryzen 5 7430U with Radeon Graphics 2.30GHz, 1 CPU, 12 logical and 6 physical cores
+.NET SDK 10.0.404
+  [Host]     : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  Job-KNKHQP : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+
+IterationCount=20  RunStrategy=Throughput  WarmupCount=5  
+
+| Method                       | Mean     | Error    | StdDev   | Ratio | RatioSD | Gen0      | Gen1     | Gen2     | Allocated | Alloc Ratio |
+|----------------------------- |---------:|---------:|---------:|------:|--------:|----------:|---------:|---------:|----------:|------------:|
+| AsTracking().ToListAsync()   | 49.11 ms | 1.598 ms | 1.710 ms |  1.00 |    0.05 | 1900.0000 | 900.0000 | 400.0000 |  14.34 MB |        1.00 |
+| AsNoTracking().ToListAsync() | 33.49 ms | 1.384 ms | 1.594 ms |  0.68 |    0.04 | 1000.0000 | 562.5000 | 187.5000 |   6.66 MB |        0.46 |
+
+// * Hints *
+Outliers
+  QuoteBenchmarks.AsTracking().ToListAsync(): IterationCount=20, RunStrategy=Throughput, WarmupCount=5 -> 2 outliers were removed (59.32 ms, 62.28 ms)
+// * Config Issues *
+
+// * Warnings *
+Configuration
+  Summary -> The exporter CsvExporter is already present in configuration. There may be unexpected results.
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Gen0        : GC Generation 0 collects per 1000 operations
+  Gen1        : GC Generation 1 collects per 1000 operations
+  Gen2        : GC Generation 2 collects per 1000 operations
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 ms        : 1 Millisecond (0.001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:41 (41.19 sec), executed benchmarks: 2
+
+Global total time: 00:00:58 (58 sec), executed benchmarks: 2
+// * Artifacts cleanup *
+Artifacts cleanup is finished

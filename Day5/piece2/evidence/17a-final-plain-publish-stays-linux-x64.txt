@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  Restored C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj (in 865 ms).
+  QuotesApi -> C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\bin\Release\net10.0\linux-x64\QuotesApi.dll
+  QuotesApi -> C:\Users\Kavin\AppData\Local\Temp\claude\s\614792889132\scratchpad\plainpublish-final\

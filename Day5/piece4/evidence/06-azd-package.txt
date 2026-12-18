@@ -1,0 +1,32 @@
+Output of 'azd package quotes-api --debug --no-prompt' (exit 0). Only the part from 'Packaging services' is kept; the earlier debug lines are MSBuild item dumps.
+RESULT: 'No artifacts were found'. For a container app with no Dockerfile, azd builds the image at publish/deploy time, so this step did NOT build a container.
+
+Packaging services (azd package)
+
+2026/12/11 13:49:45 service_manager.go:722: Attempting to resolve language 'dotnet' for service 'quotes-api'
+2026/12/11 13:49:45 service_manager.go:741: Successfully resolved language 'dotnet' for service 'quotes-api'
+2026/12/11 13:49:46 command_runner.go:326: Run exec: 'dotnet user-secrets init --project C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj' , exit code: 0
+Additional env:
+   DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=<redacted>
+   DOTNET_NOLOGO=<redacted>
+-------------------------------------stdout-------------------------------------------
+The MSBuild project 'C:\Users\Kavin\thinkschool-Kavin-day5\QuotesApi\QuotesApi.csproj' has already been initialized with a UserSecretsId.
+2026/12/11 13:49:46 service_manager.go:722: Attempting to resolve language 'dotnet' for service 'quotes-api'
+2026/12/11 13:49:46 service_manager.go:741: Successfully resolved language 'dotnet' for service 'quotes-api'
+2026/12/11 13:49:46 command_runner.go:326: Run exec: 'dotnet --version' , exit code: 0
+Additional env:
+   DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=<redacted>
+   DOTNET_NOLOGO=<redacted>
+-------------------------------------stdout-------------------------------------------
+10.0.404
+2026/12/11 13:49:46 dotnet.go:84: dotnet version: 10.0.404
+2026/12/11 13:49:46 service_manager.go:722: Attempting to resolve language 'dotnet' for service 'quotes-api'
+Packaging service quotes-api
+2026/12/11 13:49:46 service_manager.go:741: Successfully resolved language 'dotnet' for service 'quotes-api'
+2026/12/11 13:49:46 service_manager.go:722: Attempting to resolve language 'dotnet' for service 'quotes-api'
+2026/12/11 13:49:46 service_manager.go:741: Successfully resolved language 'dotnet' for service 'quotes-api'
+  (✓) Done: Packaging service quotes-api
+  - No artifacts were found
+
+
+SUCCESS: Your application was packaged for Azure in less than a second.

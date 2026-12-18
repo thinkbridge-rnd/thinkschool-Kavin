@@ -1,0 +1,27 @@
+azd up -e quotes-api-day5 --no-prompt   exit=0   duration=76 s (shell); azd reported 1 min 11 s (provisioning 39 s, deploying 30 s)
+Subscription GUIDs and the app's default domain are redacted.
+
+Initialize bicep provider
+Provisioning and deploying (azd up)
+Packaging overlaps with provisioning for faster execution.
+  quotes-api: Packaging
+Initialize bicep provider
+Creating a deployment plan
+Comparing deployment state
+Validating deployment
+Creating/Updating resources
+  You can view detailed progress in the Azure Portal:
+  https://portal.azure.com/#view/HubsExtension/DeploymentDetailsBlade/~/overview/id/%2Fsubscriptions%2F<SUB-REDACTED>%2FresourceGroups%2Fthinkschool-rg%2Fproviders%2FMicrosoft.Resources%2Fdeployments%2Fquotes-api-day5-1796982094
+  (✓) Done: Container Registry: thinkschoolkavinacr (1.787s)
+  quotes-api: Publishing
+  quotes-api: Publishing (Logging into registry)
+  quotes-api: Publishing (Publishing container image)
+  quotes-api: Deploying [11s]
+  quotes-api: Deploying (Updating container app revision) [11s]
+  quotes-api: Deploying (Waiting for container revision (15s)) [26s]
+  quotes-api: Deploying (Fetching endpoints for service) [30s]
+  quotes-api: Done [30s]
+  - Endpoint: https://quotes-api.<APP-DOMAIN>/ 
+SUCCESS: Your application was provisioned and deployed to Azure in 1 minute 11 seconds.
+  Provisioning: 39 seconds
+  Deploying:    30 seconds

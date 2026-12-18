@@ -1,0 +1,386 @@
+[
+  {
+    "eventTimestamp": "2026-12-11T06:51:29.012347Z",
+    "operationName": {
+      "localizedValue": "Update resource group",
+      "value": "Microsoft.Resources/subscriptions/resourcegroups/write"
+    },
+    "status": {
+      "localizedValue": "Started",
+      "value": "Started"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.Resources/subscriptions/resourcegroups",
+      "value": "Microsoft.Resources/subscriptions/resourcegroups"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "Begin request",
+      "value": "BeginRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:51:30.9186354Z",
+    "operationName": {
+      "localizedValue": "Update resource group",
+      "value": "Microsoft.Resources/subscriptions/resourcegroups/write"
+    },
+    "status": {
+      "localizedValue": "Succeeded",
+      "value": "Succeeded"
+    },
+    "subStatus": {
+      "localizedValue": "Created (HTTP Status Code: 201)",
+      "value": "Created"
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.Resources/subscriptions/resourcegroups",
+      "value": "Microsoft.Resources/subscriptions/resourcegroups"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:57:00.5599991Z",
+    "operationName": {
+      "localizedValue": "Create or Update Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/write"
+    },
+    "status": {
+      "localizedValue": "Started",
+      "value": "Started"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourceGroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "Begin request",
+      "value": "BeginRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:57:02.8571786Z",
+    "operationName": {
+      "localizedValue": "Create or Update Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/write"
+    },
+    "status": {
+      "localizedValue": "Accepted",
+      "value": "Accepted"
+    },
+    "subStatus": {
+      "localizedValue": "Created (HTTP Status Code: 201)",
+      "value": "Created"
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourceGroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:57:19.6582129Z",
+    "operationName": {
+      "localizedValue": "Read Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/read"
+    },
+    "status": {
+      "localizedValue": "Running",
+      "value": "Running"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:57:35.5194462Z",
+    "operationName": {
+      "localizedValue": "Read Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/read"
+    },
+    "status": {
+      "localizedValue": "Running",
+      "value": "Running"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:57:52.4949752Z",
+    "operationName": {
+      "localizedValue": "Read Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/read"
+    },
+    "status": {
+      "localizedValue": "Running",
+      "value": "Running"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:58:07.901424Z",
+    "operationName": {
+      "localizedValue": "Read Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/read"
+    },
+    "status": {
+      "localizedValue": "Running",
+      "value": "Running"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:58:25.3150905Z",
+    "operationName": {
+      "localizedValue": "Read Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/read"
+    },
+    "status": {
+      "localizedValue": "Running",
+      "value": "Running"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:58:42.7161138Z",
+    "operationName": {
+      "localizedValue": "Read Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/read"
+    },
+    "status": {
+      "localizedValue": "Running",
+      "value": "Running"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:58:57.8475034Z",
+    "operationName": {
+      "localizedValue": "Read Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/read"
+    },
+    "status": {
+      "localizedValue": "Running",
+      "value": "Running"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  },
+  {
+    "eventTimestamp": "2026-12-11T06:59:14.8974175Z",
+    "operationName": {
+      "localizedValue": "Create or Update Managed Environment",
+      "value": "Microsoft.App/managedEnvironments/write"
+    },
+    "status": {
+      "localizedValue": "Succeeded",
+      "value": "Succeeded"
+    },
+    "subStatus": {
+      "localizedValue": "",
+      "value": ""
+    },
+    "category": {
+      "localizedValue": "Administrative",
+      "value": "Administrative"
+    },
+    "level": "Informational",
+    "resourceId": "/subscriptions/<ID-REDACTED>/resourcegroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+    "resourceGroupName": "thinkschool-rg",
+    "resourceType": {
+      "localizedValue": "Microsoft.App/managedEnvironments",
+      "value": "Microsoft.App/managedEnvironments"
+    },
+    "caller": "<EMAIL-REDACTED>",
+    "correlationId": "<ID-REDACTED>",
+    "eventName": {
+      "localizedValue": "End request",
+      "value": "EndRequest"
+    }
+  }
+]

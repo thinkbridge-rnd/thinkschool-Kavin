@@ -24,7 +24,7 @@ public sealed class CollectionRepository : ICollectionRepository
 
     public async Task<Collection?> GetByIdAsync(int id, CancellationToken ct)
     {
-        var collection = await _context.Collections.SingleOrDefaultAsync(c => c.Id == id, ct);
+        var collection = await _context.Collections.SingleOrDefaultAsync(c => c.Id == id, ct).ConfigureAwait(false);
         _logger.LogDebug("Looked up collection {CollectionId}. Found: {Found}", id, collection is not null);
         return collection;
     }
@@ -33,7 +33,7 @@ public sealed class CollectionRepository : ICollectionRepository
     {
         var entry = _context.Collections.Add(collection);
         entry.Property<Guid>(QuoteDbContext.CollectionVersion).CurrentValue = Guid.NewGuid();
-        await _context.SaveChangesAsync(ct);
+        await _context.SaveChangesAsync(ct).ConfigureAwait(false);
         _logger.LogInformation("Created collection {CollectionId}", collection.Id);
     }
 
@@ -47,7 +47,7 @@ public sealed class CollectionRepository : ICollectionRepository
         entry.Property<Guid>(QuoteDbContext.CollectionVersion).CurrentValue = Guid.NewGuid();
         try
         {
-            await _context.SaveChangesAsync(ct);
+            await _context.SaveChangesAsync(ct).ConfigureAwait(false);
         }
         catch (DbUpdateException ex) when (
             IsPrimaryKeyViolation(ex.InnerException)
@@ -71,12 +71,12 @@ public sealed class CollectionRepository : ICollectionRepository
 
     public async Task<bool> DeleteAsync(int id, CancellationToken ct)
     {
-        var collection = await GetByIdAsync(id, ct);
+        var collection = await GetByIdAsync(id, ct).ConfigureAwait(false);
         if (collection is null)
             return false;
 
         _context.Collections.Remove(collection);
-        await _context.SaveChangesAsync(ct);
+        await _context.SaveChangesAsync(ct).ConfigureAwait(false);
         _logger.LogInformation("Deleted collection {CollectionId}", id);
         return true;
     }

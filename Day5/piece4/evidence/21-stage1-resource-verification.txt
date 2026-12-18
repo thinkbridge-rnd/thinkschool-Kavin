@@ -1,0 +1,66 @@
+STAGE 1 POST-PROVISION VERIFICATION (read-only commands; output as returned, GUIDs redacted).
+
+$ az resource list -g thinkschool-rg
+Name                 AssessmentTag
+-------------------  ---------------
+thinkschool-env
+thinkschoolkavinacr  day5-piece4
+id-quotes-api        day5-piece4
+
+$ az acr show -n thinkschoolkavinacr
+{
+  "adminUserEnabled": false,
+  "anonymousPull": false,
+  "location": "centralindia",
+  "loginServer": "thinkschoolkavinacr.azurecr.io",
+  "name": "thinkschoolkavinacr",
+  "publicNetwork": "Enabled",
+  "roleAssignmentMode": "LegacyRegistryPermissions",
+  "sku": "Basic",
+  "state": "Succeeded"
+}
+
+$ az identity show -n id-quotes-api
+{
+  "location": "centralindia",
+  "name": "id-quotes-api"
+}
+
+$ az role assignment list --scope <registry>
+[
+  {
+    "role": "AcrPull",
+    "scope": "/subscriptions/<SUB>/resourcegroups/thinkschool-rg/providers/Microsoft.ContainerRegistry/registries/thinkschoolkavinacr",
+    "type": "ServicePrincipal"
+  }
+]
+AcrPull principal equals the id-quotes-api principal: YES (compared in the shell, ids not printed). Scope equals the registry resource ID, case-insensitive: YES (the API returns 'resourcegroups' in lower case).
+
+$ az containerapp env show -n thinkschool-env
+{
+  "location": "Central India",
+  "mode": "WorkloadProfiles",
+  "state": "Succeeded"
+}
+container apps in thinkschool-rg: 0
+
+$ az deployment operation group list (this deployment)
+Op                        State
+------------------------  ---------
+Create                    Succeeded
+Read                      Succeeded
+Create                    Succeeded
+Read                      Succeeded
+Create                    Succeeded
+EvaluateDeploymentOutput  Succeeded
+
+$ curl -s -o /dev/null -w %{http_code} https://thinkschoolkavinacr.azurecr.io/v2/   (anonymous, expected 401)
+401
+
+azd environment outputs written by provisioning (names and non-secret values):
+  AZURE_CONTAINER_REGISTRY_ENDPOINT=thinkschoolkavinacr.azurecr.io
+  AZURE_CONTAINER_REGISTRY_NAME=thinkschoolkavinacr
+  AZURE_CONTAINER_APPS_ENVIRONMENT_NAME=thinkschool-env
+  SERVICE_QUOTES_API_NAME=quotes-api
+  AZURE_RESOURCE_GROUP=thinkschool-rg
+  SERVICE_QUOTES_API_IMAGE_NAME length: 0 (still empty, as expected before publish)

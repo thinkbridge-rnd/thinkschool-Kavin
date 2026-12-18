@@ -1,0 +1,12 @@
+azd publish quotes-api -e quotes-api-day5 --no-prompt   exit=0   duration=14 s (shell); azd reported 12 s
+Baseline image tag before this piece: azd-deploy-1796982134
+
+Publishing services (azd publish)
+Publishing service quotes-api
+Publishing service quotes-api (Logging into registry)
+Publishing service quotes-api (Publishing container image)
+  (✓) Done: Publishing service quotes-api
+  - Remote Image: thinkschoolkavinacr.azurecr.io/thinkschool-quotes-api/quotes-api-quotes-api-day5:azd-deploy-1796987191
+SUCCESS: Your application was published in 12 seconds.
+
+New tag: azd-deploy-1796987191 (differs from the baseline: YES)

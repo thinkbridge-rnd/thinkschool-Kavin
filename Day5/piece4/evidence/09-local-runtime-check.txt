@@ -1,0 +1,33 @@
+LOCAL RUNTIME CHECK of the image built by the local equivalent of azd's build (variant A, no -r). NOT an azd build and NOT in Azure.
+Container: non-root image, port 8082 -> 8080, Production, ConnectionStrings__DefaultConnection=Data Source=/tmp/quotes.db, random Jwt__SigningKey (not shown).
+
+$ curl -s -i http://localhost:8082/health
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Date: Fri, 11 Dec 2026 09:02:47 GMT
+Server: Kestrel
+Cache-Control: no-store, no-cache
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Transfer-Encoding: chunked
+
+Healthy
+
+$ curl -s -i http://localhost:8082/api/quotes
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Fri, 11 Dec 2026 09:02:48 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+[]
+
+$ curl -s -i -X POST http://localhost:8082/api/quotes (no token)
+HTTP/1.1 401 Unauthorized
+Content-Length: 0
+Date: Fri, 11 Dec 2026 09:02:48 GMT
+
+$ docker exec azd-check-a id
+uid=1654(app) gid=1654(app) groups=1654(app)
+$ docker exec azd-check-a ls -la /tmp/quotes.db
+-rw-r--r--    1 app      app           4096 Dec 11 09:02 /tmp/quotes.db

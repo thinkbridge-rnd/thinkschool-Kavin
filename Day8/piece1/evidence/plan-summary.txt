@@ -1,0 +1,79 @@
+## baseline-q1-heap
+operators : Table Scan
+indexes   : 0
+actualRows: 50
+
+## baseline-q2-heap
+operators : Table Scan
+indexes   : 0
+actualRows: 102
+
+## baseline-q3-heap
+operators : Table Scan
+indexes   : 0
+actualRows: 111
+
+## diag1-covered-author
+operators : Index Seek
+indexes   : 0 [IX_Quotes_Author]
+actualRows: 102
+
+## diag2-popular-author
+operators : Clustered Index Scan
+indexes   : 0 [CIX_Quotes_Id]
+actualRows: 15003
+
+## diag3-one-year-range
+operators : Clustered Index Scan
+indexes   : 0 [CIX_Quotes_Id]
+actualRows: 15834
+
+## gap-a1-q2-default
+operators : Nested Loops Index Seek Clustered Index Seek
+indexes   : 0 [CIX_Quotes_Id] [IX_Quotes_Author]
+actualRows: 102 102 102
+
+## gap-a2-q3-default
+operators : Nested Loops Nested Loops Merge Interval Concatenation Compute Scalar Constant Scan Compute Scalar Constant Scan Index Seek Clustered Index Seek
+indexes   : 0 [CIX_Quotes_Id] [IX_Quotes_CreatedAt]
+actualRows: 111 111 1 2 1 1 1 1 111 111
+
+## step1-q1-after
+operators : Clustered Index Seek
+indexes   : 0 [CIX_Quotes_Id]
+actualRows: 50
+
+## step1-q1-before
+operators : Table Scan
+indexes   : 0
+actualRows: 50
+
+## step2-q2-after
+operators : Nested Loops Index Seek Clustered Index Seek
+indexes   : 0 [CIX_Quotes_Id] [IX_Quotes_Author]
+actualRows: 102 102 102
+
+## step2-q2-before
+operators : Clustered Index Scan
+indexes   : 0 [CIX_Quotes_Id]
+actualRows: 102
+
+## step3-q3-after
+operators : Nested Loops Nested Loops Merge Interval Concatenation Compute Scalar Constant Scan Compute Scalar Constant Scan Index Seek Clustered Index Seek
+indexes   : 0 [CIX_Quotes_Id] [IX_Quotes_CreatedAt]
+actualRows: 111 111 1 2 1 1 1 1 111 111
+
+## step3-q3-before
+operators : Clustered Index Scan
+indexes   : 0 [CIX_Quotes_Id]
+actualRows: 111
+
+## typed-b1-q3-cast
+operators : Nested Loops Index Seek Clustered Index Seek
+indexes   : 0 [CIX_Quotes_Id] [IX_Quotes_CreatedAt]
+actualRows: 111 111 111
+
+## typed-b2-q3-parameters
+operators : Nested Loops Index Seek Clustered Index Seek
+indexes   : 0 [CIX_Quotes_Id] [IX_Quotes_CreatedAt]
+actualRows: 111 111 111

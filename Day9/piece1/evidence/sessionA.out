@@ -1,0 +1,114 @@
+>>> [setup] init
+sessionA_spid
+-------------
+69
+DONE_1
+>>> [E1_dirty_read_READ_UNCOMMITTED] [2] read RU
+note|Balance
+----|-------
+A dirty read|5000.00
+DONE_4
+>>> [E1_dirty_read_READ_UNCOMMITTED] [4] re-read after rollback
+note|Balance
+----|-------
+A after rollback|1000.00
+DONE_6
+>>> [E1_dirty_read_READ_UNCOMMITTED] @@TRANCOUNT
+spid|trancount_A
+----|-----------
+69|0
+DONE_7
+>>> [E2_dirty_read_prevented_READ_COMMITTED] [6] read RC (should block)
+note|Balance
+----|-------
+A read RC|1000.00
+DONE_10
+>>> [E2_dirty_read_prevented_READ_COMMITTED] [8] commit
+DONE_12
+>>> [E2_dirty_read_prevented_READ_COMMITTED] @@TRANCOUNT
+spid|trancount_A
+----|-----------
+69|0
+DONE_13
+>>> [E3_non_repeatable_READ_COMMITTED] [1] first read
+note|Balance
+----|-------
+FirstRead|1000.00
+DONE_15
+>>> [E3_non_repeatable_READ_COMMITTED] [3] second read + commit
+note|Balance
+----|-------
+SecondRead|1500.00
+DONE_17
+>>> [E3_non_repeatable_READ_COMMITTED] @@TRANCOUNT
+spid|trancount_A
+----|-----------
+69|0
+DONE_18
+>>> [E4_non_repeatable_prevented_REPEATABLE_READ] [4] first read
+note|Balance
+----|-------
+FirstRead|1000.00
+DONE_20
+>>> [E4_non_repeatable_prevented_REPEATABLE_READ] [6] second read + commit (releases B)
+note|Balance
+----|-------
+SecondRead|1000.00
+DONE_22
+>>> [E4_non_repeatable_prevented_REPEATABLE_READ] @@TRANCOUNT
+spid|trancount_A
+----|-----------
+69|0
+DONE_24
+>>> [E5_phantom_REPEATABLE_READ] [1] range read
+note|OrderId|Amount
+----|-------|------
+FirstRead|1|100.00
+FirstRead|2|150.00
+note|cnt
+----|---
+FirstCount|2
+DONE_26
+>>> [E5_phantom_REPEATABLE_READ] [3] second range read + commit
+note|OrderId|Amount
+----|-------|------
+SecondRead|1|100.00
+SecondRead|2|150.00
+SecondRead|4|175.00
+note|cnt
+----|---
+SecondCount|3
+DONE_28
+>>> [E5_phantom_REPEATABLE_READ] @@TRANCOUNT
+spid|trancount_A
+----|-----------
+69|0
+DONE_29
+>>> [E6_phantom_prevented_SERIALIZABLE] [4] range read
+note|OrderId|Amount
+----|-------|------
+FirstRead|1|100.00
+FirstRead|2|150.00
+note|cnt
+----|---
+FirstCount|2
+DONE_31
+>>> [E6_phantom_prevented_SERIALIZABLE] [6] second range read + commit (releases B)
+note|OrderId|Amount
+----|-------|------
+SecondRead|1|100.00
+SecondRead|2|150.00
+note|cnt
+----|---
+SecondCount|2
+DONE_33
+>>> [E6_phantom_prevented_SERIALIZABLE] @@TRANCOUNT
+spid|trancount_A
+----|-----------
+69|0
+DONE_35
+>>> [final] @@TRANCOUNT
+spid|trancount_A
+----|-----------
+69|0
+DONE_37
