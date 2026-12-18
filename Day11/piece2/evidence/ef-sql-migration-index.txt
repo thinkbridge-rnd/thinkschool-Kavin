@@ -1,0 +1,2 @@
+﻿Migration SQL actually emitted by EF Core 10.0.16 on SQL Server (AddQuoteAuthorIndex):
+CREATE INDEX [IX_Quotes_Author_Active] ON [Quotes] ([Author]) INCLUDE ([Text]) WHERE [IsDeleted] = 0;

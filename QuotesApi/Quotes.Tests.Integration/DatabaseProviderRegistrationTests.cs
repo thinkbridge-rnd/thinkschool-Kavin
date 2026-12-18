@@ -55,7 +55,9 @@ public sealed class DatabaseProviderRegistrationTests
         // Assert: repositories keep asking for QuoteDbContext and get the SQL Server one
         db.Should().BeOfType<SqlServerQuoteDbContext>();
         db.Database.ProviderName.Should().Be("Microsoft.EntityFrameworkCore.SqlServer");
-        migrations.Should().ContainSingle().Which.Should().EndWith("_InitialSqlServer");
+        // The SQL Server set starts at InitialSqlServer and never contains the SQLite history.
+        migrations[0].Should().EndWith("_InitialSqlServer");
+        migrations.Should().NotContain(m => m.EndsWith("_InitialCreate"));
         db.Database.HasPendingModelChanges().Should().BeFalse("a model change needs a SQL Server migration too");
     }
 

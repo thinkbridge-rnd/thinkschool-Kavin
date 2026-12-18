@@ -48,6 +48,7 @@ namespace QuotesApi.Migrations
 
                     b.Property<string>("Author")
                         .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsDeleted")
@@ -61,6 +62,11 @@ namespace QuotesApi.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Author")
+                        .HasDatabaseName("IX_Quotes_Author_Active")
+                        .HasFilter("[IsDeleted] = 0")
+                        .HasAnnotation("SqlServer:Include", new[] { "Text" });
 
                     b.ToTable("Quotes");
                 });

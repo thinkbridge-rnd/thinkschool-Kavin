@@ -30,9 +30,22 @@ public class QuoteDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         // Every Quote query skips soft-deleted quotes unless it calls IgnoreQueryFilters().
-        // No HasMaxLength: SQLite does not enforce it. Quote.Create checks the lengths of new
-        // quotes only; rows already in the database are not re-validated.
-        modelBuilder.Entity<Quote>().HasQueryFilter(q => !q.IsDeleted);
+        // Author is limited to the domain rule (Quote.MaxAuthorLength) so SQL Server can index it
+        // (nvarchar(max) cannot be an index key). SQLite does not enforce the length; Quote.Create
+        // checks new quotes, and the SQL Server migration refuses to narrow the column if an
+        // existing row is longer.
+        var quote = modelBuilder.Entity<Quote>();
+        quote.HasQueryFilter(q => !q.IsDeleted);
+        quote.Property(q => q.Author).HasMaxLength(Quote.MaxAuthorLength);
+
+        // Day 11 piece 2: covers the report query (GROUP BY Author over live quotes). Filtered
+        // to live rows so soft-deleted quotes cost nothing; INCLUDE (Text) lets SQL Server answer
+        // from the index alone (Id is the clustering key, so it is always in the index).
+        // See Day11/piece2/WHY.md for the measured plans and the storage trade-off.
+        quote.HasIndex(q => q.Author)
+            .HasDatabaseName("IX_Quotes_Author_Active")
+            .HasFilter("[IsDeleted] = 0")
+            .IncludeProperties(q => q.Text);
 
         var collection = modelBuilder.Entity<Collection>();
         collection.Property(c => c.Name).HasMaxLength(80);
