@@ -58,8 +58,8 @@ One request = **101 database commands**:
 Actual plans (contain run-time row counts), captured with `SET STATISTICS XML/IO/TIME ON`:
 | Statement | Plan | Rows read → returned | Logical reads | CPU / elapsed |
 |---|---|---|---|---|
-| per-author query (x100) | Clustered Index Scan → Filter | 100,000 → 973 | 4,997 | 140 ms / 140 ms |
-| authors query (x1) | Clustered Index Scan → Hash Match → Sort | scan of whole table → 100 | 4,997 | 283 ms / 282 ms |
+| per-author query (x100) | Clustered Index Scan → Filter | 100,000 → 973 | 4,997 | 127 ms / 138 ms |
+| authors query (x1) | Clustered Index Scan → Hash Match → Sort | scan of whole table → 100 | 4,997 | 310 ms / 310 ms |
 | all 100 per-author queries | | | **499,700** | 9,972 ms / 10,441 ms |
 
 ## The two biggest problems (measured)
