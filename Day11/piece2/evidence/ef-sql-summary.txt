@@ -1,0 +1,8 @@
+﻿Commands for one GET /api/quotes/slow-report (2nd request, warm): 1
+elapsed (ms, EF-reported): 103
+
+SELECT [q].[Author], COUNT(*), COALESCE(SUM(CAST(CAST(LEN([q].[Text] + N'x') AS int) AS bigint) - CAST(1 AS bigint)), CAST(0 AS bigint)), MAX([q].[Id])
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit)
+GROUP BY [q].[Author]
+ORDER BY [q].[Author]

@@ -1,0 +1,23 @@
+﻿--- baseline
+
+Trial Requests ReqPerSec ErrorPct ChecksFailed  P50_ms  P99_ms  Max_ms
+----- -------- --------- -------- ------------  ------  ------  ------
+1           44     0.355        0            0 11276.8 11752.5 11753.7
+2           44     0.355        0            0 11209.9 11873.2 11881.5
+3           44     0.347        0            0 11481.4 12101.3 12126.9
+
+
+
+--- optimised
+
+Trial Requests ReqPerSec ErrorPct ChecksFailed P50_ms P99_ms Max_ms
+----- -------- --------- -------- ------------ ------ ------ ------
+1         2398    19.962        0            0  197.4  244.5  277.2
+2         2312    19.250        0            0  204.4  258.3  314.6
+3         2209    18.381        0            0  213.4  288.5  358.2
+
+
+
+mean of trial p99: baseline 11,909.0 ms, optimised 263.8 ms, improvement 45.1x (target <= 1,190.9 ms)
+mean of trial p50: baseline 11,322.7 ms, optimised 205.1 ms
+

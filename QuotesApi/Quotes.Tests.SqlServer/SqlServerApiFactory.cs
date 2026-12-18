@@ -61,6 +61,12 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
     // Every Serilog event the host writes, for tests of what the app logged.
     public CapturingLogSink Logs { get; } = new();
 
+    // True maps the profiling report endpoint (off by default).
+    public bool EnableProfilingReport { get; init; }
+
+    // Counts every command that reaches the database through this host's DbContext.
+    public CommandCounter Commands { get; } = new();
+
     // Set by tests that need a real SQL Server command timeout through the API; null keeps
     // the SqlClient default (30 s).
     public int? CommandTimeoutSeconds { get; init; }
@@ -81,6 +87,9 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
         // Host settings, visible to AddInfrastructure when Program registers services.
         builder.UseSetting(InfrastructureExtensions.ProviderSetting, InfrastructureExtensions.SqlServerProvider);
         builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
+
+        if (EnableProfilingReport)
+            builder.UseSetting(ProfilingEndpointExtensions.EnableSlowReportSetting, "true");
 
         // Telemetry is off unless a test turns it on: no OTLP export and no Azure Monitor,
         // whatever the developer's environment variables say.
@@ -126,7 +135,7 @@ internal sealed class SqlServerApiFactory : WebApplicationFactory<Program>
             // Adds interceptors to the production options instead of replacing them:
             // UseSqlServer and the SQL Server migrations stay as configured by the API.
             services.ConfigureDbContext<SqlServerQuoteDbContext>(options =>
-                options.AddInterceptors(SaveGate, CommitFailure, DatabaseFailure));
+                options.AddInterceptors(SaveGate, CommitFailure, DatabaseFailure, Commands));
         });
     }
 
