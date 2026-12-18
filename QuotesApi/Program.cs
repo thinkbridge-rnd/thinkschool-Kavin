@@ -39,5 +39,6 @@ await app.SeedDevelopmentUserAsync(app.Lifetime.ApplicationStopping);
 app.MapQuoteEndpoints();
 app.MapCollectionEndpoints();
 app.MapAuthEndpoints();
+app.MapProfilingEndpoints();
 
 app.Run();

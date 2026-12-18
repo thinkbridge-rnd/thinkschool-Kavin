@@ -1,0 +1,6 @@
+EF Core commands for ONE GET /api/quotes/slow-report request (after warm-up): 101
+Distinct statement shapes:
+   1 x  SELECT [q0].[Author] FROM ( SELECT DISTINCT [q].[Author] FROM [Quotes] AS [q] WHERE [q].[IsDeleted] = CAST(0 AS bit) ) AS [q0] ORDER BY [q0].[Author]
+ 100 x  SELECT [q].[Id], [q].[Author], [q].[IsDeleted], [q].[OwnerId], [q].[Text] FROM [Quotes] AS [q] WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = @author
+
+Sum of per-command 'elapsed' (ms, time to first result): 519
