@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using QuotesApi.Authorization;
+using QuotesApi.Features.Quotes;
 using QuotesApi.Middleware;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
@@ -25,18 +27,8 @@ public static class QuoteEndpointExtensions
             var requestedPage = page ?? 1;
             var requestedSize = size ?? 10;
 
-            if (requestedPage < 1 || requestedSize < 1 || requestedSize > 100 ||
-                (long)(requestedPage - 1) * requestedSize > int.MaxValue)
-            {
-                return Results.ValidationProblem(
-                    new Dictionary<string, string[]>
-                    {
-                        ["pagination"] = new[]
-                        {
-                            "Invalid page or size. Size must be between 1 and 100."
-                        }
-                    });
-            }
+            if (!IsValidPagination(requestedPage, requestedSize))
+                return InvalidPagination();
 
             var quotes = await repository
                 .GetAllAsync(requestedPage, requestedSize, ct);
@@ -44,6 +36,23 @@ public static class QuoteEndpointExtensions
             return Results.Ok(quotes.Select(QuoteResponse.From).ToList());
         })
         .MarkDatabaseRetrySafe(); // read only
+
+        // GET read model for the quote summary screen. Query path: MediatR query, no domain
+        // entities. "summaries" is not an int, so it cannot clash with /{id:int}.
+        group.MapGet("/summaries", async (
+            ISender sender,
+            int? page,
+            int? size,
+            CancellationToken ct) =>
+        {
+            var requestedPage = page ?? 1;
+            var requestedSize = size ?? 10;
+
+            if (!IsValidPagination(requestedPage, requestedSize))
+                return InvalidPagination();
+
+            return Results.Ok(await sender.Send(new GetQuoteSummariesQuery(requestedPage, requestedSize), ct));
+        }); // Not marked retry-safe: that allowlist is a reviewed contract (DatabaseFailureHandlingTests).
 
         // GET quote by ID
         group.MapGet("/{id:int}", async (
@@ -65,7 +74,7 @@ public static class QuoteEndpointExtensions
             CreateQuoteRequest request,
             ClaimsPrincipal user,
             IOwnerResolver owners,
-            QuoteCreationService creation,
+            ISender sender,
             CancellationToken ct) =>
         {
             // The owner comes from validated claims only. The request body has no
@@ -74,7 +83,8 @@ public static class QuoteEndpointExtensions
             if (ownerId is null)
                 return Results.Forbid();
 
-            var result = await creation.CreateAsync(request, ownerId, ct);
+            // Command path: the handler delegates to QuoteCreationService.
+            var result = await sender.Send(new CreateQuoteCommand(request.Author, request.Text, ownerId), ct);
 
             if (!result.IsSuccess)
             {
@@ -129,4 +139,13 @@ public static class QuoteEndpointExtensions
 
         return app;
     }
+
+    private static bool IsValidPagination(int page, int size) => PaginationRules.IsValid(page, size);
+
+    private static IResult InvalidPagination() =>
+        Results.ValidationProblem(
+            new Dictionary<string, string[]>
+            {
+                ["pagination"] = new[] { "Invalid page or size. Size must be between 1 and 100." }
+            });
 }
