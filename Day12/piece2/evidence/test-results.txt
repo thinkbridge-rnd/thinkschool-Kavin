@@ -1,0 +1,11 @@
+Local test evidence, Release build, branch day12-piece2-evidence-runs (same test code as main c648564), 2026-12-19 UTC
+
+Quotes.Tests.Integration.trx: total=512 executed=512 passed=512
+Quotes.Tests.SqlServer.trx: total=54 executed=54 passed=54
+Quotes.Tests.Unit.trx: total=345 executed=345 passed=345
+Tests.Domain.trx: total=29 executed=29 passed=29
+
+QuotesApi line coverage: 98.40% (3712 of 3772 lines); minimum 70%.
+| **Branch coverage:** | 94.7% (491 of 518) |
+|QuotesApi.Features.Quotes.GetQuoteSummariesDapperQuery|100%||
+|QuotesApi.Features.Quotes.GetQuoteSummariesDapperQueryHandler|100%|75%|
