@@ -219,6 +219,25 @@ public sealed class CqrsLiteTests : IAsyncLifetime
         Assert.Equal(before, await Snapshot());
     }
 
+    // Day 12 piece 2: the Dapper query is SQL Server only; on SQLite it must refuse before any SQL runs.
+    [Fact]
+    public async Task DapperSummaries_OnSqlite_ThrowsNotSupportedWithoutExecutingSql()
+    {
+        await CreateQuoteAsync("Ada", "Small steps.");
+        using var recorded = _factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.ConfigureDbContext<QuoteDbContext>(options => options.AddInterceptors(_recorder))));
+        await using var scope = recorded.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<QuoteDbContext>();
+        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        _recorder.Clear();
+
+        await Assert.ThrowsAsync<NotSupportedException>(() => sender.Send(new GetQuoteSummariesDapperQuery(1, 10), Ct));
+
+        // Dapper bypasses EF's interceptor, so also prove the connection was never opened.
+        Assert.Equal(System.Data.ConnectionState.Closed, db.Database.GetDbConnection().State);
+        Assert.Empty(_recorder.Commands);
+    }
+
     [Theory]
     [InlineData(0, 10)]
     [InlineData(-1, 10)]
