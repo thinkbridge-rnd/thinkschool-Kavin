@@ -57,6 +57,9 @@ public static class InfrastructureExtensions
         services.AddTransient<QuoteCreationService>();
         services.AddSingleton<IClock, SystemClock>();
 
+        // MediatR 12.5.0 (Apache-2.0). Handlers in this assembly only; no pipeline behaviors.
+        services.AddMediatR(config => config.RegisterServicesFromAssemblyContaining<Program>());
+
         services.AddProblemDetails();
 
         return services;

@@ -1,0 +1,20 @@
+﻿# MANUAL RESULTS REPORTED BY KAVIN (not machine-captured; no raw transcript or screenshots were provided to Claude).
+# Environment: running Quotes API against SQL Server 2022 (Docker). Treat as reported, not independently verified.
+
+Empty summaries ........................ 200, []
+JWT login .............................. succeeded
+Create valid quote (padded input) ...... 201; author/text trimmed
+Create with invalid author ............. 400
+Create without token ................... 401
+Summaries with invalid paging .......... 400
+Quote 1: author Ada, characterCount 18
+Quote 2: author Kavin, characterCount 263, preview length 80, isPreviewTruncated true
+SQL Server held exactly two quotes before deletion
+DELETE quote (Ada) ..................... 204
+Ada row retained with IsDeleted=1; /summaries no longer lists Ada
+Data persisted after API restart
+Generated SQL observed: CASE, LEN, SUBSTRING, COUNT, EXISTS, soft-delete filter, parameterized OFFSET/FETCH
+Executed SQL commands for one summaries request: 1; SQL execution 27 ms; HTTP request 252.285 ms
+Add collection item .................... 200; collectionCount 0 -> 1
+Remove collection item ................. 204; collectionCount 1 -> 0
+
