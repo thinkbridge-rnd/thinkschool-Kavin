@@ -40,7 +40,13 @@ internal static class Program
     public static async Task<int> Main(string[] args)
     {
         var evidenceOnly = args.Contains("--evidence-only");
-        var evidenceDir = Path.Combine(FindRepositoryRoot(), "Day12", "piece2", "evidence");
+        // --launch-count N repeats the whole benchmark in N fresh processes and writes only those
+        // results, to evidence/benchmarkdotnet-launches-N; the other evidence files are left alone.
+        var launchArg = Array.IndexOf(args, "--launch-count");
+        var launchCount = launchArg >= 0 ? int.Parse(args[launchArg + 1]) : 1;
+        var repoEvidence = Path.Combine(FindRepositoryRoot(), "Day12", "piece2", "evidence");
+        var evidenceDir = launchCount > 1 ? Path.Combine(Path.GetTempPath(), "quotes-bench-scratch-evidence") : repoEvidence;
+        var resultsDir = launchCount > 1 ? Path.Combine(repoEvidence, $"benchmarkdotnet-launches-{launchCount}") : Path.Combine(repoEvidence, "benchmarkdotnet");
         Directory.CreateDirectory(evidenceDir);
         var password = $"{Convert.ToHexString(RandomNumberGenerator.GetBytes(24))}a!";
         await using var container = new MsSqlBuilder(Image).WithPassword(password).Build();
@@ -74,7 +80,7 @@ internal static class Program
         var artifacts = Path.Combine(Path.GetTempPath(), "quotes-bench-artifacts");
         if (Directory.Exists(artifacts)) Directory.Delete(artifacts, recursive: true);
 
-        var job = Job.Default.WithId("Default").WithLaunchCount(1).WithWarmupCount(5).WithIterationCount(30)
+        var job = Job.Default.WithId("Default").WithLaunchCount(launchCount).WithWarmupCount(5).WithIterationCount(30)
             .WithMinIterationTime(Perfolizer.Horology.TimeInterval.FromMilliseconds(100));
         var config = DefaultConfig.Instance
             .AddJob(job)
@@ -84,7 +90,7 @@ internal static class Program
             .WithArtifactsPath(artifacts);
         BenchmarkRunner.Run<SummaryBenchmarks>(config);
 
-        CopyResults(artifacts, evidenceDir);
+        CopyResults(artifacts, resultsDir);
         return 0;
     }
 
@@ -299,10 +305,10 @@ internal static class Program
     }
 
     // Raw results only (no logs: they hold local paths and the command lines of the child processes).
-    private static void CopyResults(string artifacts, string evidenceDir)
+    private static void CopyResults(string artifacts, string rawDir)
     {
         var results = Path.Combine(artifacts, "results");
-        var raw = Directory.CreateDirectory(Path.Combine(evidenceDir, "benchmarkdotnet")).FullName;
+        var raw = Directory.CreateDirectory(rawDir).FullName;
         foreach (var file in Directory.GetFiles(results))
         {
             if (file.EndsWith("-report-github.md") || file.EndsWith("-report.csv") || file.EndsWith("-report-full.json"))
