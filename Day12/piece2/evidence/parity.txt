@@ -1,0 +1,7 @@
+Result parity, EF handler vs Dapper handler (record equality, same order)
+page=    1 size= 10: ef= 10 rows, dapper= 10 rows, identical=True
+page=    2 size= 10: ef= 10 rows, dapper= 10 rows, identical=True
+page=    1 size=100: ef=100 rows, dapper=100 rows, identical=True
+page=    5 size=100: ef=100 rows, dapper=100 rows, identical=True
+page=  100 size= 10: ef= 10 rows, dapper= 10 rows, identical=True
+page=  500 size= 10: ef= 10 rows, dapper= 10 rows, identical=True

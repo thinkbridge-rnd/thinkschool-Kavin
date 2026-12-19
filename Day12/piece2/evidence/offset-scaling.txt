@@ -1,0 +1,7 @@
+Wall-clock ms per call by page offset (size 10), 3 calls each after one warm-up call: min / median / max
+offset      0: ef     52 /     53 /     57   dapper     51 /     52 /     57
+offset     90: ef    503 /    507 /    508   dapper     52 /     52 /     55
+offset    490: ef   2493 /   2499 /   2514   dapper     52 /     52 /     53
+offset    990: ef   4978 /   4998 /   5010   dapper     51 /     51 /     51
+offset   2490: ef  12443 /  12482 /  12678   dapper     51 /     52 /     54
+offset   4990: ef  24924 /  24930 /  25019   dapper     52 /     53 /     53

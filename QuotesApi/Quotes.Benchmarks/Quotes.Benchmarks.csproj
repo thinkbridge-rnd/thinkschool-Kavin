@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Day 12 piece 2: EF Core vs Dapper on the quote summaries read query, against its own
+       SQL Server 2022 container (Testcontainers). Not a test project: run it by hand, see
+       Day12/piece2/README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Quotes.Benchmarks</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="Testcontainers.MsSql" Version="4.17.0" />
+    <ProjectReference Include="../QuotesApi.csproj" />
+  </ItemGroup>
+
+</Project>
