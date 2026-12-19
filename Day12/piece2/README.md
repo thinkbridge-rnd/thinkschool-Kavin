@@ -8,7 +8,7 @@ Reimplement the Day 12 piece 1 quote summaries read query with Dapper on SQL Ser
 - New MediatR query `GetQuoteSummariesDapperQuery` with `GetQuoteSummariesDapperQueryHandler`, returning the same `QuoteSummaryDto`. It is reachable through MediatR only (tests and benchmarks); no endpoint uses it.
 - Same page validation (`PaginationRules`), `PreviewLength`, owner prefixes and `_SC` collation as the EF handler. SQL Server only: on another provider it throws `NotSupportedException`. SQLite and the EF path are untouched.
 - Connection: the handler borrows the `DbContext`'s own connection (same connection string and pool). If it is closed, Dapper opens it for the one command and closes it afterwards; a test checks this.
-- New: `Quotes.Benchmarks` (console app, listed in `QuotesApi.slnx` so it is built, not run by `dotnet test`) and `SqlServerDapperParityTests` (13 tests).
+- New: `Quotes.Benchmarks` (console app, deliberately not in `QuotesApi.slnx`: CI requires every solution project to be a test project it runs; build it with `dotnet build QuotesApi/Quotes.Benchmarks -c Release`) and `SqlServerDapperParityTests` (13 tests).
 
 ## Key source files
 - `QuotesApi/Features/Quotes/GetQuoteSummariesDapperQuery.cs` (new)
@@ -316,6 +316,7 @@ dotnet test QuotesApi/Quotes.Tests.Unit -c Release --no-build
 dotnet test QuotesApi/Tests.Domain -c Release --no-build
 dotnet test QuotesApi/Quotes.Tests.Integration -c Release --no-build
 dotnet test QuotesApi/Quotes.Tests.SqlServer -c Release --no-build   # needs Docker
+dotnet build QuotesApi/Quotes.Benchmarks -c Release   # not part of the solution
 # full benchmark (about 22 minutes, needs Docker, rewrites Day12/piece2/evidence):
 cd QuotesApi && dotnet run -c Release --project Quotes.Benchmarks
 # faster: setup, parity, SQL, plans and server numbers only
