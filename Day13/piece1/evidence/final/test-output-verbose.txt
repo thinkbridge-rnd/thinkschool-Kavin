@@ -1,0 +1,56 @@
+> Building...
+√ Building...
+Initial chunk files                | Names                           |  Raw size
+spec-app-quotes-quotes-explorer.js | spec-app-quotes-quotes-explorer |  56.94 kB | 
+chunk-CGZBV6BD.js                  | -                               |   4.07 kB | 
+styles.css                         | styles                          |   1.60 kB | 
+init-testbed.js                    | init-testbed                    |   1.21 kB | 
+vitest-mock-patch.js               | vitest-mock-patch               | 974 bytes | 
+
+                                   | Initial total                   |  64.80 kB
+
+Application bundle generation complete. [1.730 seconds] - 2026-12-21T05:05:59.623Z
+
+
+ RUN  v4.1.12 <temp>/clean-copy
+
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesService > getQuotes_PageAndSize_CallsQuotesEndpointWithQueryParams 15ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > constructor_OnCreate_RequestsFirstPageOfTwentyAndShowsLoading 103ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > load_SuccessfulResponse_StoresQuotesAndShowsSuccess 19ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > load_EmptyApiResponse_ShowsEmptyState 14ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filteredQuotes_SearchByAuthor_ReturnsOnlyThatAuthor 13ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filteredQuotes_SearchByText_ReturnsQuotesContainingText 12ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filteredQuotes_MixedCaseTerm_MatchesCaseInsensitively 12ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filteredQuotes_PaddedTerm_IsTrimmed 9ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filteredQuotes_WhitespaceOnlyTerm_ReturnsAllQuotes 11ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filteredQuotes_NoMatch_ShowsNoMatchingMessage 28ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filteredQuotes_OnlySearchTermChanges_Recomputes 9ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filteredQuotes_OnlyQuotesChange_Recomputes 8ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > load_ApiError_ShowsErrorAndKeepsSearchUsable 11ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > retry_AfterFailure_RequestsAgainAndShowsQuotes 19ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > refresh_ButtonClicked_ReloadsAndReplacesQuotes 31ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > refresh_StaleResponseArrivesLate_IsIgnored 8ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > destroy_RequestInFlight_CancelsSubscription 7ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > render_LoadedQuotes_ShowsAuthorAndTextInCards 9ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > effect_FilteredCountChanges_UpdatesDocumentTitle 25ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_WhileLoading_IsHidden 10ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_AfterApiError_IsHidden 8ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_ZeroQuotesLoaded_IsHidden 8ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_OneQuoteLoaded_UsesActualCountAndSingularNoun 9ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_ThreeQuotesLoaded_UsesActualCountAndPluralNoun 9ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_TwentyQuotesLoaded_ShowsTwenty 11ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_FilterMatchesFewer_StillShowsLoadedCountNotMatchCount 24ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > error_ServerError500_DoesNotClaimBackendIsNotResponding 8ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > error_NetworkFailureStatusZero_SaysApiCannotBeReached 7ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > error_ClientError404_ShowsGenericMessageWithoutBody 7ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > error_RetryAfterServerError_ClearsErrorAndShowsQuotes 41ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > destroy_AfterTitleEffectRan_RestoresOriginalTitle 16ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > introDone_UserPrefersReducedMotion_StartsAsDone 7ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > introDone_NormalMotion_StartsAsNotDone 5ms
+ ✓ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > filtering_TypingManyTimes_MakesNoAdditionalHttpRequests 100ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  10:36:00
+   Duration  2.35s (transform 104ms, setup 406ms, import 82ms, tests 639ms, environment 1.02s)
+

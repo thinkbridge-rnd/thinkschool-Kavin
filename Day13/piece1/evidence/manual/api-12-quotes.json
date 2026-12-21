@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "author": "Mira Okafor",
+    "text": "Notice more."
+  },
+  {
+    "id": 2,
+    "author": "Mira Okafor",
+    "text": "A calm mind notices what a busy one walks past."
+  },
+  {
+    "id": 3,
+    "author": "Jonas Lindqvist",
+    "text": "Write the first draft for yourself, the second for your reader, and the third for the truth."
+  },
+  {
+    "id": 4,
+    "author": "Priya Raman",
+    "text": "Good software is mostly the quiet kindness of a future maintainer."
+  },
+  {
+    "id": 5,
+    "author": "Priya Raman",
+    "text": "Delete the clever line. Keep the clear one."
+  },
+  {
+    "id": 6,
+    "author": "Priya Raman",
+    "text": "Every system you build will be read far more often than it is written, so write for the tired person who opens it at two in the morning, trying to understand why something that worked yesterday has stopped working today."
+  },
+  {
+    "id": 7,
+    "author": "Tomas Herrera",
+    "text": "Measure twice, cut once, and then take a moment to enjoy the straight line."
+  },
+  {
+    "id": 8,
+    "author": "Amara Nwosu-Castellanos",
+    "text": "Patience is not waiting around. It is the steady work you keep doing while the answer is still forming."
+  },
+  {
+    "id": 9,
+    "author": "Leila Haddad",
+    "text": "Small habits, repeated gently, build the largest changes."
+  },
+  {
+    "id": 10,
+    "author": "Leila Haddad",
+    "text": "Rest is part of the work, not a reward for finishing it."
+  },
+  {
+    "id": 11,
+    "author": "Ben Whitaker",
+    "text": "Ask the simple question first. It is rarely as simple as it sounds, and the answer usually teaches you what you actually needed to know."
+  },
+  {
+    "id": 12,
+    "author": "Sofia Brandt-Almeida-Vasquez",
+    "text": "A garden and a codebase have this in common: neglect is quiet at first, and then it is everywhere. Tend a little each day, pull the small weeds early, and you will rarely face the overgrown afternoon that costs a whole weekend."
+  }
+]

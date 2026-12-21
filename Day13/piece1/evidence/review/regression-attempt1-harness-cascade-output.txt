@@ -1,0 +1,135 @@
+> Building...
+√ Building...
+Initial chunk files                | Names                           |  Raw size
+spec-app-quotes-quotes-explorer.js | spec-app-quotes-quotes-explorer |  54.52 kB | 
+chunk-CGZBV6BD.js                  | -                               |   4.07 kB | 
+styles.css                         | styles                          |   1.60 kB | 
+init-testbed.js                    | init-testbed                    |   1.21 kB | 
+vitest-mock-patch.js               | vitest-mock-patch               | 974 bytes | 
+
+                                   | Initial total                   |  62.38 kB
+
+Application bundle generation complete. [2.783 seconds] - 2026-12-21T03:23:07.399Z
+
+
+ RUN  v4.1.12 <repo>/Day13/piece1/quotes-ui
+
+ ❯ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts (31 tests | 12 failed) 591ms
+     × hint_WhileLoading_IsHidden 30ms
+     × hint_AfterApiError_IsHidden 1ms
+     × hint_ZeroQuotesLoaded_IsHidden 1ms
+     × hint_OneQuoteLoaded_UsesActualCountAndSingularNoun 1ms
+     × hint_ThreeQuotesLoaded_UsesActualCountAndPluralNoun 1ms
+     × hint_TwentyQuotesLoaded_ShowsTwenty 1ms
+     × hint_FilterMatchesFewer_StillShowsLoadedCountNotMatchCount 1ms
+     × error_ServerError500_DoesNotClaimBackendIsNotResponding 1ms
+     × error_NetworkFailureStatusZero_SaysApiCannotBeReached 1ms
+     × error_ClientError404_ShowsGenericMessageWithoutBody 1ms
+     × error_RetryAfterServerError_ClearsErrorAndShowsQuotes 1ms
+     × filtering_TypingManyTimes_MakesNoAdditionalHttpRequests 1ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "<temp> ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_WhileLoading_IsHidden
+AssertionError: expected <p _ngcontent-a-c3442505152 …(1)></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  _ngcontent-a-c3442505152=""
+  class="hint"
+>
+  Searches only the 20 quotes loaded on this page.
+</p>
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:258:20
+    256|
+    257|     expect(component.status()).toBe('loading');
+    258|     expect(hint()).toBeNull();
+       |                    ^
+    259|     pendingRequest().flush([]);
+    260|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/24]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_WhileLoading_IsHidden
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_AfterApiError_IsHidden
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_ZeroQuotesLoaded_IsHidden
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_OneQuoteLoaded_UsesActualCountAndSingularNoun
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_ThreeQuotesLoaded_UsesActualCountAndPluralNoun
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_TwentyQuotesLoaded_ShowsTwenty
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_FilterMatchesFewer_StillShowsLoadedCountNotMatchCount
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_ServerError500_DoesNotClaimBackendIsNotResponding
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_NetworkFailureStatusZero_SaysApiCannotBeReached
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_ClientError404_ShowsGenericMessageWithoutBody
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_RetryAfterServerError_ClearsErrorAndShowsQuotes
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+filtering_TypingManyTimes_MakesNoAdditionalHttpRequests
+Error: Expected no open requests, found 1: GET /api/quotes?page=1&size=20
+ ❯ HttpClientTestingBackend.verify 
+../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:147:12
+ ❯ src/app/quotes/quotes-explorer.spec.ts:59:24
+     57|   });
+     58|
+     59|   afterEach(() => http.verify());
+       |                        ^
+     60|
+     61|   const pendingRequest = (): TestRequest => http.expectOne((r) => r.ur…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/24]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_AfterApiError_IsHidden
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_ZeroQuotesLoaded_IsHidden
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_OneQuoteLoaded_UsesActualCountAndSingularNoun
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_ThreeQuotesLoaded_UsesActualCountAndPluralNoun
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_TwentyQuotesLoaded_ShowsTwenty
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_FilterMatchesFewer_StillShowsLoadedCountNotMatchCount
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_ServerError500_DoesNotClaimBackendIsNotResponding
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_NetworkFailureStatusZero_SaysApiCannotBeReached
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_ClientError404_ShowsGenericMessageWithoutBody
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_RetryAfterServerError_ClearsErrorAndShowsQuotes
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+filtering_TypingManyTimes_MakesNoAdditionalHttpRequests
+Error: Cannot configure the test module when the test module has already been instantiated. Make sure you are not 
+using `inject` before `TestBed.configureTestingModule`.
+ ❯ TestBedImpl.assertNotInstantiated ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:736:12
+ ❯ assertNotInstantiated ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:562:9
+ ❯ configureTestingModule ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:319:32
+ ❯ src/app/quotes/quotes-explorer.spec.ts:50:13
+     48|
+     49|   beforeEach(() => {
+     50|     TestBed.configureTestingModule({
+       |             ^
+     51|       providers: [provideZonelessChangeDetection(), provideHttpClient(…
+     52|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/24]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 19 passed (31)
+   Start at  08:53:08
+   Duration  5.97s (transform 469ms, setup 1.27s, import 161ms, tests 591ms, environment 3.05s)
+

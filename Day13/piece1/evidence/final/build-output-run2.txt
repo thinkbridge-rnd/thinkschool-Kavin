@@ -1,0 +1,11 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-RQRFJXA4.js    | main          | 156.88 kB |                45.31 kB
+styles-EHKKSXIP.css | styles        |   1.30 kB |               582 bytes
+
+                    | Initial total | 158.19 kB |                45.89 kB
+
+Application bundle generation complete. [3.908 seconds] - 2026-12-21T05:15:40.705Z
+
+Output location: <temp>\clean2\dist\quotes-ui

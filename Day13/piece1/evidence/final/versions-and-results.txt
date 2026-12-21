@@ -1,0 +1,18 @@
+Final verification run (LOCAL, isolated clean copy; not CI)
+Date: 2026-12-21
+node v24.14.1 / npm 11.20.0
+Angular CLI 21.2.34, @angular/core 21.2.28, @angular/build 21.2.34, TypeScript 5.9.3, Vitest 4.1.12 (jsdom)
+zone.js installed: False
+
+Run in a copy of quotes-ui made without node_modules, .angular and dist:
+  npm ci
+  npx ng build --configuration production
+  npx ng test --watch=false            (and again with --reporters=verbose)
+
+Tests : 34 passed, 0 failed, 0 skipped (1 test file) - see test-output.txt / test-output-verbose.txt
+Build : succeeded, 0 warnings, 0 errors
+Bundle: main 156.88 kB raw / 45.31 kB transfer; styles 1.30 kB raw / 582 bytes
+        initial total 158.19 kB raw / 45.89 kB transfer
+npm ci: prints an informational "install-scripts not yet covered by allowScripts" notice for 4 packages.
+npm audit: 16 vulnerabilities (15 moderate, 1 high) in the dev/build toolchain. Informational only;
+           not investigated or fixed in this piece.

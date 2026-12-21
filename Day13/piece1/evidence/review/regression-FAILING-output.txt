@@ -1,0 +1,213 @@
+> Building...
+√ Building...
+Initial chunk files                | Names                           |  Raw size
+spec-app-quotes-quotes-explorer.js | spec-app-quotes-quotes-explorer |  54.57 kB | 
+chunk-CGZBV6BD.js                  | -                               |   4.07 kB | 
+styles.css                         | styles                          |   1.60 kB | 
+init-testbed.js                    | init-testbed                    |   1.21 kB | 
+vitest-mock-patch.js               | vitest-mock-patch               | 974 bytes | 
+
+                                   | Initial total                   |  62.43 kB
+
+Application bundle generation complete. [1.985 seconds] - 2026-12-21T03:23:32.011Z
+
+
+ RUN  v4.1.12 <repo>/Day13/piece1/quotes-ui
+
+ ❯ |quotes-ui| src/app/quotes/quotes-explorer.spec.ts (31 tests | 9 failed) 747ms
+     × hint_WhileLoading_IsHidden 18ms
+     × hint_AfterApiError_IsHidden 17ms
+     × hint_ZeroQuotesLoaded_IsHidden 11ms
+     × hint_OneQuoteLoaded_UsesActualCountAndSingularNoun 11ms
+     × hint_ThreeQuotesLoaded_UsesActualCountAndPluralNoun 11ms
+     × hint_FilterMatchesFewer_StillShowsLoadedCountNotMatchCount 28ms
+     × error_ServerError500_DoesNotClaimBackendIsNotResponding 13ms
+     × error_NetworkFailureStatusZero_SaysApiCannotBeReached 11ms
+     × error_ClientError404_ShowsGenericMessageWithoutBody 10ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "<temp> ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_WhileLoading_IsHidden
+AssertionError: expected 'success' to be 'loading' // Object.is equality
+
+Expected: "loading"
+Received: "success"
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:259:32
+    257|     const hintWhileLoading = hint();
+    258|     pendingRequest().flush([]); // flush first so a failing assertion …
+    259|     expect(component.status()).toBe('loading');
+       |                                ^
+    260|     expect(hintWhileLoading).toBeNull();
+    261|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_AfterApiError_IsHidden
+AssertionError: expected <p _ngcontent-a-c3442505152 …(1)></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  _ngcontent-a-c3442505152=""
+  class="hint"
+>
+  Searches only the 20 quotes loaded on this page.
+</p>
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:267:20
+    265|     await fixture.whenStable();
+    266|
+    267|     expect(hint()).toBeNull();
+       |                    ^
+    268|   });
+    269|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > hint_ZeroQuotesLoaded_IsHidden
+AssertionError: expected <p _ngcontent-a-c3442505152 …(1)></p> to be null
+
+- Expected:
+null
+
++ Received:
+<p
+  _ngcontent-a-c3442505152=""
+  class="hint"
+>
+  Searches only the 20 quotes loaded on this page.
+</p>
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:273:20
+    271|     await loadQuotes([]);
+    272|
+    273|     expect(hint()).toBeNull();
+       |                    ^
+    274|   });
+    275|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_OneQuoteLoaded_UsesActualCountAndSingularNoun
+AssertionError: expected 'Searches only the 20 quotes loaded on…' to be 'Searches only the 1 quote loaded on t…' // 
+Object.is equality
+
+Expected: "Searches only the 1 quote loaded on this page."
+Received: "Searches only the 20 quotes loaded on this page."
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:279:41
+    277|     await loadQuotes(makeQuotes(1));
+    278|
+    279|     expect(hint()?.textContent?.trim()).toBe('Searches only the 1 quot…
+       |                                         ^
+    280|   });
+    281|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_ThreeQuotesLoaded_UsesActualCountAndPluralNoun
+AssertionError: expected 'Searches only the 20 quotes loaded on…' to be 'Searches only the 3 quotes loaded on …' // 
+Object.is equality
+
+Expected: "Searches only the 3 quotes loaded on this page."
+Received: "Searches only the 20 quotes loaded on this page."
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:285:41
+    283|     await loadQuotes(makeQuotes(3));
+    284|
+    285|     expect(hint()?.textContent?.trim()).toBe('Searches only the 3 quot…
+       |                                         ^
+    286|   });
+    287|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+hint_FilterMatchesFewer_StillShowsLoadedCountNotMatchCount
+AssertionError: expected 'Searches only the 20 quotes loaded on…' to be 'Searches only the 3 quotes loaded on …' // 
+Object.is equality
+
+Expected: "Searches only the 3 quotes loaded on this page."
+Received: "Searches only the 20 quotes loaded on this page."
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:299:41
+    297|
+    298|     expect(component.filteredQuotes().length).toBe(1);
+    299|     expect(hint()?.textContent?.trim()).toBe('Searches only the 3 quot…
+       |                                         ^
+    300|     expect(el().querySelector('.count')?.textContent).toContain('1 of …
+    301|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_ServerError500_DoesNotClaimBackendIsNotResponding
+AssertionError: expected '!Couldn\'t load quotesThe Quotes API …' not to contain 'isn\'t responding'
+
+Expected: "isn't responding"
+Received: "!Couldn't load quotesThe Quotes API isn't responding. Make sure the backend is running, then try again.Try 
+again"
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:310:29
+    308|     await fixture.whenStable();
+    309|
+    310|     expect(errorText()).not.toContain("isn't responding");
+       |                             ^
+    311|     expect(errorText()).toContain('problem');
+    312|     expect(errorText()).not.toContain('secret stack trace');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 22 passed (31)
+   Start at  08:53:32
+   Duration  2.89s (transform 117ms, setup 497ms, import 106ms, tests 747ms, environment 1.30s)
+
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_NetworkFailureStatusZero_SaysApiCannotBeReached
+AssertionError: expected '!Couldn\'t load quotesThe Quotes API …' to contain 'Can\'t reach the Quotes API'
+
+Expected: "Can't reach the Quotes API"
+Received: "!Couldn't load quotesThe Quotes API isn't responding. Make sure the backend is running, then try again.Try 
+again"
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:319:25
+    317|     await fixture.whenStable();
+    318|
+    319|     expect(errorText()).toContain("Can't reach the Quotes API");
+       |                         ^
+    320|   });
+    321|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  |quotes-ui| src/app/quotes/quotes-explorer.spec.ts > QuotesExplorer > 
+error_ClientError404_ShowsGenericMessageWithoutBody
+AssertionError: expected '!Couldn\'t load quotesThe Quotes API …' not to contain 'isn\'t responding'
+
+Expected: "isn't responding"
+Received: "!Couldn't load quotesThe Quotes API isn't responding. Make sure the backend is running, then try again.Try 
+again"
+
+ ❯ src/app/quotes/quotes-explorer.spec.ts:326:29
+    324|     await fixture.whenStable();
+    325|
+    326|     expect(errorText()).not.toContain("isn't responding");
+       |                             ^
+    327|     expect(errorText()).not.toContain('secret');
+    328|     expect(errorText()).toContain('404');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+

@@ -1,0 +1,21 @@
+Git / CI / hygiene audit (LOCAL, 2026-12-21, final run). Read-only checks; nothing committed or pushed.
+
+Branch   : day13-piece1-angular-signals
+Remote   : origin https://github.com/thinkbridge-rnd/thinkschool-Kavin.git (fetch + push)
+After `git fetch origin`: HEAD == origin/main == merge-base == 8f7a412 (0 ahead / 0 behind).
+Tracked changes: none. Untracked (not ignored): 82 files = Day13/piece1/ (81) + .github/workflows/day13-angular.yml (1).
+
+CI: ci.yml and day1-piece5.yml are .NET only and were not modified.
+    day13-angular.yml (new) runs npm ci, production build and ng test --watch=false for quotes-ui.
+    It has NOT run on GitHub yet; YAML parse check only (no actionlint available).
+
+Ignored/not present in the 82 files: node_modules, dist, .angular/cache, .vscode, *.db, .env, mcp.json, logs.
+Secrets scan (JWT-shaped strings, bearer tokens, key/secret/password assignments): no matches.
+Personal info: AGENT-BRIEF.md line 12 (verbatim brief path); manual screenshots show desktop details (see VERIFICATION.md section 9).
+Line endings: core.autocrlf=true (CRLF in working tree, normalised on commit). Trailing whitespace only in captured tool output and diff context.
+Dependencies: package.json and package-lock.json unchanged.
+
+Pre-commit `git diff --cached --check` (final): 82 files staged. Source files had one extra blank line at EOF; fixed.
+Remaining warnings come only from captured tool output and the original diff (trailing spaces/blank line at EOF in
+evidence/*.txt, evidence/review/*, evidence/review/before/*, before-after.diff). They are kept unchanged on purpose so
+the evidence matches the original runs.
