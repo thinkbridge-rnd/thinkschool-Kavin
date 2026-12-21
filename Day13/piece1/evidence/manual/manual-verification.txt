@@ -1,0 +1,56 @@
+USER-SUPPLIED MANUAL VERIFICATION (performed personally by Kavin, 2026-12-21)
+Recorded as reported. Claude did not perform, observe or re-run these checks in a browser.
+Screenshots referenced below exist in this folder (the user's own captures; cropped for privacy, see VERIFICATION.md section 9).
+
+Environment
+  Frontend (Angular dev server, temporary proxy): http://localhost:4201
+  Isolated populated backend (real QuotesApi, disposable SQLite DB): http://localhost:5181
+  Original local backend: http://localhost:5171 (left untouched)
+
+1. Original real API (PowerShell)  [04-api-empty-response.png]
+   GET http://localhost:5171/api/quotes?page=1&size=20
+   StatusCode: 200
+   Content: []
+
+2. Populated isolated real API
+   Backend localhost:5181, frontend localhost:4201
+   GET /api/quotes?page=1&size=20 returned 12 records containing id, author and text.
+
+3. DOM verification  [05-dom-verification.png]
+   document.querySelectorAll('article').length
+   Result: 12
+
+4. API integrity verification
+   Total quotes: 12
+   Unique IDs: 12
+
+5. Author and quote content mapping  [06-author-mapping.png]
+   API records: 12
+   Rendered cards: 12
+   Correct mappings: 12
+   Incorrect mappings: 0
+   Each API author and text pair was found together in a rendered article.
+
+6. Search verification  [01-homepage.png, 02-author-search.png, 03-no-results.png]
+   Empty search : 12 loaded quotes. Browser title: Quotes Explorer (12).
+   Search "priya": 3 of 12 loaded quotes match. All three matching authors were Priya Raman.
+                   Browser title: Quotes Explorer (3).
+   Search "Zzz"  : 0 of 12 loaded quotes match. "No matching quotes" message displayed.
+                   Browser title: Quotes Explorer (0).
+   The original loaded count remained 12 while filtering.
+
+7. Network performance verification  [07-network-verification.png]
+   A fresh measurement window was started with window.testStart = performance.now().
+   Resource entries were filtered with:
+     entry.name.includes('/api/quotes') && entry.startTime >= window.testStart
+   Console output: API calls during filtering: 0
+                   PASS: Filtering performed without API calls
+   After clicking the application refresh button once:
+                   Total API calls since test started: 1
+   Method correction: an earlier measurement counted all /api/quotes resource entries since page load,
+   which included four historical requests. The corrected method counts only entries that start after
+   a fresh performance.now() marker, so earlier requests are excluded.
+   (The screenshot shows the refresh measured with a second marker, window.refreshStart; the table
+   reads Search and filtering: expected 0 / actual 0 / PASS; Manual refresh: expected 1 / actual 1 / PASS.)
+
+Not recorded here: exact timestamps beyond those visible in the screenshots, any other browser actions.

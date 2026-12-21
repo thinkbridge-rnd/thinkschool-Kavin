@@ -1,0 +1,132 @@
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="Quotes home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="9" fill="currentColor" />
+        <path
+          class="logo-mark"
+          d="M9.5 21.5v-4.2c0-3.1 1.6-5.2 4.5-5.8l.6 1.6c-1.6.5-2.4 1.5-2.5 2.9h2.4v5.5H9.5Zm8.5 0v-4.2c0-3.1 1.6-5.2 4.5-5.8l.6 1.6c-1.6.5-2.4 1.5-2.5 2.9h2.4v5.5H18Z"
+        />
+      </svg>
+      <span>Quotes</span>
+    </a>
+    <button
+      type="button"
+      class="icon-btn"
+      aria-label="Refresh quotes"
+      [class.spinning]="status() === 'loading'"
+      [disabled]="status() === 'loading'"
+      (click)="reload()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="hero-mark" aria-hidden="true">&ldquo;</span>
+  <div class="hero-inner">
+    <h1>Words worth keeping.</h1>
+    <p class="lead">A calm place to browse quotes and the people behind them.</p>
+
+    <form class="search" role="search" (submit)="$event.preventDefault()">
+      <label class="sr-only" for="search">Search quotes or authors</label>
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input
+        id="search"
+        type="search"
+        placeholder="Search quotes or authors..."
+        autocomplete="off"
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+      />
+      @if (searchTerm()) {
+        <button type="button" class="clear-btn" aria-label="Clear search" (click)="clearSearch()">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      }
+    </form>
+    <p class="hint">Searches only the {{ pageSize }} quotes loaded on this page.</p>
+  </div>
+</section>
+
+<main class="content" [attr.aria-busy]="status() === 'loading'">
+  @switch (status()) {
+    @case ('loading') {
+      <div role="status">
+        <span class="sr-only">Loading quotes…</span>
+        <ul class="grid" aria-hidden="true">
+          @for (n of skeletons; track n) {
+            <li class="card skeleton">
+              <span class="bar"></span>
+              <span class="bar"></span>
+              <span class="bar short"></span>
+              <span class="bar author-bar"></span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    @case ('error') {
+      <div class="state" role="alert">
+        <span class="state-icon" aria-hidden="true">!</span>
+        <h2>Couldn't load quotes</h2>
+        <p>The Quotes API isn't responding. Make sure the backend is running, then try again.</p>
+        <button type="button" class="btn" (click)="reload()">Try again</button>
+      </div>
+    }
+    @case ('success') {
+      @if (quotes().length === 0) {
+        <div class="state">
+          <span class="state-icon quote" aria-hidden="true">&ldquo;</span>
+          <h2>No quotes yet</h2>
+          <p>The API returned no quotes for this page. Check back once some have been added.</p>
+        </div>
+      } @else {
+        <p class="count" aria-live="polite">
+          @if (searchTerm().trim()) {
+            {{ filteredQuotes().length }} of {{ quotes().length }} loaded
+            {{ quotes().length === 1 ? 'quote' : 'quotes' }} match
+          } @else {
+            Showing {{ filteredQuotes().length }} of {{ quotes().length }} loaded
+            {{ quotes().length === 1 ? 'quote' : 'quotes' }}
+          }
+        </p>
+        @if (filteredQuotes().length === 0) {
+          <div class="state">
+            <span class="state-icon quote" aria-hidden="true">&ldquo;</span>
+            <h2>No matching quotes</h2>
+            <p>Nothing on this page matches &ldquo;{{ searchTerm().trim() }}&rdquo;. Try a different word or author.</p>
+            <button type="button" class="btn btn-quiet" (click)="clearSearch()">Clear search</button>
+          </div>
+        } @else {
+          <ul class="grid" [class.intro]="!introDone()" (animationend)="onIntroEnd($event)">
+            @for (quote of filteredQuotes(); track quote.id; let i = $index) {
+              <li class="card" [style.--i]="i < 9 ? i : 9">
+                <article>
+                  <span class="card-mark" aria-hidden="true">&ldquo;</span>
+                  <blockquote>{{ quote.text }}</blockquote>
+                  <p class="author">{{ quote.author }}</p>
+                </article>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  }
+</main>

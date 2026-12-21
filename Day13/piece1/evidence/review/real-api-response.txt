@@ -1,0 +1,9 @@
+GET http://localhost:5181/api/quotes?page=1&size=20 (disposable DB, real API, seeded via authenticated POST /api/quotes)
+Status: 200
+Content-Type: application/json; charset=utf-8
+Count: 7
+Fields on first item: id, author, text
+Raw body (bare JSON array, no envelope):
+[{"id":1,"author":"Mira Okafor","text":"A calm mind notices what a busy one walks past."},{"id":2,"author":"Jonas Lindqvist","text":"Write the first draft for yourself, the second for your reader, and the third for the truth."},{"id":3,"author":"Priya Raman","text":"Good software is mostly the quiet kindness of a future maintainer."},{"id":4,"author":"Tomas Herrera","text":"Measure twice, cut once, and then take a moment to enjoy the straight line."},{"id":5,"author":"Amara Nwosu-Castellanos","text":"Patience is not waiting around. It is the steady work you keep doing while the answer is still forming, and that long sentence is here to prove cards cope with length."},{"id":6,"author":"Leila Haddad","text":"Small habits, repeated gently, build the largest changes."},{"id":7,"author":"Ben Whitaker","text":"Ask the simple question first. It is rarely as simple as it sounds."}]
+
+Sanitized: no tokens or credentials appear here. They were generated randomly in memory by seed-real-api.ps1 and never printed or saved.

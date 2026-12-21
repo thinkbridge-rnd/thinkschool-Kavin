@@ -1,0 +1,6 @@
+GET http://localhost:5171/api/quotes?page=1&size=20
+Status: 200
+Content-Type: application/json; charset=utf-8
+Body: []
+
+Note: local dev DB is freshly created (empty); no auth header sent (endpoint is anonymous). Field shape (id:int, author:string, text:string) comes from QuotesApi/Models/QuoteResponse.cs; the live body is an empty array so fields could not be observed on the wire.
