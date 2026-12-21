@@ -1,0 +1,245 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgb(0 61 48 / 28%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade var(--dur-fade) var(--ease) both;
+}
+
+.panel {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--white-soft);
+  border-left: 1px solid var(--border);
+  box-shadow: -16px 0 48px rgb(16 45 37 / 16%);
+  overflow-y: auto;
+  animation: slide-in 280ms var(--ease) both;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.panel-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--mint);
+  color: var(--emerald-deep);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease);
+}
+
+.panel-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.panel-refresh[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.panel-refresh.spinning svg {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.panel-close:active,
+.btn:active {
+  transform: scale(0.97);
+}
+
+.panel-close:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid var(--emerald);
+  outline-offset: 2px;
+}
+
+.panel-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn {
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--emerald);
+  color: var(--white);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.btn:hover {
+  background: var(--emerald-deep);
+}
+
+.bar {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--mint) 25%, #f4fbf8 50%, var(--mint) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.bar.short {
+  width: 60%;
+}
+
+.bar.author-bar {
+  width: 35%;
+  margin-top: var(--space-3);
+  height: 12px;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.panel-body {
+  padding: var(--space-6) var(--space-5);
+}
+
+.detail {
+  position: relative;
+}
+
+.detail-mark {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 4.5rem;
+  line-height: 0.8;
+  color: var(--tangerine);
+  user-select: none;
+}
+
+.detail-text {
+  margin: var(--space-3) 0 var(--space-5);
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.detail-author {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-weight: 650;
+}
+
+.detail-id {
+  display: inline-block;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--mint);
+  color: var(--emerald-deep);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.skeleton-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.state-inline h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.2rem;
+}
+
+.state-inline p {
+  margin: 0 0 var(--space-4);
+  color: var(--text-muted);
+}
+
+/* Desktop: the panel is non-modal so another card can be picked while it is open; the backdrop
+   stays visible but lets clicks through. Mobile: it is a full-width sheet and the backdrop closes it. */
+@media (min-width: 900px) {
+  .backdrop {
+    pointer-events: none;
+    background: rgb(0 61 48 / 10%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .panel {
+    top: auto;
+    max-height: 88vh;
+    width: 100%;
+    border-left: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    animation-name: slide-up;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

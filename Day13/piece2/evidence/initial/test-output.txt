@@ -1,0 +1,24 @@
+❯ Building...
+✔ Building...
+Initial chunk files                | Names                           |  Raw size
+chunk-RDMKNQ6I.js                  | -                               |  63.50 kB | 
+spec-app-quotes-quotes-explorer.js | spec-app-quotes-quotes-explorer |  12.91 kB | 
+spec-app-quotes-quotes-detail.js   | spec-app-quotes-quotes-detail   |  11.74 kB | 
+chunk-SHTMZ5XJ.js                  | -                               |   4.57 kB | 
+styles.css                         | styles                          |   1.60 kB | 
+init-testbed.js                    | init-testbed                    |   1.21 kB | 
+vitest-mock-patch.js               | vitest-mock-patch               | 974 bytes | 
+
+                                   | Initial total                   |  96.52 kB
+
+Application bundle generation complete. [1.700 seconds] - 2026-12-21T06:15:44.141Z
+
+
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day13/Day13/piece1/quotes-ui
+
+
+ Test Files  2 passed (2)
+      Tests  60 passed (60)
+   Start at  11:45:44
+   Duration  2.75s (transform 187ms, setup 839ms, import 192ms, tests 1.75s, environment 2.08s)
+

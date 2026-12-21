@@ -1,0 +1,91 @@
+❯ Building...
+✔ Building...
+Initial chunk files                | Names                           |  Raw size
+chunk-RICAKRHP.js                  | -                               |  73.61 kB | 
+spec-app-quotes-quotes-detail.js   | spec-app-quotes-quotes-detail   |  19.09 kB | 
+spec-app-quotes-quotes-explorer.js | spec-app-quotes-quotes-explorer |  12.91 kB | 
+chunk-RSTWSNOR.js                  | -                               |   4.75 kB | 
+styles.css                         | styles                          |   1.60 kB | 
+init-testbed.js                    | init-testbed                    |   1.21 kB | 
+vitest-mock-patch.js               | vitest-mock-patch               | 974 bytes | 
+
+                                   | Initial total                   | 114.16 kB
+
+Application bundle generation complete. [1.680 seconds] - 2026-12-21T09:19:47.488Z
+
+
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day13/Day13/piece1/quotes-ui
+
+ ❯  quotes-ui  src/app/quotes/quotes-detail.spec.ts (45 tests | 8 failed) 1648ms
+     × panelRefresh_RepeatedClicks_SendOnlyOneListAndOneDetailRequest 64ms
+     × panelRefresh_AfterCompletion_AllowsAnotherRefresh 1ms
+     × panelRefresh_KeyboardFocusedButton_ActivatesAndKeepsFocus 0ms
+     × list_FailureThenRetry_RecoversWithQuotes 0ms
+     × cardButton_Activation_IsANativeButtonThatOpensTheQuote 0ms
+     × escape_WhilePanelOpen_ClosesPanel 0ms
+     × panelOpen_Opening_MovesFocusIntoPanel 0ms
+     × closeDetail_AfterOpeningFromCard_RestoresFocusToThatCard 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > panelRefresh_RepeatedClicks_SendOnlyOneListAndOneDetailRequest
+Error: Expected one matching request for criteria "Match by function: ", found 3 requests.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:101:12
+ ❯ listReq src/app/quotes/quotes-detail.spec.ts:274:43
+    272|
+    273|   // ---- Revalidation on explicit list refresh (review correction) --…
+    274|   const listReq = (): TestRequest => http.expectOne((r) => r.url === '…
+       |                                           ^
+    275|   async function openQuote(index: number): Promise<void> {
+    276|     await click(index);
+ ❯ src/app/quotes/quotes-detail.spec.ts:511:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > panelRefresh_RepeatedClicks_SendOnlyOneListAndOneDetailRequest
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > panelRefresh_AfterCompletion_AllowsAnotherRefresh
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > panelRefresh_KeyboardFocusedButton_ActivatesAndKeepsFocus
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > list_FailureThenRetry_RecoversWithQuotes
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > cardButton_Activation_IsANativeButtonThatOpensTheQuote
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > escape_WhilePanelOpen_ClosesPanel
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > panelOpen_Opening_MovesFocusIntoPanel
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > closeDetail_AfterOpeningFromCard_RestoresFocusToThatCard
+Error: Expected no open requests, found 3: GET /api/quotes/1, GET /api/quotes/1, GET /api/quotes/1
+ ❯ HttpClientTestingBackend.verify ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:147:12
+ ❯ src/app/quotes/quotes-detail.spec.ts:60:24
+     58|     await fixture.whenStable();
+     59|   });
+     60|   afterEach(() => http.verify());
+       |                        ^
+     61|
+     62|   const el = (): HTMLElement => fixture.nativeElement;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > panelRefresh_AfterCompletion_AllowsAnotherRefresh
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > panelRefresh_KeyboardFocusedButton_ActivatesAndKeepsFocus
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > list_FailureThenRetry_RecoversWithQuotes
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > cardButton_Activation_IsANativeButtonThatOpensTheQuote
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > escape_WhilePanelOpen_ClosesPanel
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > panelOpen_Opening_MovesFocusIntoPanel
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > closeDetail_AfterOpeningFromCard_RestoresFocusToThatCard
+Error: Cannot configure the test module when the test module has already been instantiated. Make sure you are not using `inject` before `TestBed.configureTestingModule`.
+ ❯ TestBedImpl.assertNotInstantiated ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:736:12
+ ❯ assertNotInstantiated ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:562:9
+ ❯ configureTestingModule ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:319:32
+ ❯ src/app/quotes/quotes-detail.spec.ts:51:13
+     49|
+     50|   beforeEach(async () => {
+     51|     TestBed.configureTestingModule({
+       |             ^
+     52|       providers: [provideZonelessChangeDetection(), provideHttpClient(…
+     53|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  8 failed | 71 passed (79)
+   Start at  14:49:47
+   Duration  3.61s (transform 212ms, setup 838ms, import 222ms, tests 2.37s, environment 2.10s)
+

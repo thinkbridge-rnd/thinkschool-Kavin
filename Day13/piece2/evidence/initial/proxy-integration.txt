@@ -1,0 +1,12 @@
+=== GET http://localhost:4299/api/quotes?page=1&size=20 (via Angular proxy)
+[{"id":1,"author":"Mira Okafor","text":"Notice more."},{"id":2,"author":"Mira Okafor","text":"A calm mind notices what a busy one walks past."},{"id":3,"author":"Jonas Lindqvist","text":"Write the first draft for yourself, the second for your reader, and the third for the truth."},{"id":4,"author":"
+HTTP 200
+=== GET http://localhost:4299/api/quotes/7 (via Angular proxy)
+{"id":7,"author":"Tomas Herrera","text":"Measure twice, cut once, and then take a moment to enjoy the straight line."}
+HTTP 200
+=== GET http://localhost:4299/api/quotes/999999 (via Angular proxy)
+
+HTTP 404
+=== GET http://localhost:4299/api/quotes?page=99&size=20 (via Angular proxy)
+[]
+HTTP 200

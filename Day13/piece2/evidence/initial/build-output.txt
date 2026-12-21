@@ -1,0 +1,15 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-MOUXPFCD.js    | main          | 174.03 kB |                49.59 kB
+styles-EHKKSXIP.css | styles        |   1.30 kB |               582 bytes
+
+                    | Initial total | 175.34 kB |                50.17 kB
+
+Application bundle generation complete. [2.057 seconds] - 2026-12-21T06:15:15.881Z
+
+▲ [WARNING] src/app/quotes/quotes-explorer.css exceeded maximum budget. Budget 7.00 kB was not met by 2.09 kB with a total of 9.09 kB.
+
+
+Output location: C:\Users\Kavin\thinkschool-Kavin-day13\Day13\piece1\quotes-ui\dist\quotes-ui
+

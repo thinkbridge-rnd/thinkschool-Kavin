@@ -1,0 +1,12 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-P7QJEIGO.js    | main          | 181.85 kB |                51.39 kB
+styles-EHKKSXIP.css | styles        |   1.30 kB |               582 bytes
+
+                    | Initial total | 183.16 kB |                51.98 kB
+
+Application bundle generation complete. [2.387 seconds] - 2026-12-21T09:39:45.501Z
+
+Output location: C:\Users\Kavin\thinkschool-Kavin-day13\Day13\piece1\quotes-ui\dist\quotes-ui
+

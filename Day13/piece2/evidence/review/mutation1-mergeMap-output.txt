@@ -1,0 +1,154 @@
+❯ Building...
+✔ Building...
+Initial chunk files                | Names                           |  Raw size
+chunk-QW2G4FBK.js                  | -                               |  69.60 kB | 
+spec-app-quotes-quotes-detail.js   | spec-app-quotes-quotes-detail   |  14.69 kB | 
+spec-app-quotes-quotes-explorer.js | spec-app-quotes-quotes-explorer |  12.91 kB | 
+chunk-RSTWSNOR.js                  | -                               |   4.75 kB | 
+styles.css                         | styles                          |   1.60 kB | 
+init-testbed.js                    | init-testbed                    |   1.21 kB | 
+vitest-mock-patch.js               | vitest-mock-patch               | 974 bytes | 
+
+                                   | Initial total                   | 105.75 kB
+
+Application bundle generation complete. [1.801 seconds] - 2026-12-21T07:36:27.842Z
+
+
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day13/Day13/piece1/quotes-ui
+
+ ❯  quotes-ui  src/app/quotes/quotes-detail.spec.ts (34 tests | 6 failed) 1294ms
+     × select_AThenBQuickly_CancelsARequestAndShowsB 45ms
+     × detailStream_AResponseArrivesAfterB_LatestSelectionWins 62ms
+     × detailStream_StaleErrorAfterNewerSuccess_DoesNotReplaceState 45ms
+     × closeDetail_WhileRequestPending_CancelsRequestAndStaysClosed 29ms
+     × reload_ClosedDuringRevalidation_KeepsPanelClosedAndCancels 47ms
+     × reload_NewerSelectionDuringRevalidation_NewerWins 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > select_AThenBQuickly_CancelsARequestAndShowsB
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/quotes/quotes-detail.spec.ts:189:25
+    187|     const b = detailReq(2);
+    188|
+    189|     expect(a.cancelled).toBe(true);
+       |                         ^
+    190|     expect(b.cancelled).toBe(false);
+    191|     b.flush(QUOTES[1]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > detailStream_AResponseArrivesAfterB_LatestSelectionWins
+AssertionError: expected { kind: 'success', …(1) } to deeply equal { kind: 'success', …(1) }
+
+- Expected
++ Received
+
+  {
+    "kind": "success",
+    "quote": {
+-     "author": "Grace Hopper",
+-     "id": 2,
+-     "text": "The most dangerous phrase is: we have always done it this way.",
++     "author": "Ada Lovelace",
++     "id": 1,
++     "text": "That brain of mine is something more than merely mortal.",
+    },
+  }
+
+ ❯ src/app/quotes/quotes-detail.spec.ts:222:32
+    220|     await fixture.whenStable();
+    221|
+    222|     expect(component.detail()).toEqual({ kind: 'success', quote: QUOTE…
+       |                                ^
+    223|   });
+    224|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > detailStream_StaleErrorAfterNewerSuccess_DoesNotReplaceState
+AssertionError: expected 'error' to be 'success' // Object.is equality
+
+Expected: "success"
+Received: "error"
+
+ ❯ src/app/quotes/quotes-detail.spec.ts:237:37
+    235|     await fixture.whenStable();
+    236|
+    237|     expect(component.detail().kind).toBe('success');
+       |                                     ^
+    238|   });
+    239|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > closeDetail_WhileRequestPending_CancelsRequestAndStaysClosed
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/quotes/quotes-detail.spec.ts:247:27
+    245|     await fixture.whenStable();
+    246|
+    247|     expect(req.cancelled).toBe(true);
+       |                           ^
+    248|     expect(component.detail()).toEqual({ kind: 'idle' });
+    249|     expect(panel()).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_ClosedDuringRevalidation_KeepsPanelClosedAndCancels
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/quotes/quotes-detail.spec.ts:336:27
+    334|     await fixture.whenStable();
+    335|
+    336|     expect(req.cancelled).toBe(true);
+       |                           ^
+    337|     expect(panel()).toBeNull();
+    338|     expect(component.detail()).toEqual({ kind: 'idle' });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_NewerSelectionDuringRevalidation_NewerWins
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/quotes/quotes-detail.spec.ts:351:36
+    349|     await fixture.whenStable();
+    350|
+    351|     expect(revalidation.cancelled).toBe(true);
+       |                                    ^
+    352|     expect(component.detail()).toEqual({ kind: 'success', quote: QUOTE…
+    353|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  6 failed | 62 passed (68)
+   Start at  13:06:28
+   Duration  3.19s (transform 199ms, setup 900ms, import 215ms, tests 2.11s, environment 2.27s)
+
