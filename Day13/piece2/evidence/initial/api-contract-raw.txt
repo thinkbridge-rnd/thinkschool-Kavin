@@ -1,0 +1,24 @@
+=== GET /api/quotes?page=1&size=20
+[{"id":1,"author":"Mira Okafor","text":"Notice more."},{"id":2,"author":"Mira Okafor","text":"A calm mind notices what a busy one walks past."},{"id":3,"author":"Jonas Lindqvist","text":"Write the first draft for yourself, the second for your reader, and the third for the truth."},{"id":4,"author":"Priya Raman","text":"Good software is mostly the quiet kindness of a future maintainer."},{"id":5,"a
+HTTP 200
+=== GET /api/quotes/1
+{"id":1,"author":"Mira Okafor","text":"Notice more."}
+HTTP 200
+=== GET /api/quotes/999999
+
+HTTP 404
+=== GET /api/quotes?page=2&size=5
+[{"id":6,"author":"Priya Raman","text":"Every system you build will be read far more often than it is written, so write for the tired person who opens it at two in the morning, trying to understand why something that worked yesterday has stopped working today."},{"id":7,"author":"Tomas Herrera","text":"Measure twice, cut once, and then take a moment to enjoy the straight line."},{"id":8,"author":"
+HTTP 200
+=== GET /api/quotes?page=99&size=20
+[]
+HTTP 200
+=== GET /api/quotes?page=0&size=20
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"pagination":["Invalid page or size. Size must be between 1 and 100."]},"traceId":"00-86d2f20343e2085ee04233cacc934534-3592512cb304b683-01"}
+HTTP 400
+=== GET /api/quotes?page=1&size=101
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"pagination":["Invalid page or size. Size must be between 1 and 100."]},"traceId":"00-ae85a7926a89b4728ec7e7f1a4a09f09-52d1b2729b5ee634-01"}
+HTTP 400
+=== GET /api/quotes/abc
+
+HTTP 404

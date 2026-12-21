@@ -42,7 +42,13 @@
       <label class="sr-only" for="search">Search quotes or authors</label>
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
-        <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <path
+          d="m16 16 4 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
       </svg>
       <input
         id="search"
@@ -55,14 +61,21 @@
       @if (searchTerm()) {
         <button type="button" class="clear-btn" aria-label="Clear search" (click)="clearSearch()">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path
+              d="m7 7 10 10M17 7 7 17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
           </svg>
         </button>
       }
     </form>
     @if (status() === 'success' && quotes().length > 0) {
       <p class="hint">
-        Searches only the {{ quotes().length }} {{ quotes().length === 1 ? 'quote' : 'quotes' }} loaded on this page.
+        Searches only the {{ quotes().length }}
+        {{ quotes().length === 1 ? 'quote' : 'quotes' }} loaded on this page.
       </p>
     }
   </div>
@@ -114,18 +127,35 @@
           <div class="state">
             <span class="state-icon quote" aria-hidden="true">&ldquo;</span>
             <h2>No matching quotes</h2>
-            <p>Nothing on this page matches &ldquo;{{ searchTerm().trim() }}&rdquo;. Try a different word or author.</p>
-            <button type="button" class="btn btn-quiet" (click)="clearSearch()">Clear search</button>
+            <p>
+              Nothing on this page matches &ldquo;{{ searchTerm().trim() }}&rdquo;. Try a different
+              word or author.
+            </p>
+            <button type="button" class="btn btn-quiet" (click)="clearSearch()">
+              Clear search
+            </button>
           </div>
         } @else {
           <ul class="grid" [class.intro]="!introDone()" (animationend)="onIntroEnd($event)">
             @for (quote of filteredQuotes(); track quote.id; let i = $index) {
-              <li class="card" [style.--i]="i < 9 ? i : 9">
+              <li
+                class="card"
+                [class.selected]="quote.id === selectedId()"
+                [style.--i]="i < 9 ? i : 9"
+              >
                 <article>
                   <span class="card-mark" aria-hidden="true">&ldquo;</span>
                   <blockquote>{{ quote.text }}</blockquote>
                   <p class="author">{{ quote.author }}</p>
                 </article>
+                <button
+                  type="button"
+                  class="card-hit"
+                  aria-haspopup="dialog"
+                  [attr.aria-expanded]="quote.id === selectedId()"
+                  [attr.aria-label]="'Open quote by ' + quote.author"
+                  (click)="onCardClick(quote.id, $event)"
+                ></button>
               </li>
             }
           </ul>
@@ -134,3 +164,13 @@
     }
   }
 </main>
+
+@if (panelOpen()) {
+  <app-quote-detail-panel
+    [state]="detail()"
+    [refreshing]="refreshBusy()"
+    (closed)="closeDetail()"
+    (retry)="retryDetail()"
+    (refresh)="refreshFromPanel()"
+  />
+}

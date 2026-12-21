@@ -1,0 +1,133 @@
+❯ Building...
+✔ Building...
+Initial chunk files                | Names                           |  Raw size
+chunk-OKNRXLWY.js                  | -                               |  63.50 kB | 
+spec-app-quotes-quotes-detail.js   | spec-app-quotes-quotes-detail   |  14.69 kB | 
+spec-app-quotes-quotes-explorer.js | spec-app-quotes-quotes-explorer |  12.91 kB | 
+chunk-RSTWSNOR.js                  | -                               |   4.75 kB | 
+styles.css                         | styles                          |   1.60 kB | 
+init-testbed.js                    | init-testbed                    |   1.21 kB | 
+vitest-mock-patch.js               | vitest-mock-patch               | 974 bytes | 
+
+                                   | Initial total                   |  99.65 kB
+
+Application bundle generation complete. [1.991 seconds] - 2026-12-21T07:34:06.447Z
+
+
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day13/Day13/piece1/quotes-ui
+
+ ❯  quotes-ui  src/app/quotes/quotes-detail.spec.ts (34 tests | 7 failed) 1403ms
+     × reload_DetailOpen_RevalidatesSelectedQuoteWithGetById 37ms
+     × reload_RevalidationSucceeds_UpdatesDisplayedData 42ms
+     × reload_SelectedQuoteDeletedExternally_ShowsNotFound 41ms
+     × reload_SelectedQuoteMissingFromListButDetailExists_KeepsPanel 37ms
+     × reload_ClosedDuringRevalidation_KeepsPanelClosedAndCancels 48ms
+     × reload_NewerSelectionDuringRevalidation_NewerWins 32ms
+     × reload_ListFailsWhileDetailOpen_KeepsDetailAndShowsListError 49ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_DetailOpen_RevalidatesSelectedQuoteWithGetById
+Error: Expected one matching request for criteria "Match URL: /api/quotes/1", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ detailReq src/app/quotes/quotes-detail.spec.ts:63:55
+     61|
+     62|   const el = (): HTMLElement => fixture.nativeElement;
+     63|   const detailReq = (id: number): TestRequest => http.expectOne(`/api/…
+       |                                                       ^
+     64|   const panel = (): HTMLElement | null => el().querySelector('.panel');
+     65|   const cardButton = (index: number): HTMLButtonElement =>
+ ❯ src/app/quotes/quotes-detail.spec.ts:286:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_RevalidationSucceeds_UpdatesDisplayedData
+Error: Expected one matching request for criteria "Match URL: /api/quotes/1", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ detailReq src/app/quotes/quotes-detail.spec.ts:63:55
+     61|
+     62|   const el = (): HTMLElement => fixture.nativeElement;
+     63|   const detailReq = (id: number): TestRequest => http.expectOne(`/api/…
+       |                                                       ^
+     64|   const panel = (): HTMLElement | null => el().querySelector('.panel');
+     65|   const cardButton = (index: number): HTMLButtonElement =>
+ ❯ src/app/quotes/quotes-detail.spec.ts:297:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_SelectedQuoteDeletedExternally_ShowsNotFound
+Error: Expected one matching request for criteria "Match URL: /api/quotes/1", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ detailReq src/app/quotes/quotes-detail.spec.ts:63:55
+     61|
+     62|   const el = (): HTMLElement => fixture.nativeElement;
+     63|   const detailReq = (id: number): TestRequest => http.expectOne(`/api/…
+       |                                                       ^
+     64|   const panel = (): HTMLElement | null => el().querySelector('.panel');
+     65|   const cardButton = (index: number): HTMLButtonElement =>
+ ❯ src/app/quotes/quotes-detail.spec.ts:308:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_SelectedQuoteMissingFromListButDetailExists_KeepsPanel
+Error: Expected one matching request for criteria "Match URL: /api/quotes/1", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ detailReq src/app/quotes/quotes-detail.spec.ts:63:55
+     61|
+     62|   const el = (): HTMLElement => fixture.nativeElement;
+     63|   const detailReq = (id: number): TestRequest => http.expectOne(`/api/…
+       |                                                       ^
+     64|   const panel = (): HTMLElement | null => el().querySelector('.panel');
+     65|   const cardButton = (index: number): HTMLButtonElement =>
+ ❯ src/app/quotes/quotes-detail.spec.ts:321:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_ClosedDuringRevalidation_KeepsPanelClosedAndCancels
+Error: Expected one matching request for criteria "Match URL: /api/quotes/1", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ detailReq src/app/quotes/quotes-detail.spec.ts:63:55
+     61|
+     62|   const el = (): HTMLElement => fixture.nativeElement;
+     63|   const detailReq = (id: number): TestRequest => http.expectOne(`/api/…
+       |                                                       ^
+     64|   const panel = (): HTMLElement | null => el().querySelector('.panel');
+     65|   const cardButton = (index: number): HTMLButtonElement =>
+ ❯ src/app/quotes/quotes-detail.spec.ts:332:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_NewerSelectionDuringRevalidation_NewerWins
+Error: Expected one matching request for criteria "Match URL: /api/quotes/1", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ detailReq src/app/quotes/quotes-detail.spec.ts:63:55
+     61|
+     62|   const el = (): HTMLElement => fixture.nativeElement;
+     63|   const detailReq = (id: number): TestRequest => http.expectOne(`/api/…
+       |                                                       ^
+     64|   const panel = (): HTMLElement | null => el().querySelector('.panel');
+     65|   const cardButton = (index: number): HTMLButtonElement =>
+ ❯ src/app/quotes/quotes-detail.spec.ts:346:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-detail.spec.ts > QuotesExplorer detail panel > reload_ListFailsWhileDetailOpen_KeepsDetailAndShowsListError
+Error: Expected one matching request for criteria "Match URL: /api/quotes/1", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ detailReq src/app/quotes/quotes-detail.spec.ts:63:55
+     61|
+     62|   const el = (): HTMLElement => fixture.nativeElement;
+     63|   const detailReq = (id: number): TestRequest => http.expectOne(`/api/…
+       |                                                       ^
+     64|   const panel = (): HTMLElement | null => el().querySelector('.panel');
+     65|   const cardButton = (index: number): HTMLButtonElement =>
+ ❯ src/app/quotes/quotes-detail.spec.ts:372:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  7 failed | 61 passed (68)
+   Start at  13:04:06
+   Duration  3.88s (transform 202ms, setup 892ms, import 200ms, tests 2.14s, environment 3.43s)
+

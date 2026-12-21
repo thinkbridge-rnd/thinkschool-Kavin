@@ -1,0 +1,82 @@
+<div class="backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+<aside
+  #panel
+  class="panel"
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="panel-title"
+  tabindex="-1"
+  [attr.aria-busy]="state().kind === 'loading'"
+>
+  <header class="panel-head">
+    <h2 id="panel-title">Quote</h2>
+    <div class="panel-actions">
+      <button
+        type="button"
+        class="panel-close panel-refresh"
+        [class.spinning]="refreshing()"
+        [attr.aria-disabled]="refreshing()"
+        aria-label="Refresh quote"
+        (click)="refresh.emit()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="panel-close"
+        aria-label="Close quote details"
+        (click)="closed.emit()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="m7 7 10 10M17 7 7 17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </header>
+  @let s = state();
+  @switch (s.kind) {
+    @case ('loading') {
+      <div role="status" class="panel-body">
+        <span class="sr-only">Loading quote…</span>
+        <div class="skeleton-block" aria-hidden="true">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar short"></span>
+          <span class="bar author-bar"></span>
+        </div>
+      </div>
+    }
+    @case ('error') {
+      <div class="panel-body state-inline" role="alert">
+        <h3>{{ s.notFound ? 'Quote not found' : "Couldn't load this quote" }}</h3>
+        <p>{{ s.message }}</p>
+        @if (!s.notFound) {
+          <button type="button" class="btn" (click)="retry.emit()">Try again</button>
+        }
+      </div>
+    }
+    @case ('success') {
+      <article class="panel-body detail">
+        <span class="detail-mark" aria-hidden="true">&ldquo;</span>
+        <blockquote class="detail-text">{{ s.quote.text }}</blockquote>
+        <p class="detail-author">{{ s.quote.author }}</p>
+        <p class="detail-id">Quote #{{ s.quote.id }}</p>
+      </article>
+    }
+  }
+</aside>

@@ -430,6 +430,23 @@ blockquote {
   }
 }
 
+.card-hit {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.card-hit:focus-visible {
+  outline: 3px solid var(--emerald);
+}
+
+.card.selected {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 2px var(--emerald), var(--shadow-card-hover);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

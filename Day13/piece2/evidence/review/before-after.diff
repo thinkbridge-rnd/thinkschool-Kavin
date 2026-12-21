@@ -1,0 +1,291 @@
+--- initial/quotes-explorer.ts
++++ revised/quotes-explorer.ts
+@@ -1,19 +1,20 @@
+ import { HttpErrorResponse } from '@angular/common/http';
+-import { Component, DestroyRef, computed, effect, inject, signal, viewChild, ElementRef } from '@angular/core';
++import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import { Title } from '@angular/platform-browser';
+ import { EMPTY, Observable, Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
+-import { Quote, QuoteDetail } from './quote.model';
++import { DetailState, Quote } from './quote.model';
++import { QuoteDetailPanel } from './quote-detail-panel';
+ import { QuotesService } from './quotes.service';
+ 
+ export type LoadStatus = 'loading' | 'success' | 'error';
+ 
+-// Detail state is a discriminated union so a view can never show data and an error together.
+-export type DetailState =
+-  | { readonly kind: 'idle' }
+-  | { readonly kind: 'loading'; readonly id: number }
+-  | { readonly kind: 'success'; readonly quote: QuoteDetail }
+-  | { readonly kind: 'error'; readonly id: number; readonly message: string; readonly notFound: boolean };
++// showLoading is false for an in-place revalidation, so the panel keeps its content
++// instead of flashing a skeleton.
++interface DetailRequest {
++  readonly id: number;
++  readonly showLoading: boolean;
++}
+ 
+ const IDLE: DetailState = { kind: 'idle' };
+ 
+@@ -45,6 +46,7 @@
+ @Component({
+   selector: 'app-root',
+   host: { '(document:keydown.escape)': 'closeDetail()' },
++  imports: [QuoteDetailPanel],
+   templateUrl: './quotes-explorer.html',
+   styleUrl: './quotes-explorer.css',
+ })
+@@ -61,7 +63,9 @@
+ 
+   // Presentation only: the staggered entrance plays once, never again while searching.
+   // Already done for users who prefer reduced motion, so cards never wait for an animation event.
+-  readonly introDone = signal(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
++  readonly introDone = signal(
++    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
++  );
+ 
+   readonly filteredQuotes = computed(() => {
+     const term = this.searchTerm().trim().toLowerCase();
+@@ -78,8 +82,13 @@
+   readonly selectedId = signal<number | null>(null);
+   readonly detail = signal<DetailState>(IDLE);
+   readonly panelOpen = computed(() => this.selectedId() !== null);
+-
+-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
++  // True from the moment an in-place revalidation is sent until its response (or cancellation).
++  private readonly revalidating = signal(false);
++  // Drives the panel's refresh spinner and the guard against repeated clicks.
++  readonly refreshBusy = computed(
++    () => this.status() === 'loading' || this.detail().kind === 'loading' || this.revalidating(),
++  );
++
+   // The card that opened the panel, so focus can return to it on close.
+   private opener: HTMLElement | null = null;
+ 
+@@ -87,7 +96,7 @@
+   // the previous request, which cancels it at the HTTP layer, so only the latest selection can
+   // ever write detail state. Errors become state values inside the inner stream, so the outer
+   // stream survives a failure and later selections still work.
+-  private readonly select$ = new Subject<number | null>();
++  private readonly select$ = new Subject<DetailRequest | null>();
+ 
+   // Every load (initial, refresh, retry) goes through this subject. switchMap cancels the
+   // in-flight request, so a slow stale response can never overwrite a newer one.
+@@ -117,21 +126,27 @@
+ 
+     this.select$
+       .pipe(
+-        switchMap((id): Observable<DetailState> =>
+-          id === null
+-            ? of(IDLE)
+-            : this.quotesService.getQuoteById(id).pipe(
+-                map((quote): DetailState => ({ kind: 'success', quote })),
+-                catchError((error: unknown) => of<DetailState>({ kind: 'error', id, ...describeDetailError(error) })),
+-                startWith<DetailState>({ kind: 'loading', id }),
+-              ),
+-        ),
++        switchMap((request): Observable<DetailState> => {
++          if (request === null) {
++            return of(IDLE);
++          }
++          const { id, showLoading } = request;
++          const detail$ = this.quotesService.getQuoteById(id).pipe(
++            map((quote): DetailState => ({ kind: 'success', quote })),
++            catchError((error: unknown) =>
++              of<DetailState>({ kind: 'error', id, ...describeDetailError(error) }),
++            ),
++          );
++          return showLoading
++            ? detail$.pipe(startWith<DetailState>({ kind: 'loading', id }))
++            : detail$;
++        }),
+         takeUntilDestroyed(),
+       )
+-      .subscribe((state) => this.detail.set(state));
+-
+-    // Genuine DOM side effect: move focus into the panel when it opens.
+-    effect(() => this.panel()?.nativeElement.focus());
++      .subscribe((state) => {
++        this.revalidating.set(false);
++        this.detail.set(state);
++      });
+ 
+     // Side effect outside Angular's view: keep the browser tab title in sync.
+     const originalTitle = this.titleService.getTitle();
+@@ -182,9 +197,10 @@
+   }
+ 
+   private request(id: number): void {
++    this.revalidating.set(false); // a newer selection supersedes any revalidation
+     this.selectedId.set(id);
+     this.detail.set({ kind: 'loading', id });
+-    this.select$.next(id);
++    this.select$.next({ id, showLoading: true });
+   }
+ 
+   // Clears selection and detail state; the null emission also cancels any pending request.
+@@ -193,6 +209,7 @@
+       return;
+     }
+     this.selectedId.set(null);
++    this.revalidating.set(false);
+     this.detail.set(IDLE);
+     this.select$.next(null);
+     const opener = this.opener;
+@@ -203,7 +220,23 @@
+   }
+ 
+   // Refresh and retry share one path: reload the same page.
++  // An explicit refresh also revalidates an open quote: the list cannot prove a quote was deleted
++  // (it is paginated), so the only reliable check is asking the API for that id. A request that
++  // is already loading is the latest by definition, so no duplicate is sent.
+   reload(): void {
+     this.load$.next();
+-  }
+-}
++    const id = this.selectedId();
++    if (id !== null && this.detail().kind !== 'loading') {
++      this.revalidating.set(true);
++      this.select$.next({ id, showLoading: false });
++    }
++  }
++
++  // Same coordinated refresh as the header button. Clicks while one is in flight are ignored,
++  // so repeated clicking cannot cancel and re-send requests.
++  refreshFromPanel(): void {
++    if (!this.refreshBusy()) {
++      this.reload();
++    }
++  }
++}
+--- initial/quotes-explorer.html
++++ revised/quotes-explorer.html
+@@ -42,7 +42,13 @@
+       <label class="sr-only" for="search">Search quotes or authors</label>
+       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+         <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+-        <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
++        <path
++          d="m16 16 4 4"
++          fill="none"
++          stroke="currentColor"
++          stroke-width="2"
++          stroke-linecap="round"
++        />
+       </svg>
+       <input
+         id="search"
+@@ -55,14 +61,21 @@
+       @if (searchTerm()) {
+         <button type="button" class="clear-btn" aria-label="Clear search" (click)="clearSearch()">
+           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+-            <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
++            <path
++              d="m7 7 10 10M17 7 7 17"
++              fill="none"
++              stroke="currentColor"
++              stroke-width="2"
++              stroke-linecap="round"
++            />
+           </svg>
+         </button>
+       }
+     </form>
+     @if (status() === 'success' && quotes().length > 0) {
+       <p class="hint">
+-        Searches only the {{ quotes().length }} {{ quotes().length === 1 ? 'quote' : 'quotes' }} loaded on this page.
++        Searches only the {{ quotes().length }}
++        {{ quotes().length === 1 ? 'quote' : 'quotes' }} loaded on this page.
+       </p>
+     }
+   </div>
+@@ -114,13 +127,22 @@
+           <div class="state">
+             <span class="state-icon quote" aria-hidden="true">&ldquo;</span>
+             <h2>No matching quotes</h2>
+-            <p>Nothing on this page matches &ldquo;{{ searchTerm().trim() }}&rdquo;. Try a different word or author.</p>
+-            <button type="button" class="btn btn-quiet" (click)="clearSearch()">Clear search</button>
++            <p>
++              Nothing on this page matches &ldquo;{{ searchTerm().trim() }}&rdquo;. Try a different
++              word or author.
++            </p>
++            <button type="button" class="btn btn-quiet" (click)="clearSearch()">
++              Clear search
++            </button>
+           </div>
+         } @else {
+           <ul class="grid" [class.intro]="!introDone()" (animationend)="onIntroEnd($event)">
+             @for (quote of filteredQuotes(); track quote.id; let i = $index) {
+-              <li class="card" [class.selected]="quote.id === selectedId()" [style.--i]="i < 9 ? i : 9">
++              <li
++                class="card"
++                [class.selected]="quote.id === selectedId()"
++                [style.--i]="i < 9 ? i : 9"
++              >
+                 <article>
+                   <span class="card-mark" aria-hidden="true">&ldquo;</span>
+                   <blockquote>{{ quote.text }}</blockquote>
+@@ -144,54 +166,11 @@
+ </main>
+ 
+ @if (panelOpen()) {
+-  <div class="backdrop" (click)="closeDetail()" aria-hidden="true"></div>
+-  <aside
+-    #panel
+-    class="panel"
+-    role="dialog"
+-    aria-modal="false"
+-    aria-labelledby="panel-title"
+-    tabindex="-1"
+-    [attr.aria-busy]="detail().kind === 'loading'"
+-  >
+-    <header class="panel-head">
+-      <h2 id="panel-title">Quote</h2>
+-      <button type="button" class="icon-btn panel-close" aria-label="Close quote details" (click)="closeDetail()">
+-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+-          <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+-        </svg>
+-      </button>
+-    </header>
+-    @let d = detail();
+-    @switch (d.kind) {
+-      @case ('loading') {
+-        <div role="status" class="panel-body">
+-          <span class="sr-only">Loading quote…</span>
+-          <div class="skeleton-block" aria-hidden="true">
+-            <span class="bar"></span>
+-            <span class="bar"></span>
+-            <span class="bar short"></span>
+-            <span class="bar author-bar"></span>
+-          </div>
+-        </div>
+-      }
+-      @case ('error') {
+-        <div class="panel-body state-inline" role="alert">
+-          <h3>{{ d.notFound ? 'Quote not found' : "Couldn't load this quote" }}</h3>
+-          <p>{{ d.message }}</p>
+-          @if (!d.notFound) {
+-            <button type="button" class="btn" (click)="retryDetail()">Try again</button>
+-          }
+-        </div>
+-      }
+-      @case ('success') {
+-        <article class="panel-body detail">
+-          <span class="detail-mark" aria-hidden="true">&ldquo;</span>
+-          <blockquote class="detail-text">{{ d.quote.text }}</blockquote>
+-          <p class="detail-author">{{ d.quote.author }}</p>
+-          <p class="detail-id">Quote #{{ d.quote.id }}</p>
+-        </article>
+-      }
+-    }
+-  </aside>
++  <app-quote-detail-panel
++    [state]="detail()"
++    [refreshing]="refreshBusy()"
++    (closed)="closeDetail()"
++    (retry)="retryDetail()"
++    (refresh)="refreshFromPanel()"
++  />
+ }
