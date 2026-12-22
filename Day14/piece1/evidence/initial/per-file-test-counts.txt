@@ -1,0 +1,6 @@
+quotes/quote-validators.spec.ts: Tests  40 passed (40)
+quotes/quote-api-errors.spec.ts: Tests  18 passed (18)
+auth/auth.spec.ts: Tests  26 passed (26)
+quotes/quote-create.spec.ts: Tests  69 passed (69)
+quotes/quotes-explorer.spec.ts: Tests  34 passed (34)
+quotes/quotes-detail.spec.ts: Tests  45 passed (45)

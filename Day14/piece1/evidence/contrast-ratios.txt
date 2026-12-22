@@ -1,0 +1,14 @@
+ 14.75 : 1  body text #102d25 on white
+  6.20 : 1  muted #52655f on white
+  5.53 : 1  muted on mint #e8f5ef (sign-in card)
+  7.31 : 1  danger #9a3412 on white (errors, required star)
+  6.52 : 1  danger on mint
+  6.52 : 1  white on emerald #006b50 (primary button)
+ 12.28 : 1  white on emerald-deep (hover)
+ 10.96 : 1  emerald-deep #003d30 on mint (quiet button)
+  9.82 : 1  emerald-deep on #d5ebe1 (quiet hover)
+  6.52 : 1  emerald #006b50 on white (Sign out link)
+  4.93 : 1  focus outline #008060 vs white (needs 3:1)
+  4.40 : 1  focus outline #008060 vs mint
+  3.52 : 1  input border rgb(16 45 37 / 55%) vs white (needs 3:1)
+  7.31 : 1  danger input border vs white (needs 3:1)

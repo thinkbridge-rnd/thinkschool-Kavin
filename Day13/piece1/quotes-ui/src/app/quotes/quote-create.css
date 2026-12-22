@@ -1,0 +1,248 @@
+:host {
+  display: block;
+}
+
+.create {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) 0;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.status {
+  display: block;
+  margin: 0;
+  min-height: 1.5em; /* reserves the line so the layout does not jump when text appears */
+  font-weight: 550;
+  color: var(--emerald-deep);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--emerald);
+  color: var(--white);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  color: var(--tangerine); /* decorative accent only */
+}
+
+.btn:hover {
+  background: var(--emerald-deep);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-quiet {
+  background: var(--mint);
+  color: var(--emerald-deep);
+}
+
+.btn-quiet:hover {
+  background: #d5ebe1;
+}
+
+.btn[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--emerald);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Card ---------- */
+.card {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--tangerine);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  animation: rise var(--dur-card) var(--ease) both;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: var(--space-6);
+  }
+}
+
+.session {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.notice {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  font-weight: 550;
+}
+
+/* ---------- Form ---------- */
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  color: var(--emerald-deep);
+}
+
+.intro {
+  margin: calc(var(--space-4) * -1) 0 0;
+  color: var(--text-muted);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  /* Keep a focused field clear of the sticky navigation bar (about 65px tall). */
+  scroll-margin-top: 5rem;
+  scroll-margin-bottom: var(--space-4);
+}
+
+label {
+  font-weight: 650;
+}
+
+.req {
+  color: var(--danger);
+}
+
+.hint,
+.count {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.count {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(16 45 37 / 55%); /* 3:1 or better against white for the control edge */
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  transition: box-shadow var(--dur-focus) var(--ease);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--emerald-rich);
+  outline-offset: 2px;
+  box-shadow: var(--ring);
+}
+
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+
+.error {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: 0.95rem;
+  font-weight: 550;
+  color: var(--danger);
+}
+
+.error-line {
+  display: block;
+}
+
+/* A shape plus text, so an error is never shown by colour alone. */
+.error-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.alert {
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

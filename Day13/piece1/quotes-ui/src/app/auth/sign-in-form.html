@@ -1,0 +1,66 @@
+<form
+  class="signin"
+  novalidate
+  [formGroup]="form"
+  [attr.aria-labelledby]="ids.title"
+  [attr.aria-busy]="submitting()"
+  (ngSubmit)="submit()"
+>
+  <h3 [id]="ids.title">Sign in to create quotes</h3>
+  <p class="note">Both fields are required. Browsing quotes never needs an account.</p>
+
+  <div class="field">
+    <label [for]="ids.email">Email <span class="req" aria-hidden="true">*</span></label>
+    <input
+      #emailInput
+      type="email"
+      formControlName="email"
+      autocomplete="username"
+      spellcheck="false"
+      aria-required="true"
+      [id]="ids.email"
+      [readOnly]="submitting()"
+      [attr.aria-invalid]="showEmailError()"
+      [attr.aria-describedby]="showEmailError() ? ids.emailError : null"
+    />
+    @if (showEmailError()) {
+      <p class="error" [id]="ids.emailError">
+        <span class="error-icon" aria-hidden="true">!</span>
+        Enter your email address.
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label [for]="ids.password">Password <span class="req" aria-hidden="true">*</span></label>
+    <input
+      #passwordInput
+      type="password"
+      formControlName="password"
+      autocomplete="current-password"
+      aria-required="true"
+      [id]="ids.password"
+      [readOnly]="submitting()"
+      [attr.aria-invalid]="showPasswordError()"
+      [attr.aria-describedby]="showPasswordError() ? ids.passwordError : null"
+    />
+    @if (showPasswordError()) {
+      <p class="error" [id]="ids.passwordError">
+        <span class="error-icon" aria-hidden="true">!</span>
+        Enter your password.
+      </p>
+    }
+  </div>
+
+  @if (failure(); as message) {
+    <div class="alert" role="alert">
+      <strong>Couldn't sign in.</strong> {{ message }}
+    </div>
+  }
+
+  <output class="sr-only">{{ submitting() ? 'Signing in…' : '' }}</output>
+
+  <button type="submit" class="btn" [attr.aria-disabled]="submitting()">
+    {{ submitting() ? 'Signing in…' : 'Sign in' }}
+  </button>
+</form>

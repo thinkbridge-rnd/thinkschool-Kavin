@@ -1,0 +1,86 @@
+{
+  "total": 16,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "desktop author: label, hint, control, error and count are all below the sticky nav and in view after invalid submit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop text: label, hint, control, error and count are all below the sticky nav and in view after invalid submit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile author: label, hint, control, error and count are all below the sticky nav and in view after invalid submit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile text: label, hint, control, error and count are all below the sticky nav and in view after invalid submit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "item 2: opener and submit buttons have different accessible names",
+      "pass": true,
+      "detail": "{\"opener\":\"Create Quote\",\"submit\":\"Submit quote\"}"
+    },
+    {
+      "name": "item 2: getByRole finds exactly one button per name",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "item 3: first submit sends one POST and shows the server message",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "item 3: re-submitting the unchanged rejected value sends no further POST",
+      "pass": true,
+      "detail": "posts=1"
+    },
+    {
+      "name": "item 3: focus returns to the rejected field",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "item 3: after editing, and for 503, the user can retry (2 more POSTs, user-initiated)",
+      "pass": true,
+      "detail": "posts=3"
+    },
+    {
+      "name": "item 5: 401 shows sign-in and keeps the draft",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "item 5: after signing in again there is NO automatic POST and the draft is intact",
+      "pass": true,
+      "detail": "posts=1, status=Signed in."
+    },
+    {
+      "name": "item 5: the user-initiated submit then sends exactly one POST",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "item 4: success feedback identifies the new quote when it is not in the first 20",
+      "pass": true,
+      "detail": "Quote created as number 1000 by Draft author. The list shows only the first 20 quotes, so it is not displayed here."
+    },
+    {
+      "name": "item 4: that quote is indeed not in the displayed list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "item 4: when the new quote is displayed the message stays short",
+      "pass": true,
+      "detail": "Quote created."
+    }
+  ]
+}

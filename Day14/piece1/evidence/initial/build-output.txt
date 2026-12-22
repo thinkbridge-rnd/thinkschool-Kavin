@@ -1,0 +1,12 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-GCF5X5CY.js    | main          | 247.42 kB |                65.30 kB
+styles-EHKKSXIP.css | styles        |   1.30 kB |               582 bytes
+
+                    | Initial total | 248.72 kB |                65.89 kB
+
+Application bundle generation complete. [2.556 seconds] - 2026-12-22T03:17:04.181Z
+
+Output location: C:\Users\Kavin\thinkschool-Kavin-day14-piece1\Day13\piece1\quotes-ui\dist\quotes-ui
+

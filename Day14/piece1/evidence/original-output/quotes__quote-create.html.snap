@@ -1,0 +1,128 @@
+<section class="create" aria-label="Create a quote">
+  <div class="bar">
+    <button
+      #trigger
+      type="button"
+      class="btn"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="open() ? ids.panel : null"
+      (click)="toggle()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+      Create Quote
+    </button>
+    <!-- <output> has the implicit status role. Always in the DOM so assistive technology registers it before text changes. -->
+    <output class="status">{{ status() }}</output>
+  </div>
+
+  @if (open()) {
+    <div class="card" [id]="ids.panel">
+      <h2 [id]="ids.title">Create Quote</h2>
+      <p class="intro" [id]="ids.intro">Both fields are required.</p>
+
+      @if (auth.signedIn()) {
+        <p class="session">
+          You're signed in.
+          <button type="button" class="link" (click)="signOut()">Sign out</button>
+        </p>
+      } @else {
+        <div class="auth">
+          @if (signInNoticeText(); as notice) {
+            <p class="notice" role="alert">{{ notice }}</p>
+          }
+          <app-sign-in-form (signedIn)="onSignedIn()" />
+        </div>
+      }
+
+      <form
+        class="form"
+        novalidate
+        [formGroup]="form"
+        [attr.aria-labelledby]="ids.title"
+        [attr.aria-describedby]="ids.intro"
+        [attr.aria-busy]="submitting()"
+        (ngSubmit)="submit()"
+      >
+        <div class="field">
+          <label [for]="ids.author">Author <span class="req" aria-hidden="true">*</span></label>
+          <p class="hint" [id]="ids.authorHint">
+            Who said it. Spaces at the start and end are ignored.
+          </p>
+          <input
+            #authorInput
+            type="text"
+            formControlName="author"
+            autocomplete="off"
+            aria-required="true"
+            [id]="ids.author"
+            [readOnly]="submitting()"
+            [attr.aria-invalid]="showAuthorError()"
+            [attr.aria-describedby]="authorDescribedBy()"
+          />
+          @if (showAuthorError()) {
+            <div class="error" [id]="ids.authorError">
+              <span class="error-icon" aria-hidden="true">!</span>
+              <span>
+                @for (message of authorMessages(); track message) {
+                  <span class="error-line">{{ message }}</span>
+                }
+              </span>
+            </div>
+          }
+          <p class="count" [id]="ids.authorCount">{{ authorCount() }}</p>
+        </div>
+
+        <div class="field">
+          <label [for]="ids.text">Quote text <span class="req" aria-hidden="true">*</span></label>
+          <p class="hint" [id]="ids.textHint">
+            The words themselves. Press Enter for a new line. Spaces at the start and end are
+            ignored.
+          </p>
+          <textarea
+            #textInput
+            rows="5"
+            formControlName="text"
+            aria-required="true"
+            [id]="ids.text"
+            [readOnly]="submitting()"
+            [attr.aria-invalid]="showTextError()"
+            [attr.aria-describedby]="textDescribedBy()"
+          ></textarea>
+          @if (showTextError()) {
+            <div class="error" [id]="ids.textError">
+              <span class="error-icon" aria-hidden="true">!</span>
+              <span>
+                @for (message of textMessages(); track message) {
+                  <span class="error-line">{{ message }}</span>
+                }
+              </span>
+            </div>
+          }
+          <p class="count" [id]="ids.textCount">{{ textCount() }}</p>
+        </div>
+
+        @if (formError(); as message) {
+          <div class="alert" role="alert">
+            <strong>Couldn't create the quote.</strong> {{ message }}
+          </div>
+        }
+
+        <div class="actions">
+          <button type="submit" class="btn" [attr.aria-disabled]="submitting()">
+            {{ submitting() ? 'Creating…' : 'Create Quote' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-quiet"
+            [attr.aria-disabled]="submitting()"
+            (click)="cancel()"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</section>

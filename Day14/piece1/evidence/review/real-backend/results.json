@@ -1,0 +1,285 @@
+{
+  "api": [
+    {
+      "name": "POST /api/auth/login returns 200 with access_token, refresh_token, expires_in",
+      "pass": true,
+      "detail": "status=200 keys=access_token,expires_in,refresh_token"
+    },
+    {
+      "name": "POST without a token -> 401 (and a Bearer challenge)",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "POST with an invalid token -> 401",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "valid POST -> 201 with Location /api/quotes/{id}",
+      "pass": true,
+      "detail": "status=201 location=/api/quotes/1"
+    },
+    {
+      "name": "201 body is exactly { id, author, text } with trimmed values",
+      "pass": true,
+      "detail": "{\"id\":1,\"author\":\"Day14 Contract\",\"text\":\"Contract check quote.\"}"
+    },
+    {
+      "name": "anonymous GET /api/quotes/{id} returns the stored trimmed quote",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "extra body fields (ownerId, id) are ignored: 201 and server-assigned id",
+      "pass": true,
+      "detail": "id=2"
+    },
+    {
+      "name": "whitespace author + empty text -> 400 problem+json with errors.author and errors.text",
+      "pass": true,
+      "detail": "status=400 errors={\"author\":[\"Author is required.\"],\"text\":[\"Text is required.\"]}"
+    },
+    {
+      "name": "null author and missing text -> 400 for both fields",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "boundary: author exactly 200 -> 201",
+      "pass": true,
+      "detail": "actual=201"
+    },
+    {
+      "name": "boundary: author 201 -> 400",
+      "pass": true,
+      "detail": "actual=400"
+    },
+    {
+      "name": "boundary: text exactly 1000 -> 201",
+      "pass": true,
+      "detail": "actual=201"
+    },
+    {
+      "name": "boundary: text 1001 -> 400",
+      "pass": true,
+      "detail": "actual=400"
+    },
+    {
+      "name": "boundary: author 200 padded with 10 spaces each side (trim BEFORE length) -> 201",
+      "pass": true,
+      "detail": "actual=201"
+    },
+    {
+      "name": "boundary: author 201 padded -> 400",
+      "pass": true,
+      "detail": "actual=400"
+    },
+    {
+      "name": "boundary: author 100 emoji = 200 UTF-16 units -> 201",
+      "pass": true,
+      "detail": "actual=201"
+    },
+    {
+      "name": "boundary: author 101 emoji = 202 UTF-16 units -> 400",
+      "pass": true,
+      "detail": "actual=400"
+    },
+    {
+      "name": "boundary: text 500 emoji = 1000 units -> 201",
+      "pass": true,
+      "detail": "actual=201"
+    },
+    {
+      "name": "boundary: text 501 emoji = 1002 units -> 400",
+      "pass": true,
+      "detail": "actual=400"
+    },
+    {
+      "name": "boundary: author only U+FEFF (JS trim removes it, .NET does not) -> accepted -> 201",
+      "pass": true,
+      "detail": "actual=201"
+    },
+    {
+      "name": "boundary: author only U+0085 (.NET trims it, JS trim does not) -> rejected -> 400",
+      "pass": true,
+      "detail": "actual=400"
+    },
+    {
+      "name": "boundary: author only NBSP U+00A0 -> rejected -> 400",
+      "pass": true,
+      "detail": "actual=400"
+    },
+    {
+      "name": "boundary: text only U+3000 ideographic space -> rejected -> 400",
+      "pass": true,
+      "detail": "actual=400"
+    },
+    {
+      "name": "malformed JSON -> 400 (no stack trace)",
+      "pass": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "non-JSON content type -> 415",
+      "pass": true,
+      "detail": "status=415"
+    },
+    {
+      "name": "the quote created from the UI is persisted by the real API (anonymous GET)",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "ui": [
+    {
+      "name": "anonymous: the real list loads without signing in",
+      "pass": true,
+      "detail": "8 quotes"
+    },
+    {
+      "name": "empty submit: no POST reaches the real API, focus on Author",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "signed out: valid draft sends no POST and asks for sign-in, draft kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "wrong password: real API answers 401, UI shows one alert, password cleared",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "correct credentials: real sign-in succeeds, \"Signed in.\" announced",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no token or credentials in localStorage, sessionStorage or cookies",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "REAL create: exactly one POST, bearer attached, body is exactly {author,text} trimmed",
+      "pass": true,
+      "detail": "{\"author\":\"Day14 Browser\",\"text\":\"day14-real-mxy5pyr7 Small improvements lead to big results.\"}"
+    },
+    {
+      "name": "REAL create: the API answered 201 with a /api/quotes/{id} Location",
+      "pass": true,
+      "detail": "{\"status\":201,\"location\":\"/api/quotes/9\"}"
+    },
+    {
+      "name": "success: focus returned to the Create Quote button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the new quote appears in the refreshed real list exactly once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "page reload signs out (token was memory-only); the quote persists in the list",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "observed": {
+    "validation400": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "author": [
+          "Author is required."
+        ],
+        "text": [
+          "Text is required."
+        ]
+      },
+      "traceId": "00-25d25af0d15abd9f155090be499985fd-c4c5aee0e4b834ca-01"
+    },
+    "boundaryCases": [
+      {
+        "name": "author exactly 200",
+        "expected": 201,
+        "actual": 201
+      },
+      {
+        "name": "author 201",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "name": "text exactly 1000",
+        "expected": 201,
+        "actual": 201
+      },
+      {
+        "name": "text 1001",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "name": "author 200 padded with 10 spaces each side (trim BEFORE length)",
+        "expected": 201,
+        "actual": 201
+      },
+      {
+        "name": "author 201 padded",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "name": "author 100 emoji = 200 UTF-16 units",
+        "expected": 201,
+        "actual": 201
+      },
+      {
+        "name": "author 101 emoji = 202 UTF-16 units",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "name": "text 500 emoji = 1000 units",
+        "expected": 201,
+        "actual": 201
+      },
+      {
+        "name": "text 501 emoji = 1002 units",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "name": "author only U+FEFF (JS trim removes it, .NET does not) -> accepted",
+        "expected": 201,
+        "actual": 201
+      },
+      {
+        "name": "author only U+0085 (.NET trims it, JS trim does not) -> rejected",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "name": "author only NBSP U+00A0 -> rejected",
+        "expected": 400,
+        "actual": 400
+      },
+      {
+        "name": "text only U+3000 ideographic space -> rejected",
+        "expected": 400,
+        "actual": 400
+      }
+    ]
+  },
+  "summary": {
+    "total": 37,
+    "failed": 0,
+    "api": 26,
+    "ui": 11
+  }
+}

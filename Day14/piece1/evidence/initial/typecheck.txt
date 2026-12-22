@@ -1,0 +1,2 @@
+tsc app: OK
+tsc spec: OK

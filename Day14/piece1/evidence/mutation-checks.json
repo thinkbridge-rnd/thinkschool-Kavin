@@ -1,0 +1,42 @@
+[
+ {
+  "name": "M1 remove the duplicate-submit guard",
+  "result": "KILLED (1 failing)",
+  "example": "submitting_RepeatedClicksAndFormSubmits_SendExactlyOneRequest"
+ },
+ {
+  "name": "M2 attach the bearer token to ANY origin",
+  "result": "KILLED (3 failing)",
+  "example": "interceptor_Post_another, interceptor_Post_another, interceptor_Post_protocol-relative"
+ },
+ {
+  "name": "M3 attach the bearer token to GET requests too",
+  "result": "KILLED (2 failing)",
+  "example": "interceptor_GET, interceptor_GET"
+ },
+ {
+  "name": "M4 use JavaScript String.trim() instead of the .NET whitespace set",
+  "result": "KILLED (5 failing)",
+  "example": "dotNetTrim_Whitespace_NEXT, dotNetTrim_NotWhitespaceInDotNet_ZERO, dotNetTrim_DifferenceFromJavaScriptTrim_IsDocumentedByTheTwoCharacters, trimmedRequired_NEL"
+ },
+ {
+  "name": "M5 send untrimmed values in the POST body",
+  "result": "KILLED (2 failing)",
+  "example": "boundaries_PaddedValuesWhoseTrimmedLengthIsAtTheLimit_AreAcceptedAndSentTrimmed, submit_Valid_PostsToApiQuotesWithExactlyAuthorAndTextTrimmed"
+ },
+ {
+  "name": "M6 never clear outdated server errors on edit",
+  "result": "KILLED (1 failing)",
+  "example": "400_EditingAField_ClearsOnlyThatFieldsOutdatedServerError"
+ },
+ {
+  "name": "M7 do not focus the first invalid field on submit",
+  "result": "KILLED (4 failing)",
+  "example": "submit_AuthorValidTextEmpty_FocusesTheTextField, submit_RepeatedInvalidSubmits_KeepRefocusingTheFirstInvalidField, submit_WhitespaceOnlyText_IsRejectedLikeTheApi, boundaries_Text1001_IsRejectedAndNothingIsSent"
+ },
+ {
+  "name": "M8 treat 401 like a plain server error (do not expire the session)",
+  "result": "KILLED (1 failing)",
+  "example": "interceptor_401OnAuthorizedRequest_ExpiresTheSession"
+ }
+]

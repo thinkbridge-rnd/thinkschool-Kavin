@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { EMPTY, Observable, Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 import { DetailState, Quote } from './quote.model';
+import { QuoteCreate } from './quote-create';
 import { QuoteDetailPanel } from './quote-detail-panel';
 import { QuotesService } from './quotes.service';
 
@@ -46,7 +47,7 @@ function describeDetailError(error: unknown): { message: string; notFound: boole
 @Component({
   selector: 'app-root',
   host: { '(document:keydown.escape)': 'closeDetail()' },
-  imports: [QuoteDetailPanel],
+  imports: [QuoteCreate, QuoteDetailPanel],
   templateUrl: './quotes-explorer.html',
   styleUrl: './quotes-explorer.css',
 })

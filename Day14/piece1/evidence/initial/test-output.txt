@@ -1,0 +1,32 @@
+❯ Building...
+✔ Building...
+Initial chunk files                 | Names                            |  Raw size
+chunk-NWFCJU7L.js                   | -                                | 128.09 kB | 
+spec-app-quotes-quote-create.js     | spec-app-quotes-quote-create     |  34.46 kB | 
+spec-app-quotes-quotes-detail.js    | spec-app-quotes-quotes-detail    |  19.19 kB | 
+spec-app-quotes-quotes-explorer.js  | spec-app-quotes-quotes-explorer  |  13.01 kB | 
+spec-app-auth-auth.js               | spec-app-auth-auth               |   7.65 kB | 
+chunk-HZXEPMDQ.js                   | -                                |   5.27 kB | 
+spec-app-quotes-quote-validators.js | spec-app-quotes-quote-validators |   4.98 kB | 
+chunk-EVXZ4RRN.js                   | -                                |   4.64 kB | 
+spec-app-quotes-quote-api-errors.js | spec-app-quotes-quote-api-errors |   3.21 kB | 
+chunk-AWDCRDDN.js                   | -                                |   2.31 kB | 
+styles.css                          | styles                           |   1.60 kB | 
+chunk-YVFKQFFE.js                   | -                                |   1.31 kB | 
+init-testbed.js                     | init-testbed                     |   1.21 kB | 
+chunk-EK2LXP3R.js                   | -                                |   1.06 kB | 
+vitest-mock-patch.js                | vitest-mock-patch                | 974 bytes | 
+
+                                    | Initial total                    | 228.99 kB
+
+Application bundle generation complete. [2.116 seconds] - 2026-12-22T03:16:50.786Z
+
+
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day14-piece1/Day13/piece1/quotes-ui
+
+
+ Test Files  6 passed (6)
+      Tests  232 passed (232)
+   Start at  08:46:51
+   Duration  7.90s (transform 759ms, setup 4.00s, import 1.35s, tests 8.42s, environment 9.85s)
+

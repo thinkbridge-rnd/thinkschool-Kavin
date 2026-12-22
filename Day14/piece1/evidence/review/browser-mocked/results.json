@@ -1,0 +1,897 @@
+{
+  "axe": [
+    {
+      "state": "1 page loaded, form closed",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "2 form open, empty, signed out",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "#search",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element has no value; test color contrast with a value entered"
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "3 invalid submit (both fields)",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "a > span",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".signin > .btn[type=\"submit\"]",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "4 submitting",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "5 after success",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "a > span",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "6 server 400 field errors",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "7 server error 500",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "8 session expired (sign-in shown with draft)",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "9 sign-in failed",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "a > span",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(4) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(4) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    },
+    {
+      "state": "10 mobile 375px, invalid",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "button[aria-controls=\"quote-create-0-panel\"]",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(3) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(4) > article > blockquote",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            },
+            {
+              "target": "li:nth-child(4) > article > .author",
+              "inDay13Hero": false,
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 41,
+      "inapplicable": 50
+    }
+  ],
+  "checks": [
+    {
+      "name": "axe: 1 page loaded, form closed - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard: Tab from the search box reaches the Create Quote button",
+      "pass": true,
+      "detail": "after 1 Tab(s)"
+    },
+    {
+      "name": "trigger: aria-expanded is false while collapsed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "trigger: no aria-controls while the panel is not rendered",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Enter on the trigger opens the form and focuses Author",
+      "pass": true,
+      "detail": "{\"tag\":\"input\",\"id\":\"quote-create-0-author\",\"type\":\"text\",\"label\":\"\",\"invalid\":\"false\",\"expanded\":null,\"name\":\"author\"}"
+    },
+    {
+      "name": "trigger: aria-expanded true and aria-controls resolves after opening",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 2 form open, empty, signed out - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "focus indicator: focused Author has a visible outline (>= 2px, not none)",
+      "pass": true,
+      "detail": "{\"style\":\"solid\",\"width\":3,\"color\":\"rgb(0, 128, 96)\"}"
+    },
+    {
+      "name": "Tab order: trigger > email > password > Sign in > author > text > Submit quote > Cancel",
+      "pass": true,
+      "detail": "email > password > Sign in > author > text > Submit quote > Cancel > Open quote by Ada Lovelace > Open quote by Grace Hopper"
+    },
+    {
+      "name": "Shift+Tab order from Cancel: Submit quote > text > author",
+      "pass": true,
+      "detail": "Submit quote > text > author"
+    },
+    {
+      "name": "Enter in Author submits the form; invalid -> no POST sent",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "invalid submit: focus is on the first invalid field (Author), aria-invalid=true",
+      "pass": true,
+      "detail": "{\"tag\":\"input\",\"id\":\"quote-create-0-author\",\"type\":\"text\",\"label\":\"\",\"invalid\":\"true\",\"expanded\":null,\"name\":\"author\"}"
+    },
+    {
+      "name": "invalid submit: aria-describedby resolves and includes the error text first",
+      "pass": true,
+      "detail": "!Enter the author name. It can't be empty or only spaces. | Who said it. Spaces at the start and end are ignored. | 0 of 200 characters"
+    },
+    {
+      "name": "axe: 3 invalid submit (both fields) - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Enter in the textarea inserts a newline and does not submit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "signed out + valid draft: no POST, focus moves to the email field, draft kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "signed out: the sign-in prompt is an alert (announced once)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sign-in by keyboard: signed in, status announced, focus on Author",
+      "pass": true,
+      "detail": "{\"tag\":\"input\",\"id\":\"quote-create-0-author\",\"type\":\"text\",\"label\":\"\",\"invalid\":\"false\",\"expanded\":null,\"name\":\"author\"}"
+    },
+    {
+      "name": "token and password are not in localStorage, sessionStorage or cookies",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "submitting: status says \"Creating quote…\", button aria-disabled, inputs read-only",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 4 submitting - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "duplicate prevention: Enter, Enter, Space during the request sent exactly one POST",
+      "pass": true,
+      "detail": "posts=1"
+    },
+    {
+      "name": "payload: exactly author and text, trimmed",
+      "pass": true,
+      "detail": "{\"author\":\"Kavin\",\"text\":\"Small improvements lead to big results.\"}"
+    },
+    {
+      "name": "bearer header present on the POST (value never recorded)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "success: \"Quote created.\" announced, form closed, focus returned to the trigger",
+      "pass": true,
+      "detail": "{\"tag\":\"button\",\"id\":\"\",\"type\":\"button\",\"label\":\"Create Quote\",\"invalid\":null,\"expanded\":\"false\",\"name\":null}"
+    },
+    {
+      "name": "success: list reloaded (GET issued) and shows the new quote exactly once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 5 after success - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "server 400: focus on the first affected field with its server message described",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "server 400: both messages shown, entered values preserved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 6 server 400 field errors - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "editing a field clears only its outdated server error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "500: one accessible alert, values kept, no auto-retry",
+      "pass": true,
+      "detail": "Couldn't create the quote. The Quotes API ran into a problem. Your text is still here. Check the list first, t"
+    },
+    {
+      "name": "500: still exactly one POST after 400 ms (no automatic retry)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "500: backend detail is not shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 7 server error 500 - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "503: one accessible alert, values kept, no auto-retry",
+      "pass": true,
+      "detail": "Couldn't create the quote. The Quotes API is temporarily unavailable. Your text is still here. Check the list "
+    },
+    {
+      "name": "503: still exactly one POST after 400 ms (no automatic retry)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "403: one accessible alert, values kept, no auto-retry",
+      "pass": true,
+      "detail": "Couldn't create the quote. This account isn't allowed to create quotes. Ask an administrator for access. Your "
+    },
+    {
+      "name": "403: still exactly one POST after 400 ms (no automatic retry)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "network failure: alert says the API cannot be reached; no auto-retry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "draft preserved through every failure",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "401: \"session has expired\" alert, sign-in shown, focus on email, draft kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 8 session expired (sign-in shown with draft) - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "after re-sign-in the preserved draft is submitted once with a bearer token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Space on the trigger opens the form",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sign out by keyboard: sign-in shown, status \"Signed out.\", focus on email",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sign-in failure: one alert, password cleared and focused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 9 sign-in failed - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Cancel by Space: form closed, focus returned to the Create Quote button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no keyboard trap: Tab moves on from the create button to the quote list",
+      "pass": true,
+      "detail": "after 1 Tab(s)"
+    },
+    {
+      "name": "mobile 375px: no horizontal scrolling",
+      "pass": true,
+      "detail": "375 <= 375"
+    },
+    {
+      "name": "axe: 10 mobile 375px, invalid - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no unexpected console or page errors (mocked HTTP-error log lines excluded)",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "total": 53,
+    "failed": 0,
+    "axeStates": 10,
+    "axeViolations": 0,
+    "axeViolationsOutsideDay13Hero": 0
+  }
+}

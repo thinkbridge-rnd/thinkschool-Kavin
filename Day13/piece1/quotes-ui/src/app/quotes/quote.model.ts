@@ -21,3 +21,14 @@ export type DetailState =
       readonly message: string;
       readonly notFound: boolean;
     };
+
+// Body of POST /api/quotes (QuotesApi.Models.CreateQuoteRequest). Exactly two fields: the owner
+// comes from the bearer token on the server, and the id is assigned by the database.
+export interface CreateQuoteRequest {
+  readonly author: string;
+  readonly text: string;
+}
+
+// Field names the API reports in a 400 ValidationProblem "errors" object (Quote.Create).
+export type QuoteField = 'author' | 'text';
+export type QuoteFieldErrors = Readonly<Partial<Record<QuoteField, readonly string[]>>>;
