@@ -1,0 +1,16 @@
+PASS  reactive: switch attempt with a valid draft shows the confirmation  -> {"confirm":1,"reactive":1,"signal":0,"checked":"reactive","panel":1}
+PASS  reactive: offline submit fails, keeps the draft and the pending confirmation (expected)  -> {"confirm":1,"reactive":1,"signal":0,"checked":"reactive","panel":1,"posts":1}
+PASS  reactive: success closes the form, creates exactly one more quote (2 POSTs in total)  -> {"confirm":1,"reactive":1,"signal":0,"checked":"reactive","panel":0,"posts":2}
+FAIL  reactive: success CLEARS the stale confirmation  -> confirm=1
+PASS  reactive: success does not switch versions (still reactive, one form, radio unchanged)  -> {"confirm":1,"reactive":1,"signal":0,"checked":"reactive","panel":0}
+PASS  reactive: second switch attempt shows the confirmation
+FAIL  reactive: Cancel clears the obsolete confirmation, no switch  -> {"confirm":1,"reactive":1,"signal":0,"checked":"reactive","panel":0}
+PASS  signal: switch attempt with a valid draft shows the confirmation  -> {"confirm":1,"reactive":0,"signal":1,"checked":"signal","panel":1}
+PASS  signal: offline submit fails, keeps the draft and the pending confirmation (expected)  -> {"confirm":1,"reactive":0,"signal":1,"checked":"signal","panel":1,"posts":1}
+PASS  signal: success closes the form, creates exactly one more quote (2 POSTs in total)  -> {"confirm":1,"reactive":0,"signal":1,"checked":"signal","panel":0,"posts":2}
+FAIL  signal: success CLEARS the stale confirmation  -> confirm=1
+PASS  signal: success does not switch versions (still signal, one form, radio unchanged)  -> {"confirm":1,"reactive":0,"signal":1,"checked":"signal","panel":0}
+PASS  signal: second switch attempt shows the confirmation
+FAIL  signal: Cancel clears the obsolete confirmation, no switch  -> {"confirm":1,"reactive":0,"signal":1,"checked":"signal","panel":0}
+
+10/14 checks passed

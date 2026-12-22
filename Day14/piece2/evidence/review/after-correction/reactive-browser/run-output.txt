@@ -1,0 +1,55 @@
+PASS  axe: 1 page loaded, form closed - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  keyboard: Tab from the search box reaches the Create Quote button  -> after 2 Tab(s)
+PASS  trigger: aria-expanded is false while collapsed
+PASS  trigger: no aria-controls while the panel is not rendered
+PASS  Enter on the trigger opens the form and focuses Author  -> {"tag":"input","id":"quote-create-0-author","type":"text","label":"","invalid":"false","expanded":null,"name":"author"}
+PASS  trigger: aria-expanded true and aria-controls resolves after opening
+PASS  axe: 2 form open, empty, signed out - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  focus indicator: focused Author has a visible outline (>= 2px, not none)  -> {"style":"solid","width":3,"color":"rgb(0, 128, 96)"}
+PASS  Tab order: trigger > email > password > Sign in > author > text > Submit quote > Cancel  -> email > password > Sign in > author > text > Submit quote > Cancel > Open quote by Ada Lovelace > Open quote by Grace Hopper
+PASS  Shift+Tab order from Cancel: Submit quote > text > author  -> Submit quote > text > author
+PASS  Enter in Author submits the form; invalid -> no POST sent
+PASS  invalid submit: focus is on the first invalid field (Author), aria-invalid=true  -> {"tag":"input","id":"quote-create-0-author","type":"text","label":"","invalid":"true","expanded":null,"name":"author"}
+PASS  invalid submit: aria-describedby resolves and includes the error text first  -> !Enter the author name. It can't be empty or only spaces. | Who said it. Spaces at the start and end are ignored. | 0 of 200 characters
+PASS  axe: 3 invalid submit (both fields) - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  Enter in the textarea inserts a newline and does not submit
+PASS  signed out + valid draft: no POST, focus moves to the email field, draft kept
+PASS  signed out: the sign-in prompt is an alert (announced once)
+PASS  sign-in by keyboard: signed in, status announced, focus on Author  -> {"tag":"input","id":"quote-create-0-author","type":"text","label":"","invalid":"false","expanded":null,"name":"author"}
+PASS  token and password are not in localStorage, sessionStorage or cookies
+PASS  submitting: status says "Creating quote…", button aria-disabled, inputs read-only
+PASS  axe: 4 submitting - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  duplicate prevention: Enter, Enter, Space during the request sent exactly one POST  -> posts=1
+PASS  payload: exactly author and text, trimmed  -> {"author":"Kavin","text":"Small improvements lead to big results."}
+PASS  bearer header present on the POST (value never recorded)
+PASS  success: "Quote created." announced, form closed, focus returned to the trigger  -> {"tag":"button","id":"","type":"button","label":"Create Quote","invalid":null,"expanded":"false","name":null}
+PASS  success: list reloaded (GET issued) and shows the new quote exactly once
+PASS  axe: 5 after success - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  server 400: focus on the first affected field with its server message described
+PASS  server 400: both messages shown, entered values preserved
+PASS  axe: 6 server 400 field errors - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  editing a field clears only its outdated server error
+PASS  500: one accessible alert, values kept, no auto-retry  -> Couldn't create the quote. The Quotes API ran into a problem. Your text is still here. Check the list first, t
+PASS  500: still exactly one POST after 400 ms (no automatic retry)
+PASS  500: backend detail is not shown
+PASS  axe: 7 server error 500 - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  503: one accessible alert, values kept, no auto-retry  -> Couldn't create the quote. The Quotes API is temporarily unavailable. Your text is still here. Check the list 
+PASS  503: still exactly one POST after 400 ms (no automatic retry)
+PASS  403: one accessible alert, values kept, no auto-retry  -> Couldn't create the quote. This account isn't allowed to create quotes. Ask an administrator for access. Your 
+PASS  403: still exactly one POST after 400 ms (no automatic retry)
+PASS  network failure: alert says the API cannot be reached; no auto-retry
+PASS  draft preserved through every failure
+PASS  401: "session has expired" alert, sign-in shown, focus on email, draft kept
+PASS  axe: 8 session expired (sign-in shown with draft) - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  after re-sign-in the preserved draft is submitted once with a bearer token
+PASS  Space on the trigger opens the form
+PASS  sign out by keyboard: sign-in shown, status "Signed out.", focus on email
+PASS  sign-in failure: one alert, password cleared and focused
+PASS  axe: 9 sign-in failed - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  Cancel by Space: form closed, focus returned to the Create Quote button
+PASS  no keyboard trap: Tab moves on from the create button to the quote list  -> after 1 Tab(s)
+PASS  mobile 375px: no horizontal scrolling  -> 375 <= 375
+PASS  axe: 10 mobile 375px, invalid - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  no unexpected console or page errors (mocked HTTP-error log lines excluded)
+
+53/53 checks passed; axe violations across 10 states: 0 total, 0 outside the Day 13 hero

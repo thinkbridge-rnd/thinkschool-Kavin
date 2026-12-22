@@ -1,0 +1,7 @@
+PASS  before submit: fields dirty+touched, valid, not readonly
+PASS  while submitting: both fields readonly=true (the schema readonly() rule)
+PASS  while submitting: field dirty=false, touched=false, invalid=false although values are unchanged
+PASS  while submitting: root form touched=true, dirty=false, invalid=false, root itself is NOT readonly
+PASS  after the failed request: readonly lifted and the real state is back (dirty, touched, valid), draft kept
+
+5/5 checks passed

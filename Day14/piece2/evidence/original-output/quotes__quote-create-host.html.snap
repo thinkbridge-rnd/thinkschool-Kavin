@@ -1,0 +1,46 @@
+<section class="switch" aria-label="Create quote form version">
+  <fieldset #versionGroup class="versions" [disabled]="busy()" aria-describedby="form-version-help">
+    <legend>Form version</legend>
+    @for (option of versions; track option.value) {
+      <label class="choice">
+        <input
+          type="radio"
+          name="form-version"
+          [value]="option.value"
+          [checked]="version() === option.value"
+          (change)="onChoose(option.value)"
+        />
+        <span>{{ option.label }}</span>
+      </label>
+    }
+  </fieldset>
+  <p class="help" id="form-version-help">
+    @if (busy()) {
+      Switching is unavailable while a quote is being created.
+    } @else {
+      Choose which create-quote form to show. Switching asks before it discards typed text.
+    }
+  </p>
+  <output class="version-status">{{ announcement() }}</output>
+
+  @if (pendingVersion() !== null) {
+    <div class="confirm" role="alert">
+      <p>
+        Switching to {{ pendingLabel() }} discards the text you typed in this form. Discard it and
+        switch?
+      </p>
+      <div class="confirm-actions">
+        <button #keep type="button" class="btn" (click)="keepEditing()">Keep editing</button>
+        <button type="button" class="btn btn-quiet" (click)="discardAndSwitch()">
+          Discard and switch
+        </button>
+      </div>
+    </div>
+  }
+</section>
+
+@if (version() === 'reactive') {
+  <app-quote-create [listedQuotes]="listedQuotes()" (created)="created.emit($event)" />
+} @else {
+  <app-quote-create-signal [listedQuotes]="listedQuotes()" (created)="created.emit($event)" />
+}

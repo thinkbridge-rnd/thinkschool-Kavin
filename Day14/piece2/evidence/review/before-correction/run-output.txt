@@ -1,0 +1,53 @@
+PASS  A reactive: Enter in Author submits once; after the 201 focus is on the trigger  -> {"posts":1,"focus":"Create Quote"}
+FAIL  A reactive: reopened form has blank values, dirty=false, touched=false  -> {"version":"reactive","posts":1,"closedFocusIsTrigger":true,"authorValue":"","textValue":"","author":{"dirty":false,"touched":true},"text":{"dirty":false,"touched":false},"visibleErrors":["author-error:!Enter the author name. It can't be empt"],"ariaInvalid":"true","focusOnAuthor":true}
+FAIL  A reactive: reopened form shows no premature error, aria-invalid=false, focus on Author  -> {"errors":["author-error:!Enter the author name. It can't be empt"],"invalid":"true"}
+PASS  A signal: Enter in Author submits once; after the 201 focus is on the trigger  -> {"posts":1,"focus":"Create Quote"}
+PASS  A signal: reopened form has blank values, dirty=false, touched=false  -> {"version":"signal","posts":1,"closedFocusIsTrigger":true,"authorValue":"","textValue":"","author":{"dirty":false,"touched":false},"text":{"dirty":false,"touched":false},"visibleErrors":[],"ariaInvalid":"false","focusOnAuthor":true}
+PASS  A signal: reopened form shows no premature error, aria-invalid=false, focus on Author  -> {"errors":[],"invalid":"false"}
+PASS  B1 fresh: pristine, untouched on both fields and the form
+PASS  B2 focus without editing: dirty=false, touched=false
+PASS  B3 blur without editing: Author touched=true, dirty=false, invalid=true (required); Text untouched
+PASS  B4 typing: Author dirty=true, !dirty=false, invalid=false; touched stays true from step 3
+PASS  B5 blur after editing: Author dirty=true, touched=true, invalid=false; Text still untouched
+PASS  B6 cleared: value empty, Author STAYS dirty=true (dirty does not revert), invalid=true, error shown
+PASS  B7 invalid submit: no POST, both fields touched and invalid, whole form touched+invalid, focus on Author
+PASS  B8 failed submit: values kept, both dirty+touched, valid again (a 500 is not a field error), submitting=false
+PASS  B9 success + reopen: blank, every field and the form dirty=false touched=false, no errors
+PASS  B10 cancel + reopen: blank, dirty=false, touched=false, no errors, focus on Author
+PASS  B whole form vs field: form.dirty/touched are true as soon as one field is (step 4 and 5 rows)
+PASS  C reactive->signal: arrow key with a draft asks first; only the reactive form exists; radio still reactive; focus on "Keep editing"  -> {"fm":{"reactive":1,"signal":0},"radio":"reactive","focus":"Keep editing"}
+PASS  C reactive->signal: Keep editing keeps the draft, closes the prompt, focus returns to the reactive radio
+PASS  C reactive->signal: collapsing keeps the draft (form hidden)
+PASS  C reactive->signal: a COLLAPSED form with a draft still asks before switching
+PASS  C reactive->signal: reopening after Keep editing shows the draft
+PASS  C reactive->signal: after a failed submit the draft still blocks an unconfirmed switch
+PASS  C reactive->signal: active submission locks the selector, a forced click changes nothing, one POST  -> {"disabled":true,"help":" Switching is unavailable while a quote is being created. ","fm":{"reactive":1,"signal":0}}
+PASS  C reactive->signal: after the 201 the selector is enabled again
+PASS  C reactive->signal: Discard and switch leaves exactly one form (signal) and the radio matches  -> {"reactive":0,"signal":1}
+PASS  C reactive->signal: the new form is empty with no stale errors (old form had 1)
+PASS  C reactive->signal: switching back (no draft, no prompt) gives a fresh reactive form
+PASS  C reactive->signal: no page errors
+PASS  C signal->reactive: arrow key with a draft asks first; only the signal form exists; radio still signal; focus on "Keep editing"  -> {"fm":{"reactive":0,"signal":1},"radio":"signal","focus":"Keep editing"}
+PASS  C signal->reactive: Keep editing keeps the draft, closes the prompt, focus returns to the signal radio
+PASS  C signal->reactive: collapsing keeps the draft (form hidden)
+PASS  C signal->reactive: a COLLAPSED form with a draft still asks before switching
+PASS  C signal->reactive: reopening after Keep editing shows the draft
+PASS  C signal->reactive: after a failed submit the draft still blocks an unconfirmed switch
+PASS  C signal->reactive: active submission locks the selector, a forced click changes nothing, one POST  -> {"disabled":true,"help":" Switching is unavailable while a quote is being created. ","fm":{"reactive":0,"signal":1}}
+PASS  C signal->reactive: after the 201 the selector is enabled again
+PASS  C signal->reactive: Discard and switch leaves exactly one form (reactive) and the radio matches  -> {"reactive":1,"signal":0}
+PASS  C signal->reactive: the new form is empty with no stale errors (old form had 1)
+PASS  C signal->reactive: switching back (no draft, no prompt) gives a fresh signal form
+PASS  C signal->reactive: no page errors
+PASS  D 400: one POST, server message on Author, focus Author, aria-invalid=true
+PASS  D resubmitting the unchanged values sends nothing and keeps the error
+PASS  D editing only Quote Text: the Author error remains, correctly associated (describedby, aria-invalid), Author still invalid  -> {"ids":["quote-create-signal-0-author-error","quote-create-signal-0-author-hint","quote-create-signal-0-author-count"],"errorFirst":true,"text":"!That author name is not accepted.","invalid":"true","authorErrors":["server"]}
+PASS  D submitting after the Text edit does NOT re-send the rejected Author
+PASS  D correcting Author clears its server error
+PASS  D corrected submission succeeds with exactly {author,text}  -> {"author":"Accepted Author","text":"Original text more"}
+PASS  D 500: exactly one POST (no automatic retry), alert shown, draft kept
+PASS  D 500: an intentional retry with the same values is allowed and succeeds
+PASS  D network: exactly one POST (no automatic retry), alert shown, draft kept
+PASS  D network: an intentional retry with the same values is allowed and succeeds
+
+49/51 checks passed

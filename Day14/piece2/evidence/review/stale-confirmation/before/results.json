@@ -1,0 +1,78 @@
+{
+  "checks": [
+    {
+      "name": "reactive: switch attempt with a valid draft shows the confirmation",
+      "pass": true,
+      "detail": "{\"confirm\":1,\"reactive\":1,\"signal\":0,\"checked\":\"reactive\",\"panel\":1}"
+    },
+    {
+      "name": "reactive: offline submit fails, keeps the draft and the pending confirmation (expected)",
+      "pass": true,
+      "detail": "{\"confirm\":1,\"reactive\":1,\"signal\":0,\"checked\":\"reactive\",\"panel\":1,\"posts\":1}"
+    },
+    {
+      "name": "reactive: success closes the form, creates exactly one more quote (2 POSTs in total)",
+      "pass": true,
+      "detail": "{\"confirm\":1,\"reactive\":1,\"signal\":0,\"checked\":\"reactive\",\"panel\":0,\"posts\":2}"
+    },
+    {
+      "name": "reactive: success CLEARS the stale confirmation",
+      "pass": false,
+      "detail": "confirm=1"
+    },
+    {
+      "name": "reactive: success does not switch versions (still reactive, one form, radio unchanged)",
+      "pass": true,
+      "detail": "{\"confirm\":1,\"reactive\":1,\"signal\":0,\"checked\":\"reactive\",\"panel\":0}"
+    },
+    {
+      "name": "reactive: second switch attempt shows the confirmation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reactive: Cancel clears the obsolete confirmation, no switch",
+      "pass": false,
+      "detail": "{\"confirm\":1,\"reactive\":1,\"signal\":0,\"checked\":\"reactive\",\"panel\":0}"
+    },
+    {
+      "name": "signal: switch attempt with a valid draft shows the confirmation",
+      "pass": true,
+      "detail": "{\"confirm\":1,\"reactive\":0,\"signal\":1,\"checked\":\"signal\",\"panel\":1}"
+    },
+    {
+      "name": "signal: offline submit fails, keeps the draft and the pending confirmation (expected)",
+      "pass": true,
+      "detail": "{\"confirm\":1,\"reactive\":0,\"signal\":1,\"checked\":\"signal\",\"panel\":1,\"posts\":1}"
+    },
+    {
+      "name": "signal: success closes the form, creates exactly one more quote (2 POSTs in total)",
+      "pass": true,
+      "detail": "{\"confirm\":1,\"reactive\":0,\"signal\":1,\"checked\":\"signal\",\"panel\":0,\"posts\":2}"
+    },
+    {
+      "name": "signal: success CLEARS the stale confirmation",
+      "pass": false,
+      "detail": "confirm=1"
+    },
+    {
+      "name": "signal: success does not switch versions (still signal, one form, radio unchanged)",
+      "pass": true,
+      "detail": "{\"confirm\":1,\"reactive\":0,\"signal\":1,\"checked\":\"signal\",\"panel\":0}"
+    },
+    {
+      "name": "signal: second switch attempt shows the confirmation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "signal: Cancel clears the obsolete confirmation, no switch",
+      "pass": false,
+      "detail": "{\"confirm\":1,\"reactive\":0,\"signal\":1,\"checked\":\"signal\",\"panel\":0}"
+    }
+  ],
+  "summary": {
+    "checks": 14,
+    "failed": 4
+  }
+}
