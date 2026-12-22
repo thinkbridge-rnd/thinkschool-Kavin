@@ -1,0 +1,3 @@
+# Preserved original snapshots: store and check out the exact bytes (no line-ending conversion),
+# so SHA256SUMS.txt verifies on every machine.
+* -text

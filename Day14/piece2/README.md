@@ -43,7 +43,7 @@ Offline failure (`07`): draft and prompt kept, list 2. Recovery (`08`): POST 201
 
 ## Known limitations
 Signal Forms is an experimental API. Real 403, 500, 503 and network failures were tested only against the mocked API.
-No screen reader and no browser other than Chrome. Screenshots `01`, `02` and `03` show unrelated browser tabs and a taskbar.
+No screen reader and no browser other than Chrome. Manual screenshots were cropped to remove unrelated browser tabs and the taskbar.
 
 ## What I should understand for an interview
 - Why `reset(value)` clears dirty and touched but setting the value alone does not.

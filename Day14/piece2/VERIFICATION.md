@@ -95,3 +95,13 @@ the browser runs below. Nothing below was executed again for the pull request; i
 | Manual: `07` offline failure keeps draft and prompt, list 2; `08` POST 201, list GET 200, list 3, form closed, prompt gone, Signal still selected | **manual**, real backend 5733 | by Kavin, after the correction |
 
 CI results are in the pull request, not here (a green CI would be a separate, labelled result).
+
+## Snapshot integrity after the final commit
+
+| Check | Result |
+|---|---|
+| `sha256sum -c SHA256SUMS.txt` in the working folder | 12 of 12 OK |
+| Blobs staged for the final commit vs `SHA256SUMS.txt` | 12 of 12 match (before the `.gitattributes` fix, 5 of 12 did not) |
+| Fresh checkout of the final commit, then `sha256sum -c` | see the final report (run after the commit) |
+| `AGENT-BRIEF.md`, `AGENT-OUTPUT.md` | hashes unchanged |
+| Manual screenshots `04` to `08` | byte-identical to the earlier hashes; `01` to `03` replaced by Kavin (cropped) |

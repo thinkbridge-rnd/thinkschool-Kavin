@@ -113,7 +113,7 @@ the "Showing the ... form." text stays on screen while the prompt is open.
 | **M1 stale "Discard and switch" confirmation** after a successful create | **your manual review** (not found by the agent or by the automated checks) |
 | Submitting-state values (author `dirty=false touched=false invalid=false`, form `touched=true`) | your manual Console observation; explained here, not a defect |
 
-## Manual screenshot inventory, first six (`evidence/manual/`, taken before the correction; contents unmodified)
+## Manual screenshot inventory, first six (`evidence/manual/`, taken before the correction; `01` to `03` later cropped by Kavin for privacy)
 
 | File | Shows | Readable | Notes |
 |---|---|---|---|
@@ -126,16 +126,14 @@ the "Showing the ... form." text stays on screen while the prompt is open.
 
 The file was later renamed by Kavin from `06-submitting-stat.png` to `06-submitting-state.png`; its SHA-256 is identical to the earlier one.
 
-## Privacy findings (nothing edited or deleted)
+## Privacy findings
 
-- **No credentials, tokens or cookies are visible.** The password field in `02` is empty; the Console shows only form state.
-- **Unrelated personal information is visible** in `01` and `02`: other open tabs ("Interview Anxiety Support", "Human
-  Like AI Responses", "thinkbridge Academy", "Day 14"), the browser profile avatar and extensions.
-- `03` also shows the Windows taskbar: weather and temperature, date and time, pinned apps and notification counts.
-- All six show the browser profile avatar and extension icons in the toolbar.
-- `07` and `08` (taken after the correction) show a single browser tab, no taskbar and no other personal information.
-- Recommendation: retake or crop `01`, `02` and `03` if you want to remove the other tabs and taskbar. This is your
-  decision; the files were left as they are.
+- **Before cropping** (first review): no credentials, tokens or cookies visible, but `01`, `02` and `03` showed unrelated browser
+  tabs, and `03` also showed the Windows taskbar (weather, date and time, apps, notification counts).
+- **After cropping** (done by Kavin; I did not edit any screenshot): `01`, `02` and `03` were re-inspected. Tab titles and the
+  taskbar are gone; `04` to `08` were already clean. All eight are readable. What remains in the toolbar is the browser
+  profile avatar and extension icons (small, unlabelled), the DevTools and the page. No credentials, tokens, personal
+  paths or other personal information are visible. Contents of `04` to `08` are byte-identical to before.
 
 ## M1 stale confirmation: defect, root cause, correction
 
@@ -220,3 +218,14 @@ switching versions. The two screenshots show the Signal version only; the Reacti
 | Automated, mocked | `ng test` 303; browser runs: Signal 37, Piece 1 53, review 52, stale confirmation 10 of 14 before and **14 of 14 after**, submitting state 5 |
 | Real API | Signal against a throwaway API, 14 of 14 (first pass, reused); Piece 1, 37 of 37 (reused). The manual screenshots `07` and `08` also used the real backend on 5733 |
 | Manual | `evidence/manual/` 8 screenshots |
+
+## Snapshot integrity: line endings (found while preparing the final commit)
+
+- Finding: with `core.autocrlf=true`, Git had converted the CRLF line endings of 5 of the 12 preserved snapshots to LF in the
+  commit pushed on PR #62 (the signal browser script, the host `.ts` and `.html`, the signal component `.ts` and `.html`). Those 5
+  blobs no longer matched `SHA256SUMS.txt`, and a fresh clone on Windows also checked out `SHA256SUMS.txt` with CRLF, so
+  verification failed (0 of 12). The files in the working folder were always correct (12 of 12).
+- Fix: a scoped `.gitattributes` in `evidence/original-output/` (`* -text`) and the 5 snapshots re-added so Git stores the
+  exact bytes. Nothing outside that folder was changed; the snapshot bytes were not edited.
+- Result: committed blobs 12 of 12 match; a fresh checkout verifies 12 of 12 (see VERIFICATION.md).
+- Not changed: Piece 1's `original-output` was not touched. If it has the same issue, that is a separate decision.
