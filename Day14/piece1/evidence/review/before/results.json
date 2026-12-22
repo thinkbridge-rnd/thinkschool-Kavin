@@ -1,0 +1,26 @@
+{
+  "total": 4,
+  "failed": 4,
+  "checks": [
+    {
+      "name": "desktop author: label, hint, control, error and count are all below the sticky nav and in view after invalid submit",
+      "pass": false,
+      "detail": "label(top -2, nav 65); .hint(top 30, nav 65); input, textarea(top 59, nav 65)"
+    },
+    {
+      "name": "desktop text: label, hint, control, error and count are all below the sticky nav and in view after invalid submit",
+      "pass": false,
+      "detail": "label(top 10, nav 65); .hint(top 42, nav 65)"
+    },
+    {
+      "name": "mobile author: label, hint, control, error and count are all below the sticky nav and in view after invalid submit",
+      "pass": false,
+      "detail": "label(top 1, nav 65); .hint(top 33, nav 65)"
+    },
+    {
+      "name": "mobile text: label, hint, control, error and count are all below the sticky nav and in view after invalid submit",
+      "pass": false,
+      "detail": "label(top 10, nav 65); .hint(top 42, nav 65)"
+    }
+  ]
+}

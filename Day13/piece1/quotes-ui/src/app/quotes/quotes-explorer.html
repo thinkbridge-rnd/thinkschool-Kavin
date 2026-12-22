@@ -32,10 +32,10 @@
   </div>
 </header>
 
-<section class="hero">
+<section class="hero" aria-labelledby="hero-title">
   <span class="hero-mark" aria-hidden="true">&ldquo;</span>
   <div class="hero-inner">
-    <h1>Words worth keeping.</h1>
+    <h1 id="hero-title">Words worth keeping.</h1>
     <p class="lead">A calm place to browse quotes and the people behind them.</p>
 
     <form class="search" role="search" (submit)="$event.preventDefault()">
@@ -80,6 +80,11 @@
     }
   </div>
 </section>
+
+<app-quote-create
+  [listedQuotes]="status() === 'success' ? quotes() : null"
+  (created)="reload()"
+/>
 
 <main class="content" [attr.aria-busy]="status() === 'loading'">
   @switch (status()) {

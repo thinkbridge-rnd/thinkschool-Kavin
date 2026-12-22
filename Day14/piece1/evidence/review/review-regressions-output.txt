@@ -1,0 +1,18 @@
+PASS  desktop author: label, hint, control, error and count are all below the sticky nav and in view after invalid submit
+PASS  desktop text: label, hint, control, error and count are all below the sticky nav and in view after invalid submit
+PASS  mobile author: label, hint, control, error and count are all below the sticky nav and in view after invalid submit
+PASS  mobile text: label, hint, control, error and count are all below the sticky nav and in view after invalid submit
+PASS  item 2: opener and submit buttons have different accessible names  -> {"opener":"Create Quote","submit":"Submit quote"}
+PASS  item 2: getByRole finds exactly one button per name
+PASS  item 3: first submit sends one POST and shows the server message
+PASS  item 3: re-submitting the unchanged rejected value sends no further POST  -> posts=1
+PASS  item 3: focus returns to the rejected field
+PASS  item 3: after editing, and for 503, the user can retry (2 more POSTs, user-initiated)  -> posts=3
+PASS  item 5: 401 shows sign-in and keeps the draft
+PASS  item 5: after signing in again there is NO automatic POST and the draft is intact  -> posts=1, status=Signed in.
+PASS  item 5: the user-initiated submit then sends exactly one POST
+PASS  item 4: success feedback identifies the new quote when it is not in the first 20  -> Quote created as number 1000 by Draft author. The list shows only the first 20 quotes, so it is not displayed here.
+PASS  item 4: that quote is indeed not in the displayed list
+PASS  item 4: when the new quote is displayed the message stays short  -> Quote created.
+
+16/16 checks passed

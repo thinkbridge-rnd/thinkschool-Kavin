@@ -1,0 +1,12 @@
+[33m❯[39m Building...
+[32m✔[39m Building...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m        [2m | [22m [1mRaw size[22m[2m | [22m[1mEstimated transfer size[22m
+[32mmain-KM6GZY3R.js[39m   [2m | [22m[2mmain[22m         [2m | [22m[36m248.33 kB[39m[2m | [22m               [36m65.65 kB[39m
+[32mstyles-EHKKSXIP.css[39m[2m | [22m[2mstyles[22m       [2m | [22m  [36m1.30 kB[39m[2m | [22m              [36m582 bytes[39m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m[2m | [22m[1m249.63 kB[22m[2m | [22m               [1m66.23 kB[22m
+
+Application bundle generation complete. [2.572 seconds] - 2026-12-22T05:03:38.332Z
+
+Output location: C:\Users\Kavin\thinkschool-Kavin-day14-piece1\Day13\piece1\quotes-ui\dist\quotes-ui
+

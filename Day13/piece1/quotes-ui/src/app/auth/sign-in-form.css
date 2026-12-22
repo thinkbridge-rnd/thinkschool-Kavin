@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+.signin {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--mint);
+  border-radius: var(--radius-sm);
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--emerald-deep);
+}
+
+.note {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+label {
+  font-weight: 600;
+}
+
+.req {
+  color: var(--danger);
+}
+
+input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(16 45 37 / 55%);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+}
+
+input:focus-visible {
+  outline: 3px solid var(--emerald-rich);
+  outline-offset: 2px;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+
+.error {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 550;
+  color: var(--danger);
+}
+
+/* A shape plus text, so an error is never shown by colour alone. */
+.error-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.alert {
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--danger);
+}
+
+.btn {
+  justify-self: start;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--emerald);
+  color: var(--white);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.btn:hover {
+  background: var(--emerald-deep);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,252 @@
+[
+  {
+    "viewport": 1280,
+    "state": "closed",
+    "target": "#hero-title",
+    "fontSize": "72px",
+    "need": 3,
+    "worst": 5.33,
+    "pass": true,
+    "distinctBackgroundColours": 33
+  },
+  {
+    "viewport": 1280,
+    "state": "closed",
+    "target": ".lead",
+    "fontSize": "20.8px",
+    "need": 4.5,
+    "worst": 5.29,
+    "pass": true,
+    "distinctBackgroundColours": 34
+  },
+  {
+    "viewport": 1280,
+    "state": "closed",
+    "target": ".hint",
+    "fontSize": "14.4px",
+    "need": 4.5,
+    "worst": 6.15,
+    "pass": true,
+    "distinctBackgroundColours": 86
+  },
+  {
+    "viewport": 1280,
+    "state": "closed",
+    "target": "blockquote",
+    "fontSize": "19.2px",
+    "need": 4.5,
+    "worst": 14.75,
+    "pass": true,
+    "distinctBackgroundColours": 1
+  },
+  {
+    "viewport": 1280,
+    "state": "closed",
+    "target": ".author",
+    "fontSize": "15.2px",
+    "need": 4.5,
+    "worst": 5.39,
+    "pass": true,
+    "distinctBackgroundColours": 2
+  },
+  {
+    "viewport": 1280,
+    "state": "closed",
+    "summary": "axe color-contrast violations: 0, needs-review nodes: 5"
+  },
+  {
+    "viewport": 1280,
+    "state": "open-invalid",
+    "target": "a > span",
+    "fontSize": "18.4px",
+    "need": 4.5,
+    "worst": 9.14,
+    "pass": true,
+    "distinctBackgroundColours": 8
+  },
+  {
+    "viewport": 1280,
+    "state": "open-invalid",
+    "target": "#hero-title",
+    "fontSize": "72px",
+    "need": 3,
+    "worst": 5.33,
+    "pass": true,
+    "distinctBackgroundColours": 33
+  },
+  {
+    "viewport": 1280,
+    "state": "open-invalid",
+    "target": ".lead",
+    "fontSize": "20.8px",
+    "need": 4.5,
+    "worst": 5.29,
+    "pass": true,
+    "distinctBackgroundColours": 34
+  },
+  {
+    "viewport": 1280,
+    "state": "open-invalid",
+    "target": "#search",
+    "fontSize": "16.8px",
+    "need": 4.5,
+    "worst": 1.51,
+    "pass": false,
+    "distinctBackgroundColours": 77
+  },
+  {
+    "viewport": 1280,
+    "state": "open-invalid",
+    "target": ".hero-inner > .hint",
+    "fontSize": "14.4px",
+    "need": 4.5,
+    "worst": 6.15,
+    "pass": true,
+    "distinctBackgroundColours": 86
+  },
+  {
+    "viewport": 1280,
+    "state": "open-invalid",
+    "target": "blockquote",
+    "fontSize": "19.2px",
+    "need": 4.5,
+    "worst": 14.75,
+    "pass": true,
+    "distinctBackgroundColours": 1
+  },
+  {
+    "viewport": 1280,
+    "state": "open-invalid",
+    "target": ".author",
+    "fontSize": "15.2px",
+    "need": 4.5,
+    "worst": 5.39,
+    "pass": true,
+    "distinctBackgroundColours": 2
+  },
+  {
+    "viewport": 1280,
+    "state": "open-invalid",
+    "summary": "axe color-contrast violations: 0, needs-review nodes: 7"
+  },
+  {
+    "viewport": 375,
+    "state": "closed",
+    "target": "#hero-title",
+    "fontSize": "40px",
+    "need": 3,
+    "worst": 5.27,
+    "pass": true,
+    "distinctBackgroundColours": 36
+  },
+  {
+    "viewport": 375,
+    "state": "closed",
+    "target": ".lead",
+    "fontSize": "16.8px",
+    "need": 4.5,
+    "worst": 5.36,
+    "pass": true,
+    "distinctBackgroundColours": 47
+  },
+  {
+    "viewport": 375,
+    "state": "closed",
+    "target": ".hint",
+    "fontSize": "14.4px",
+    "need": 4.5,
+    "worst": 7.47,
+    "pass": true,
+    "distinctBackgroundColours": 60
+  },
+  {
+    "viewport": 375,
+    "state": "closed",
+    "target": "blockquote",
+    "fontSize": "16.8px",
+    "need": 4.5,
+    "worst": 14.75,
+    "pass": true,
+    "distinctBackgroundColours": 1
+  },
+  {
+    "viewport": 375,
+    "state": "closed",
+    "target": ".author",
+    "fontSize": "15.2px",
+    "need": 4.5,
+    "worst": 5.39,
+    "pass": true,
+    "distinctBackgroundColours": 2
+  },
+  {
+    "viewport": 375,
+    "state": "closed",
+    "summary": "axe color-contrast violations: 0, needs-review nodes: 5"
+  },
+  {
+    "viewport": 375,
+    "state": "open-invalid",
+    "target": "#hero-title",
+    "fontSize": "40px",
+    "need": 3,
+    "worst": 5.27,
+    "pass": true,
+    "distinctBackgroundColours": 36
+  },
+  {
+    "viewport": 375,
+    "state": "open-invalid",
+    "target": ".lead",
+    "fontSize": "16.8px",
+    "need": 4.5,
+    "worst": 5.36,
+    "pass": true,
+    "distinctBackgroundColours": 47
+  },
+  {
+    "viewport": 375,
+    "state": "open-invalid",
+    "target": ".hero-inner > .hint",
+    "fontSize": "14.4px",
+    "need": 4.5,
+    "worst": 7.47,
+    "pass": true,
+    "distinctBackgroundColours": 58
+  },
+  {
+    "viewport": 375,
+    "state": "open-invalid",
+    "target": "button[aria-controls=\"quote-create-0-panel\"]",
+    "fontSize": "16px",
+    "need": 4.5,
+    "worst": 1.05,
+    "pass": false,
+    "distinctBackgroundColours": 11
+  },
+  {
+    "viewport": 375,
+    "state": "open-invalid",
+    "target": "blockquote",
+    "fontSize": "16.8px",
+    "need": 4.5,
+    "worst": 14.75,
+    "pass": true,
+    "distinctBackgroundColours": 1
+  },
+  {
+    "viewport": 375,
+    "state": "open-invalid",
+    "target": ".author",
+    "fontSize": "15.2px",
+    "need": 4.5,
+    "worst": 5.39,
+    "pass": true,
+    "distinctBackgroundColours": 2
+  },
+  {
+    "viewport": 375,
+    "state": "open-invalid",
+    "summary": "axe color-contrast violations: 0, needs-review nodes: 6"
+  }
+]

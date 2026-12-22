@@ -1,0 +1,116 @@
+diff --git a/Day13/piece1/quotes-ui/package.json b/Day13/piece1/quotes-ui/package.json
+index 487bab0..3d8d812 100644
+--- a/Day13/piece1/quotes-ui/package.json
++++ b/Day13/piece1/quotes-ui/package.json
+@@ -24,9 +24,11 @@
+     "@angular/build": "^21.2.32",
+     "@angular/cli": "^21.2.32",
+     "@angular/compiler-cli": "^21.2.0",
++    "axe-core": "4.14.1",
+     "jsdom": "^28.0.0",
++    "playwright-core": "1.66.1",
+     "prettier": "^3.8.1",
+     "typescript": "~5.9.2",
+     "vitest": "^4.0.8"
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/Day13/piece1/quotes-ui/src/app/app.config.ts b/Day13/piece1/quotes-ui/src/app/app.config.ts
+index 950739e..9e18eb0 100644
+--- a/Day13/piece1/quotes-ui/src/app/app.config.ts
++++ b/Day13/piece1/quotes-ui/src/app/app.config.ts
+@@ -3,12 +3,13 @@ import {
+   provideBrowserGlobalErrorListeners,
+   provideZonelessChangeDetection,
+ } from '@angular/core';
+-import { provideHttpClient } from '@angular/common/http';
++import { provideHttpClient, withInterceptors } from '@angular/common/http';
++import { authInterceptor } from './auth/auth.interceptor';
+ 
+ export const appConfig: ApplicationConfig = {
+   providers: [
+     provideBrowserGlobalErrorListeners(),
+     provideZonelessChangeDetection(),
+-    provideHttpClient(),
++    provideHttpClient(withInterceptors([authInterceptor])),
+   ],
+ };
+diff --git a/Day13/piece1/quotes-ui/src/app/quotes/quote.model.ts b/Day13/piece1/quotes-ui/src/app/quotes/quote.model.ts
+index abe5ce2..3ca5c21 100644
+--- a/Day13/piece1/quotes-ui/src/app/quotes/quote.model.ts
++++ b/Day13/piece1/quotes-ui/src/app/quotes/quote.model.ts
+@@ -21,3 +21,14 @@ export type DetailState =
+       readonly message: string;
+       readonly notFound: boolean;
+     };
++
++// Body of POST /api/quotes (QuotesApi.Models.CreateQuoteRequest). Exactly two fields: the owner
++// comes from the bearer token on the server, and the id is assigned by the database.
++export interface CreateQuoteRequest {
++  readonly author: string;
++  readonly text: string;
++}
++
++// Field names the API reports in a 400 ValidationProblem "errors" object (Quote.Create).
++export type QuoteField = 'author' | 'text';
++export type QuoteFieldErrors = Readonly<Partial<Record<QuoteField, readonly string[]>>>;
+diff --git a/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.html b/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.html
+index 4ca2a57..b19f2d6 100644
+--- a/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.html
++++ b/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.html
+@@ -81,6 +81,8 @@
+   </div>
+ </section>
+ 
++<app-quote-create (created)="reload()" />
++
+ <main class="content" [attr.aria-busy]="status() === 'loading'">
+   @switch (status()) {
+     @case ('loading') {
+diff --git a/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.ts b/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.ts
+index 9f2a1ef..e8a0d78 100644
+--- a/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.ts
++++ b/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.ts
+@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import { Title } from '@angular/platform-browser';
+ import { EMPTY, Observable, Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
+ import { DetailState, Quote } from './quote.model';
++import { QuoteCreate } from './quote-create';
+ import { QuoteDetailPanel } from './quote-detail-panel';
+ import { QuotesService } from './quotes.service';
+ 
+@@ -46,7 +47,7 @@ function describeDetailError(error: unknown): { message: string; notFound: boole
+ @Component({
+   selector: 'app-root',
+   host: { '(document:keydown.escape)': 'closeDetail()' },
+-  imports: [QuoteDetailPanel],
++  imports: [QuoteCreate, QuoteDetailPanel],
+   templateUrl: './quotes-explorer.html',
+   styleUrl: './quotes-explorer.css',
+ })
+diff --git a/Day13/piece1/quotes-ui/src/app/quotes/quotes.service.ts b/Day13/piece1/quotes-ui/src/app/quotes/quotes.service.ts
+index f574453..d2d9791 100644
+--- a/Day13/piece1/quotes-ui/src/app/quotes/quotes.service.ts
++++ b/Day13/piece1/quotes-ui/src/app/quotes/quotes.service.ts
+@@ -1,7 +1,7 @@
+ import { HttpClient, HttpParams } from '@angular/common/http';
+ import { Injectable, inject } from '@angular/core';
+ import { Observable } from 'rxjs';
+-import { Quote, QuoteDetail } from './quote.model';
++import { CreateQuoteRequest, Quote, QuoteDetail } from './quote.model';
+ 
+ // Relative URL: in development the Angular proxy forwards /api to the Quotes API.
+ const QUOTES_URL = '/api/quotes';
+@@ -18,4 +18,11 @@ export class QuotesService {
+   getQuoteById(id: number): Observable<QuoteDetail> {
+     return this.http.get<QuoteDetail>(`${QUOTES_URL}/${id}`);
+   }
++
++  // POST /api/quotes. Requires a bearer token (added by the auth interceptor). Not idempotent and
++  // never retried here: the caller decides whether to submit again.
++  createQuote(request: CreateQuoteRequest): Observable<Quote> {
++    const body: CreateQuoteRequest = { author: request.author, text: request.text };
++    return this.http.post<Quote>(QUOTES_URL, body);
++  }
+ }

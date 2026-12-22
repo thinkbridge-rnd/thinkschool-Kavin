@@ -1,0 +1,39 @@
+PASS  [api] POST /api/auth/login returns 200 with access_token, refresh_token, expires_in  -> status=200 keys=access_token,expires_in,refresh_token
+PASS  [api] POST without a token -> 401 (and a Bearer challenge)  -> status=401
+PASS  [api] POST with an invalid token -> 401  -> status=401
+PASS  [api] valid POST -> 201 with Location /api/quotes/{id}  -> status=201 location=/api/quotes/1
+PASS  [api] 201 body is exactly { id, author, text } with trimmed values  -> {"id":1,"author":"Day14 Contract","text":"Contract check quote."}
+PASS  [api] anonymous GET /api/quotes/{id} returns the stored trimmed quote
+PASS  [api] extra body fields (ownerId, id) are ignored: 201 and server-assigned id  -> id=2
+PASS  [api] whitespace author + empty text -> 400 problem+json with errors.author and errors.text  -> status=400 errors={"author":["Author is required."],"text":["Text is required."]}
+PASS  [api] null author and missing text -> 400 for both fields
+PASS  [api] boundary: author exactly 200 -> 201  -> actual=201
+PASS  [api] boundary: author 201 -> 400  -> actual=400
+PASS  [api] boundary: text exactly 1000 -> 201  -> actual=201
+PASS  [api] boundary: text 1001 -> 400  -> actual=400
+PASS  [api] boundary: author 200 padded with 10 spaces each side (trim BEFORE length) -> 201  -> actual=201
+PASS  [api] boundary: author 201 padded -> 400  -> actual=400
+PASS  [api] boundary: author 100 emoji = 200 UTF-16 units -> 201  -> actual=201
+PASS  [api] boundary: author 101 emoji = 202 UTF-16 units -> 400  -> actual=400
+PASS  [api] boundary: text 500 emoji = 1000 units -> 201  -> actual=201
+PASS  [api] boundary: text 501 emoji = 1002 units -> 400  -> actual=400
+PASS  [api] boundary: author only U+FEFF (JS trim removes it, .NET does not) -> accepted -> 201  -> actual=201
+PASS  [api] boundary: author only U+0085 (.NET trims it, JS trim does not) -> rejected -> 400  -> actual=400
+PASS  [api] boundary: author only NBSP U+00A0 -> rejected -> 400  -> actual=400
+PASS  [api] boundary: text only U+3000 ideographic space -> rejected -> 400  -> actual=400
+PASS  [api] malformed JSON -> 400 (no stack trace)  -> status=400
+PASS  [api] non-JSON content type -> 415  -> status=415
+PASS  [ui] anonymous: the real list loads without signing in  -> 8 quotes
+PASS  [ui] empty submit: no POST reaches the real API, focus on Author
+PASS  [ui] signed out: valid draft sends no POST and asks for sign-in, draft kept
+PASS  [ui] wrong password: real API answers 401, UI shows one alert, password cleared
+PASS  [ui] correct credentials: real sign-in succeeds, "Signed in." announced
+PASS  [ui] no token or credentials in localStorage, sessionStorage or cookies
+PASS  [ui] REAL create: exactly one POST, bearer attached, body is exactly {author,text} trimmed  -> {"author":"Day14 Browser","text":"day14-real-mxy4t5xh Small improvements lead to big results."}
+PASS  [ui] REAL create: the API answered 201 with a /api/quotes/{id} Location  -> {"status":201,"location":"/api/quotes/9"}
+PASS  [ui] success: focus returned to the Create Quote button
+PASS  [ui] the new quote appears in the refreshed real list exactly once
+PASS  [api] the quote created from the UI is persisted by the real API (anonymous GET)
+PASS  [ui] page reload signs out (token was memory-only); the quote persists in the list
+
+37/37 real-backend checks passed
