@@ -21,6 +21,14 @@ import { SignInForm } from '../auth/sign-in-form';
 import { ControlView, controlView } from '../forms/control-view';
 import { classifyCreateFailure } from './quote-api-errors';
 import {
+  SESSION_EXPIRED_NOTICE,
+  SIGN_IN_FIRST_NOTICE,
+  countText,
+  createdNotListedMessage,
+  requiredMessage,
+  tooLongMessage,
+} from './quote-form-messages';
+import {
   MAX_AUTHOR_LENGTH,
   MAX_LENGTH_ERROR,
   MAX_TEXT_LENGTH,
@@ -36,14 +44,6 @@ import { QuotesService } from './quotes.service';
 
 let nextId = 0;
 
-const SIGN_IN_FIRST_NOTICE = 'Sign in first, then choose Submit quote again. Your text is kept.';
-const SESSION_EXPIRED_NOTICE = 'Your session has expired. Sign in again to continue. Your text is kept.';
-
-const FIELD_LABEL: Readonly<Record<QuoteField, string>> = {
-  author: 'author name',
-  text: 'quote text',
-};
-
 function validationMessages(
   field: QuoteField,
   max: number,
@@ -54,21 +54,13 @@ function validationMessages(
   }
   const messages: string[] = [];
   if (errors[REQUIRED_ERROR]) {
-    messages.push(`Enter the ${FIELD_LABEL[field]}. It can't be empty or only spaces.`);
+    messages.push(requiredMessage(field));
   }
   const tooLong = errors[MAX_LENGTH_ERROR] as TrimmedMaxLengthError | undefined;
   if (tooLong) {
-    messages.push(
-      `Shorten the ${FIELD_LABEL[field]} to ${max} characters or fewer. It is ${tooLong.actual} now.`,
-    );
+    messages.push(tooLongMessage(field, max, tooLong.actual));
   }
   return messages;
-}
-
-function countText(length: number, max: number): string {
-  return length > max
-    ? `${length} of ${max} characters, ${length - max} too many`
-    : `${length} of ${max} characters`;
 }
 
 // Create-a-quote card: a typed Reactive Form with trim-aware validators that mirror Quote.Create
@@ -132,6 +124,8 @@ export class QuoteCreate {
 
   readonly authorMessages = this.fieldMessages('author', this.authorView, MAX_AUTHOR_LENGTH);
   readonly textMessages = this.fieldMessages('text', this.textView, MAX_TEXT_LENGTH);
+  // True when either field holds text. The form-version switch uses it to avoid discarding a draft.
+  readonly hasDraft = computed(() => this.authorView().value !== '' || this.textView().value !== '');
   readonly showAuthorError = computed(() => this.authorMessages().length > 0);
   readonly showTextError = computed(() => this.textMessages().length > 0);
 
@@ -173,10 +167,9 @@ export class QuoteCreate {
       }
       untracked(() => {
         this.createdAwaitingList.set(null);
-        if (!listed.some((q) => q.id === quote.id)) {
-          this.status.set(
-            `Quote created as number ${quote.id} by ${quote.author}. The list shows only the first ${listed.length} quotes, so it is not displayed here.`,
-          );
+        const message = createdNotListedMessage(quote, listed);
+        if (message !== null) {
+          this.status.set(message);
         }
       });
     });
@@ -263,7 +256,10 @@ export class QuoteCreate {
 
   private onCreated(quote: Quote): void {
     this.submitting.set(false);
-    this.form.reset();
+    // Reset after the panel is gone: Chrome fires `blur` on the focused control when it is removed
+    // (e.g. a submit with Enter in Author), and that would mark it touched again after a reset made
+    // now, so the reopened form would show a premature error.
+    afterNextRender(() => this.form.reset(), { injector: this.injector });
     this.submitAttempted.set(false);
     this.serverErrors.set({});
     this.open.set(false);

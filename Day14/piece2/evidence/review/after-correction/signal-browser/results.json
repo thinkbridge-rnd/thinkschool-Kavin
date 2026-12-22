@@ -1,0 +1,447 @@
+{
+  "axe": [
+    {
+      "state": "1 default (Reactive Forms) with the version selector",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".hint",
+              "inDay13Hero": true
+            },
+            {
+              "target": "blockquote",
+              "inDay13Hero": false
+            },
+            {
+              "target": ".author",
+              "inDay13Hero": false
+            }
+          ]
+        }
+      ],
+      "passes": 41
+    },
+    {
+      "state": "2 Signal form open, empty, signed out",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true
+            },
+            {
+              "target": "legend",
+              "inDay13Hero": false
+            },
+            {
+              "target": ".choice:nth-child(2) > span",
+              "inDay13Hero": false
+            },
+            {
+              "target": ".choice:nth-child(3) > span",
+              "inDay13Hero": false
+            },
+            {
+              "target": "blockquote",
+              "inDay13Hero": false
+            },
+            {
+              "target": ".author",
+              "inDay13Hero": false
+            }
+          ]
+        }
+      ],
+      "passes": 41
+    },
+    {
+      "state": "3 Signal form invalid submit",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true
+            },
+            {
+              "target": "label[for=\"sign-in-0-password\"]",
+              "inDay13Hero": false
+            },
+            {
+              "target": "blockquote",
+              "inDay13Hero": false
+            },
+            {
+              "target": ".author",
+              "inDay13Hero": false
+            }
+          ]
+        }
+      ],
+      "passes": 41
+    },
+    {
+      "state": "4 Signal form after server 400",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".version-status",
+              "inDay13Hero": false
+            },
+            {
+              "target": "blockquote",
+              "inDay13Hero": false
+            },
+            {
+              "target": ".author",
+              "inDay13Hero": false
+            }
+          ]
+        }
+      ],
+      "passes": 41
+    },
+    {
+      "state": "7 discard confirmation visible",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "a > span",
+              "inDay13Hero": false
+            },
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false
+            }
+          ]
+        }
+      ],
+      "passes": 41
+    },
+    {
+      "state": "8 mobile Signal form invalid",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "#hero-title",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".lead",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".hero-inner > .hint",
+              "inDay13Hero": true
+            },
+            {
+              "target": ".session",
+              "inDay13Hero": false
+            },
+            {
+              "target": ".link",
+              "inDay13Hero": false
+            },
+            {
+              "target": "li:nth-child(1) > article > blockquote",
+              "inDay13Hero": false
+            },
+            {
+              "target": "li:nth-child(1) > article > .author",
+              "inDay13Hero": false
+            },
+            {
+              "target": "li:nth-child(2) > article > blockquote",
+              "inDay13Hero": false
+            },
+            {
+              "target": "li:nth-child(2) > article > .author",
+              "inDay13Hero": false
+            }
+          ]
+        }
+      ],
+      "passes": 41
+    }
+  ],
+  "checks": [
+    {
+      "name": "default: only the Reactive Forms form is rendered, Reactive option checked",
+      "pass": true,
+      "detail": "{\"reactive\":true,\"signal\":false,\"checked\":\"reactive\"}"
+    },
+    {
+      "name": "axe: 1 default (Reactive Forms) with the version selector - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard: ArrowRight on the radio group switches to Signal Forms (only that form rendered)",
+      "pass": true,
+      "detail": "{\"reactive\":false,\"signal\":true,\"checked\":\"signal\"}"
+    },
+    {
+      "name": "switch announced in the status region",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "focus stays on the checked radio after switching",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tab from the radio group reaches the Create Quote button",
+      "pass": true,
+      "detail": "{\"tag\":\"button\",\"id\":\"\",\"type\":\"button\",\"label\":\"Create Quote\",\"invalid\":null,\"value\":null}"
+    },
+    {
+      "name": "Enter opens the Signal form and focuses Author",
+      "pass": true,
+      "detail": "{\"tag\":\"input\",\"id\":\"quote-create-signal-0-author\",\"type\":\"text\",\"label\":\"\",\"invalid\":\"false\",\"value\":null}"
+    },
+    {
+      "name": "pristine: no error is shown just from opening/focusing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 2 Signal form open, empty, signed out - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "focus indicator: focused Author has a visible outline (>= 2px)",
+      "pass": true,
+      "detail": "{\"style\":\"solid\",\"width\":3}"
+    },
+    {
+      "name": "real blur on empty Author: required error appears, linked via aria-describedby (error first)",
+      "pass": true,
+      "detail": "!Enter the author name. It can't be empty or only spaces. | Who said it. Spaces at the start and end are ignored. | 0 of 200 characters"
+    },
+    {
+      "name": "Author reports aria-invalid=true, the untouched Text field shows nothing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "typing a real value clears the Author error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "counter shows the trimmed length",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Enter in Author submits; Text empty -> no POST, focus on the first invalid field (Text)",
+      "pass": true,
+      "detail": "{\"tag\":\"textarea\",\"id\":\"quote-create-signal-0-text\",\"type\":null,\"label\":\"\",\"invalid\":\"true\",\"value\":null}"
+    },
+    {
+      "name": "axe: 3 Signal form invalid submit - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Enter in the textarea inserts a newline and does not submit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "signed out + valid draft: no POST, focus moves to the email field, draft kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "signed in: focus moves to Author, draft still there",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "400: server message shown on Author, focused, aria-invalid, describedby resolves",
+      "pass": true,
+      "detail": "{\"tag\":\"input\",\"id\":\"quote-create-signal-0-author\",\"type\":\"text\",\"label\":\"\",\"invalid\":\"true\",\"value\":null}"
+    },
+    {
+      "name": "400: draft kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "400: submitting the same rejected value again sends nothing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: 4 Signal form after server 400 - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "400: editing the field clears its server error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "503: exactly one POST (no automatic retry), alert shown, draft kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "in flight: exactly one POST despite repeated Enter; fields read-only; aria-busy; button says Creating…",
+      "pass": true,
+      "detail": "{\"readonly\":true,\"busy\":\"true\",\"radiosDisabled\":true,\"label\":\"Creating…\"}"
+    },
+    {
+      "name": "in flight: the form-version radios are disabled (unsafe switching blocked)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "success: payload is exactly {author,text}, trimmed",
+      "pass": true,
+      "detail": "{\"author\":\"Kavin  x\",\"text\":\"line one\\nline two\"}"
+    },
+    {
+      "name": "success: form closed, focus returns to the Create Quote button, list reloaded",
+      "pass": true,
+      "detail": "gets=2"
+    },
+    {
+      "name": "reopen after success: fields empty, pristine, no errors",
+      "pass": true,
+      "detail": "{\"author\":\"\",\"text\":\"\",\"errors\":0,\"errorIds\":[],\"focus\":\"quote-create-signal-0-author\"}"
+    },
+    {
+      "name": "draft: switching asks first, nothing changes yet, focus on \"Keep editing\"",
+      "pass": true,
+      "detail": "{\"reactive\":false,\"signal\":true,\"checked\":\"signal\",\"focus\":\"Keep editing\"}"
+    },
+    {
+      "name": "axe: 7 discard confirmation visible - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "draft: Keep editing keeps the text and the form, returns focus to the radio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "draft: Discard and switch shows only the Reactive form",
+      "pass": true,
+      "detail": "{\"reactive\":true,\"signal\":false,\"checked\":\"reactive\"}"
+    },
+    {
+      "name": "mobile 375px: no horizontal scrolling with the selector and invalid Signal form",
+      "pass": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "axe: 8 mobile Signal form invalid - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no unexpected console errors or page errors during the run",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "checks": 37,
+    "failed": 0
+  }
+}

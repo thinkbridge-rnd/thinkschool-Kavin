@@ -81,7 +81,7 @@
   </div>
 </section>
 
-<app-quote-create
+<app-quote-create-host
   [listedQuotes]="status() === 'success' ? quotes() : null"
   (created)="reload()"
 />

@@ -1,0 +1,110 @@
+{
+  "checks": [
+    {
+      "name": "before submit: fields dirty+touched, valid, not readonly",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "while submitting: both fields readonly=true (the schema readonly() rule)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "while submitting: field dirty=false, touched=false, invalid=false although values are unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "while submitting: root form touched=true, dirty=false, invalid=false, root itself is NOT readonly",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "after the failed request: readonly lifted and the real state is back (dirty, touched, valid), draft kept",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "states": {
+    "beforeSubmit": {
+      "author": {
+        "value": "Kavin",
+        "dirty": true,
+        "touched": true,
+        "invalid": false,
+        "readonly": false,
+        "submitting": false
+      },
+      "text": {
+        "value": "Some quote text.",
+        "dirty": true,
+        "touched": false,
+        "invalid": false,
+        "readonly": false,
+        "submitting": false
+      },
+      "form": {
+        "dirty": true,
+        "touched": true,
+        "invalid": false,
+        "readonly": false,
+        "submitting": false
+      }
+    },
+    "whileSubmitting": {
+      "author": {
+        "value": "Kavin",
+        "dirty": false,
+        "touched": false,
+        "invalid": false,
+        "readonly": true,
+        "submitting": true
+      },
+      "text": {
+        "value": "Some quote text.",
+        "dirty": false,
+        "touched": false,
+        "invalid": false,
+        "readonly": true,
+        "submitting": true
+      },
+      "form": {
+        "dirty": false,
+        "touched": true,
+        "invalid": false,
+        "readonly": false,
+        "submitting": true
+      }
+    },
+    "afterFailure": {
+      "author": {
+        "value": "Kavin",
+        "dirty": true,
+        "touched": true,
+        "invalid": false,
+        "readonly": false,
+        "submitting": false
+      },
+      "text": {
+        "value": "Some quote text.",
+        "dirty": true,
+        "touched": true,
+        "invalid": false,
+        "readonly": false,
+        "submitting": false
+      },
+      "form": {
+        "dirty": true,
+        "touched": true,
+        "invalid": false,
+        "readonly": false,
+        "submitting": false
+      }
+    }
+  },
+  "summary": {
+    "checks": 5,
+    "failed": 0
+  }
+}

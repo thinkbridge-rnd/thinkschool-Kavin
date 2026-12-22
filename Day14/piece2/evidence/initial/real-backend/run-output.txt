@@ -1,0 +1,16 @@
+PASS  [real] real sign-in through the UI (real /api/auth/login)
+PASS  [real] padded valid values: one POST, real 201 with id/author/text  -> sent=1 status=201
+PASS  [real] payload was exactly {author,text}, already trimmed by the client  -> {"author":"Day14 Signal","text":"Real Signal Forms quote."}
+PASS  [real] real GET returns the stored trimmed quote
+PASS  [real] success: form closed and fully reset
+PASS  [real] author only U+0085 (.NET trims it): client blocks (0 POST), real API also answers 400  -> client POSTs=0 server=400
+PASS  [real] author only U+00A0: client blocks (0 POST), real API also answers 400  -> client POSTs=0 server=400
+PASS  [real] author only U+3000: client blocks (0 POST), real API also answers 400  -> client POSTs=0 server=400
+PASS  [real] author only U+FEFF: client sends it and the real API accepts it (201)
+PASS  [real] author 100 emoji (200 units): client sends, real API 201  -> client POSTs=1 status=201
+PASS  [real] author 101 emoji (202 units): client blocks, real API 400  -> client POSTs=0 status=400
+PASS  [real] text 500 emoji (1000 units): client sends, real API 201  -> client POSTs=1 status=201
+PASS  [real] text 501 emoji (1002 units): client blocks, real API 400  -> client POSTs=0 status=400
+PASS  [real] invalid token: real API answers 401, draft kept, sign-in asked again  -> status=401
+
+14/14 real-backend checks passed

@@ -1,0 +1,615 @@
+{
+  "checks": [
+    {
+      "name": "A reactive: Enter in Author submits once; after the 201 focus is on the trigger",
+      "pass": true,
+      "detail": "{\"posts\":1,\"focus\":\"Create Quote\"}"
+    },
+    {
+      "name": "A reactive: reopened form has blank values, dirty=false, touched=false",
+      "pass": false,
+      "detail": "{\"version\":\"reactive\",\"posts\":1,\"closedFocusIsTrigger\":true,\"authorValue\":\"\",\"textValue\":\"\",\"author\":{\"dirty\":false,\"touched\":true},\"text\":{\"dirty\":false,\"touched\":false},\"visibleErrors\":[\"author-error:!Enter the author name. It can't be empt\"],\"ariaInvalid\":\"true\",\"focusOnAuthor\":true}"
+    },
+    {
+      "name": "A reactive: reopened form shows no premature error, aria-invalid=false, focus on Author",
+      "pass": false,
+      "detail": "{\"errors\":[\"author-error:!Enter the author name. It can't be empt\"],\"invalid\":\"true\"}"
+    },
+    {
+      "name": "A signal: Enter in Author submits once; after the 201 focus is on the trigger",
+      "pass": true,
+      "detail": "{\"posts\":1,\"focus\":\"Create Quote\"}"
+    },
+    {
+      "name": "A signal: reopened form has blank values, dirty=false, touched=false",
+      "pass": true,
+      "detail": "{\"version\":\"signal\",\"posts\":1,\"closedFocusIsTrigger\":true,\"authorValue\":\"\",\"textValue\":\"\",\"author\":{\"dirty\":false,\"touched\":false},\"text\":{\"dirty\":false,\"touched\":false},\"visibleErrors\":[],\"ariaInvalid\":\"false\",\"focusOnAuthor\":true}"
+    },
+    {
+      "name": "A signal: reopened form shows no premature error, aria-invalid=false, focus on Author",
+      "pass": true,
+      "detail": "{\"errors\":[],\"invalid\":\"false\"}"
+    },
+    {
+      "name": "B1 fresh: pristine, untouched on both fields and the form",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B2 focus without editing: dirty=false, touched=false",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B3 blur without editing: Author touched=true, dirty=false, invalid=true (required); Text untouched",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B4 typing: Author dirty=true, !dirty=false, invalid=false; touched stays true from step 3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B5 blur after editing: Author dirty=true, touched=true, invalid=false; Text still untouched",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B6 cleared: value empty, Author STAYS dirty=true (dirty does not revert), invalid=true, error shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B7 invalid submit: no POST, both fields touched and invalid, whole form touched+invalid, focus on Author",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B8 failed submit: values kept, both dirty+touched, valid again (a 500 is not a field error), submitting=false",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B9 success + reopen: blank, every field and the form dirty=false touched=false, no errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B10 cancel + reopen: blank, dirty=false, touched=false, no errors, focus on Author",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B whole form vs field: form.dirty/touched are true as soon as one field is (step 4 and 5 rows)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: arrow key with a draft asks first; only the reactive form exists; radio still reactive; focus on \"Keep editing\"",
+      "pass": true,
+      "detail": "{\"fm\":{\"reactive\":1,\"signal\":0},\"radio\":\"reactive\",\"focus\":\"Keep editing\"}"
+    },
+    {
+      "name": "C reactive->signal: Keep editing keeps the draft, closes the prompt, focus returns to the reactive radio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: collapsing keeps the draft (form hidden)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: a COLLAPSED form with a draft still asks before switching",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: reopening after Keep editing shows the draft",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: after a failed submit the draft still blocks an unconfirmed switch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: active submission locks the selector, a forced click changes nothing, one POST",
+      "pass": true,
+      "detail": "{\"disabled\":true,\"help\":\" Switching is unavailable while a quote is being created. \",\"fm\":{\"reactive\":1,\"signal\":0}}"
+    },
+    {
+      "name": "C reactive->signal: after the 201 the selector is enabled again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: Discard and switch leaves exactly one form (signal) and the radio matches",
+      "pass": true,
+      "detail": "{\"reactive\":0,\"signal\":1}"
+    },
+    {
+      "name": "C reactive->signal: the new form is empty with no stale errors (old form had 1)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: switching back (no draft, no prompt) gives a fresh reactive form",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C reactive->signal: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: arrow key with a draft asks first; only the signal form exists; radio still signal; focus on \"Keep editing\"",
+      "pass": true,
+      "detail": "{\"fm\":{\"reactive\":0,\"signal\":1},\"radio\":\"signal\",\"focus\":\"Keep editing\"}"
+    },
+    {
+      "name": "C signal->reactive: Keep editing keeps the draft, closes the prompt, focus returns to the signal radio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: collapsing keeps the draft (form hidden)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: a COLLAPSED form with a draft still asks before switching",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: reopening after Keep editing shows the draft",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: after a failed submit the draft still blocks an unconfirmed switch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: active submission locks the selector, a forced click changes nothing, one POST",
+      "pass": true,
+      "detail": "{\"disabled\":true,\"help\":\" Switching is unavailable while a quote is being created. \",\"fm\":{\"reactive\":0,\"signal\":1}}"
+    },
+    {
+      "name": "C signal->reactive: after the 201 the selector is enabled again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: Discard and switch leaves exactly one form (reactive) and the radio matches",
+      "pass": true,
+      "detail": "{\"reactive\":1,\"signal\":0}"
+    },
+    {
+      "name": "C signal->reactive: the new form is empty with no stale errors (old form had 1)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: switching back (no draft, no prompt) gives a fresh signal form",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C signal->reactive: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D 400: one POST, server message on Author, focus Author, aria-invalid=true",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D resubmitting the unchanged values sends nothing and keeps the error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D editing only Quote Text: the Author error remains, correctly associated (describedby, aria-invalid), Author still invalid",
+      "pass": true,
+      "detail": "{\"ids\":[\"quote-create-signal-0-author-error\",\"quote-create-signal-0-author-hint\",\"quote-create-signal-0-author-count\"],\"errorFirst\":true,\"text\":\"!That author name is not accepted.\",\"invalid\":\"true\",\"authorErrors\":[\"server\"]}"
+    },
+    {
+      "name": "D submitting after the Text edit does NOT re-send the rejected Author",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D correcting Author clears its server error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D corrected submission succeeds with exactly {author,text}",
+      "pass": true,
+      "detail": "{\"author\":\"Accepted Author\",\"text\":\"Original text more\"}"
+    },
+    {
+      "name": "D 500: exactly one POST (no automatic retry), alert shown, draft kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D 500: an intentional retry with the same values is allowed and succeeds",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D network: exactly one POST (no automatic retry), alert shown, draft kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D network: an intentional retry with the same values is allowed and succeeds",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "stateTable": [
+    {
+      "step": "1 fresh form (component created, panel collapsed)",
+      "how": "no interaction",
+      "author": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": false,
+        "touched": false,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": []
+    },
+    {
+      "step": "2 opened; Author focused, not edited",
+      "how": "Enter on Create Quote (focus moves to Author)",
+      "author": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": false,
+        "touched": false,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": []
+    },
+    {
+      "step": "3 blur Author without editing",
+      "how": "click the card heading (focus leaves Author, goes nowhere)",
+      "author": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": true,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": false,
+        "touched": true,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": [
+        "author-error:!Enter the author name. It can't be empt"
+      ]
+    },
+    {
+      "step": "4 type valid text in Author",
+      "how": "keyboard.type(\"Kavin\")",
+      "author": {
+        "value": "Kavin",
+        "dirty": true,
+        "notDirty": false,
+        "touched": true,
+        "invalid": false,
+        "errors": []
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": true,
+        "touched": true,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": []
+    },
+    {
+      "step": "5 blur Author after editing",
+      "how": "Tab out of Author (focus lands in Text)",
+      "author": {
+        "value": "Kavin",
+        "dirty": true,
+        "notDirty": false,
+        "touched": true,
+        "invalid": false,
+        "errors": []
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": true,
+        "touched": true,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": []
+    },
+    {
+      "step": "6 clear the previously entered Author text",
+      "how": "select all + Delete",
+      "author": {
+        "value": "",
+        "dirty": true,
+        "notDirty": false,
+        "touched": true,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": true,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": true,
+        "touched": true,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": [
+        "author-error:!Enter the author name. It can't be empt",
+        "text-error:!Enter the quote text. It can't be empty"
+      ]
+    },
+    {
+      "step": "7 invalid submission (both fields empty)",
+      "how": "Enter in Author",
+      "author": {
+        "value": "",
+        "dirty": true,
+        "notDirty": false,
+        "touched": true,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": true,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": true,
+        "touched": true,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": [
+        "author-error:!Enter the author name. It can't be empt",
+        "text-error:!Enter the quote text. It can't be empty"
+      ]
+    },
+    {
+      "step": "8 failed submission (500), draft kept",
+      "how": "Enter in Author, mocked 500",
+      "author": {
+        "value": "Kavin",
+        "dirty": true,
+        "notDirty": false,
+        "touched": true,
+        "invalid": false,
+        "errors": []
+      },
+      "text": {
+        "value": "Persistent text.",
+        "dirty": true,
+        "notDirty": false,
+        "touched": true,
+        "invalid": false,
+        "errors": []
+      },
+      "form": {
+        "dirty": true,
+        "touched": true,
+        "invalid": false,
+        "submitting": false
+      },
+      "visibleErrors": []
+    },
+    {
+      "step": "9 successful submit, reset, reopened",
+      "how": "Enter in Author (201), then Enter on trigger",
+      "author": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": false,
+        "touched": false,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": []
+    },
+    {
+      "step": "10 cancel (after typing + blur), reopened",
+      "how": "type, Tab, click Cancel, reopen",
+      "author": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "text": {
+        "value": "",
+        "dirty": false,
+        "notDirty": true,
+        "touched": false,
+        "invalid": true,
+        "errors": [
+          "trimmedRequired"
+        ]
+      },
+      "form": {
+        "dirty": false,
+        "touched": false,
+        "invalid": true,
+        "submitting": false
+      },
+      "visibleErrors": []
+    }
+  ],
+  "resetRegression": [
+    {
+      "version": "reactive",
+      "posts": 1,
+      "closedFocusIsTrigger": true,
+      "authorValue": "",
+      "textValue": "",
+      "author": {
+        "dirty": false,
+        "touched": true
+      },
+      "text": {
+        "dirty": false,
+        "touched": false
+      },
+      "visibleErrors": [
+        "author-error:!Enter the author name. It can't be empt"
+      ],
+      "ariaInvalid": "true",
+      "focusOnAuthor": true
+    },
+    {
+      "version": "signal",
+      "posts": 1,
+      "closedFocusIsTrigger": true,
+      "authorValue": "",
+      "textValue": "",
+      "author": {
+        "dirty": false,
+        "touched": false
+      },
+      "text": {
+        "dirty": false,
+        "touched": false
+      },
+      "visibleErrors": [],
+      "ariaInvalid": "false",
+      "focusOnAuthor": true
+    }
+  ],
+  "summary": {
+    "checks": 51,
+    "failed": 2
+  }
+}

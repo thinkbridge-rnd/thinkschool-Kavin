@@ -1,0 +1,118 @@
+diff --git a/Day13/piece1/quotes-ui/src/app/quotes/quote-create.ts b/Day13/piece1/quotes-ui/src/app/quotes/quote-create.ts
+index 06215c6..018bc52 100644
+--- a/Day13/piece1/quotes-ui/src/app/quotes/quote-create.ts
++++ b/Day13/piece1/quotes-ui/src/app/quotes/quote-create.ts
+@@ -20,6 +20,14 @@ import { AuthService } from '../auth/auth.service';
+ import { SignInForm } from '../auth/sign-in-form';
+ import { ControlView, controlView } from '../forms/control-view';
+ import { classifyCreateFailure } from './quote-api-errors';
++import {
++  SESSION_EXPIRED_NOTICE,
++  SIGN_IN_FIRST_NOTICE,
++  countText,
++  createdNotListedMessage,
++  requiredMessage,
++  tooLongMessage,
++} from './quote-form-messages';
+ import {
+   MAX_AUTHOR_LENGTH,
+   MAX_LENGTH_ERROR,
+@@ -36,14 +44,6 @@ import { QuotesService } from './quotes.service';
+ 
+ let nextId = 0;
+ 
+-const SIGN_IN_FIRST_NOTICE = 'Sign in first, then choose Submit quote again. Your text is kept.';
+-const SESSION_EXPIRED_NOTICE = 'Your session has expired. Sign in again to continue. Your text is kept.';
+-
+-const FIELD_LABEL: Readonly<Record<QuoteField, string>> = {
+-  author: 'author name',
+-  text: 'quote text',
+-};
+-
+ function validationMessages(
+   field: QuoteField,
+   max: number,
+@@ -54,23 +54,15 @@ function validationMessages(
+   }
+   const messages: string[] = [];
+   if (errors[REQUIRED_ERROR]) {
+-    messages.push(`Enter the ${FIELD_LABEL[field]}. It can't be empty or only spaces.`);
++    messages.push(requiredMessage(field));
+   }
+   const tooLong = errors[MAX_LENGTH_ERROR] as TrimmedMaxLengthError | undefined;
+   if (tooLong) {
+-    messages.push(
+-      `Shorten the ${FIELD_LABEL[field]} to ${max} characters or fewer. It is ${tooLong.actual} now.`,
+-    );
++    messages.push(tooLongMessage(field, max, tooLong.actual));
+   }
+   return messages;
+ }
+ 
+-function countText(length: number, max: number): string {
+-  return length > max
+-    ? `${length} of ${max} characters, ${length - max} too many`
+-    : `${length} of ${max} characters`;
+-}
+-
+ // Create-a-quote card: a typed Reactive Form with trim-aware validators that mirror Quote.Create
+ // on the API, accessible errors, and a separate sign-in for the real POST /api/quotes.
+ @Component({
+@@ -132,6 +124,8 @@ export class QuoteCreate {
+ 
+   readonly authorMessages = this.fieldMessages('author', this.authorView, MAX_AUTHOR_LENGTH);
+   readonly textMessages = this.fieldMessages('text', this.textView, MAX_TEXT_LENGTH);
++  // True when either field holds text. The form-version switch uses it to avoid discarding a draft.
++  readonly hasDraft = computed(() => this.authorView().value !== '' || this.textView().value !== '');
+   readonly showAuthorError = computed(() => this.authorMessages().length > 0);
+   readonly showTextError = computed(() => this.textMessages().length > 0);
+ 
+@@ -173,10 +167,9 @@ export class QuoteCreate {
+       }
+       untracked(() => {
+         this.createdAwaitingList.set(null);
+-        if (!listed.some((q) => q.id === quote.id)) {
+-          this.status.set(
+-            `Quote created as number ${quote.id} by ${quote.author}. The list shows only the first ${listed.length} quotes, so it is not displayed here.`,
+-          );
++        const message = createdNotListedMessage(quote, listed);
++        if (message !== null) {
++          this.status.set(message);
+         }
+       });
+     });
+diff --git a/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.html b/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.html
+index 3290269..29d9a0d 100644
+--- a/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.html
++++ b/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.html
+@@ -81,7 +81,7 @@
+   </div>
+ </section>
+ 
+-<app-quote-create
++<app-quote-create-host
+   [listedQuotes]="status() === 'success' ? quotes() : null"
+   (created)="reload()"
+ />
+diff --git a/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.ts b/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.ts
+index e8a0d78..54667c6 100644
+--- a/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.ts
++++ b/Day13/piece1/quotes-ui/src/app/quotes/quotes-explorer.ts
+@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import { Title } from '@angular/platform-browser';
+ import { EMPTY, Observable, Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
+ import { DetailState, Quote } from './quote.model';
+-import { QuoteCreate } from './quote-create';
++import { QuoteCreateHost } from './quote-create-host';
+ import { QuoteDetailPanel } from './quote-detail-panel';
+ import { QuotesService } from './quotes.service';
+ 
+@@ -47,7 +47,7 @@ function describeDetailError(error: unknown): { message: string; notFound: boole
+ @Component({
+   selector: 'app-root',
+   host: { '(document:keydown.escape)': 'closeDetail()' },
+-  imports: [QuoteCreate, QuoteDetailPanel],
++  imports: [QuoteCreateHost, QuoteDetailPanel],
+   templateUrl: './quotes-explorer.html',
+   styleUrl: './quotes-explorer.css',
+ })

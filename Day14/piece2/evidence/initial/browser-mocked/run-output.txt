@@ -1,0 +1,39 @@
+PASS  default: only the Reactive Forms form is rendered, Reactive option checked  -> {"reactive":true,"signal":false,"checked":"reactive"}
+PASS  axe: 1 default (Reactive Forms) with the version selector - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  keyboard: ArrowRight on the radio group switches to Signal Forms (only that form rendered)  -> {"reactive":false,"signal":true,"checked":"signal"}
+PASS  switch announced in the status region
+PASS  focus stays on the checked radio after switching
+PASS  Tab from the radio group reaches the Create Quote button  -> {"tag":"button","id":"","type":"button","label":"Create Quote","invalid":null,"value":null}
+PASS  Enter opens the Signal form and focuses Author  -> {"tag":"input","id":"quote-create-signal-0-author","type":"text","label":"","invalid":"false","value":null}
+PASS  pristine: no error is shown just from opening/focusing
+PASS  axe: 2 Signal form open, empty, signed out - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  focus indicator: focused Author has a visible outline (>= 2px)  -> {"style":"solid","width":3}
+PASS  real blur on empty Author: required error appears, linked via aria-describedby (error first)  -> !Enter the author name. It can't be empty or only spaces. | Who said it. Spaces at the start and end are ignored. | 0 of 200 characters
+PASS  Author reports aria-invalid=true, the untouched Text field shows nothing
+PASS  typing a real value clears the Author error
+PASS  counter shows the trimmed length
+PASS  Enter in Author submits; Text empty -> no POST, focus on the first invalid field (Text)  -> {"tag":"textarea","id":"quote-create-signal-0-text","type":null,"label":"","invalid":"true","value":null}
+PASS  axe: 3 Signal form invalid submit - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  Enter in the textarea inserts a newline and does not submit
+PASS  signed out + valid draft: no POST, focus moves to the email field, draft kept
+PASS  signed in: focus moves to Author, draft still there
+PASS  400: server message shown on Author, focused, aria-invalid, describedby resolves  -> {"tag":"input","id":"quote-create-signal-0-author","type":"text","label":"","invalid":"true","value":null}
+PASS  400: draft kept
+PASS  400: submitting the same rejected value again sends nothing
+PASS  axe: 4 Signal form after server 400 - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  400: editing the field clears its server error
+PASS  503: exactly one POST (no automatic retry), alert shown, draft kept
+PASS  in flight: exactly one POST despite repeated Enter; fields read-only; aria-busy; button says Creating…  -> {"readonly":true,"busy":"true","radiosDisabled":true,"label":"Creating…"}
+PASS  in flight: the form-version radios are disabled (unsafe switching blocked)
+PASS  success: payload is exactly {author,text}, trimmed  -> {"author":"Kavin  x","text":"line one\nline two"}
+PASS  success: form closed, focus returns to the Create Quote button, list reloaded  -> gets=2
+PASS  reopen after success: fields empty, pristine, no errors  -> {"author":"","text":"","errors":0,"errorIds":[],"focus":"quote-create-signal-0-author"}
+PASS  draft: switching asks first, nothing changes yet, focus on "Keep editing"  -> {"reactive":false,"signal":true,"checked":"signal","focus":"Keep editing"}
+PASS  axe: 7 discard confirmation visible - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  draft: Keep editing keeps the text and the form, returns focus to the radio
+PASS  draft: Discard and switch shows only the Reactive form  -> {"reactive":true,"signal":false,"checked":"reactive"}
+PASS  mobile 375px: no horizontal scrolling with the selector and invalid Signal form  -> overflow=0px
+PASS  axe: 8 mobile Signal form invalid - 0 violations outside the Day 13 hero (41 rules passed, 1 need review)
+PASS  no unexpected console errors or page errors during the run
+
+37/37 checks passed
