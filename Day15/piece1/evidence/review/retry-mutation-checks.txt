@@ -1,0 +1,6 @@
+MUTANT: s/new Set(\[0, 502, 503, 504\])/new Set([0, 400, 502, 503, 504])/
+      Tests  15 failed | 8 passed (23)
+MUTANT: s/request.method !== 'GET'/false/
+      Tests  8 failed | 15 passed (23)
+MUTANT: s/\[500, 1000, 2000\]/[500, 1000, 4000]/
+      Tests  2 failed | 21 passed (23)

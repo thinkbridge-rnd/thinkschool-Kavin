@@ -1,0 +1,11 @@
+{
+  "request": "GET /api/quotes?page=abc&size=20",
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "title": "Invalid request",
+    "status": 400,
+    "detail": "The request could not be processed.",
+    "instance": "/api/quotes"
+  }
+}

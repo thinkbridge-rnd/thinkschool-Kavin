@@ -1,8 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, isDevMode, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { EMPTY, Observable, Subject, catchError, map, of, startWith, switchMap, tap } from 'rxjs';
+import { toApiError } from '../http/api-error';
+import { resolvePaging } from './dev-paging';
 import { DetailState, Quote } from './quote.model';
 import { QuoteCreateHost } from './quote-create-host';
 import { QuoteDetailPanel } from './quote-detail-panel';
@@ -19,29 +20,20 @@ interface DetailRequest {
 
 const IDLE: DetailState = { kind: 'idle' };
 
-export const PAGE = 1;
-export const PAGE_SIZE = 20;
 const BASE_TITLE = 'Quotes Explorer';
 
-// Status-based messages only. The response body is never shown: it could hold internal details.
+// Messages come from the typed ApiError, which is built from the status only. The response body
+// is never shown: it could hold internal details.
 function describeError(error: unknown): string {
-  if (error instanceof HttpErrorResponse) {
-    if (error.status === 0) {
-      return "Can't reach the Quotes API. Check that the backend is running, then try again.";
-    }
-    if (error.status >= 500) {
-      return 'The Quotes API ran into a problem. Please try again in a moment.';
-    }
-    return `The request could not be completed (HTTP ${error.status}).`;
-  }
-  return 'Something went wrong while loading quotes. Please try again.';
+  return toApiError(error).userMessage;
 }
 
 function describeDetailError(error: unknown): { message: string; notFound: boolean } {
-  if (error instanceof HttpErrorResponse && error.status === 404) {
+  const apiError = toApiError(error);
+  if (apiError.kind === 'not-found') {
     return { message: 'This quote no longer exists. It may have been removed.', notFound: true };
   }
-  return { message: describeError(error), notFound: false };
+  return { message: apiError.userMessage, notFound: false };
 }
 
 @Component({
@@ -55,6 +47,7 @@ export class QuotesExplorer {
   private readonly quotesService = inject(QuotesService);
   private readonly titleService = inject(Title);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly paging = resolvePaging(window.location.search, isDevMode());
 
   readonly quotes = signal<Quote[]>([]);
   readonly searchTerm = signal('');
@@ -109,7 +102,7 @@ export class QuotesExplorer {
         startWith(undefined),
         tap(() => this.status.set('loading')),
         switchMap(() =>
-          this.quotesService.getQuotes(PAGE, PAGE_SIZE).pipe(
+          this.quotesService.getQuotes(this.paging.page, this.paging.size).pipe(
             tap((quotes) => {
               this.quotes.set(quotes);
               this.status.set('success');

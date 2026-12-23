@@ -1,0 +1,105 @@
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day15/Day13/piece1/quotes-ui
+ ❯  quotes-ui  src/app/http/interceptor-chain.spec.ts (8 tests | 5 failed) 85ms
+     × API_INTERCEPTORS_IsAuthThenErrorThenRetry 15ms
+     × transient503_ThenSuccess_RetriesAndTheConsumerOnlySeesTheResponse 28ms
+     × transient503_Exhausted_ProducesOneFinalTypedServerError 7ms
+     × network0_ThenSuccess_Recovers 5ms
+     × mapping_HappensOnlyAfterRetriesAreUsedUp_NotOnIntermediateFailures 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   quotes-ui  src/app/http/interceptor-chain.spec.ts > interceptor chain: production registration order > API_INTERCEPTORS_IsAuthThenErrorThenRetry
+AssertionError: expected [ [Function authInterceptor], …(2) ] to deeply equal [ [Function authInterceptor], …(2) ]
+- Expected
++ Received
+  [
+    [Function authInterceptor],
+-   [Function errorInterceptor],
+    [Function retryInterceptor],
++   [Function errorInterceptor],
+  ]
+ ❯ src/app/http/interceptor-chain.spec.ts:60:35
+     58|
+     59|   it('API_INTERCEPTORS_IsAuthThenErrorThenRetry', () => {
+     60|     expect([...API_INTERCEPTORS]).toEqual([authInterceptor, errorInter…
+       |                                   ^
+     61|   });
+     62|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+ FAIL   quotes-ui  src/app/http/interceptor-chain.spec.ts > interceptor chain: production registration order > transient503_ThenSuccess_RetriesAndTheConsumerOnlySeesTheResponse
+AssertionError: expected [ …(1) ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   ApiError {
++     "message": "The Quotes API ran into a problem. Please try again in a moment.",
++     "kind": "server",
++     "status": 503,
++     "userMessage": "The Quotes API ran into a problem. Please try again in a moment.",
++     "problem": null,
++     "validationErrors": {},
++     "response": HttpErrorResponse {
++       "error": null,
++       "headers": HttpHeaders {
++         "headers": Map {},
++         "lazyInit": undefined,
++         "lazyUpdate": null,
++         "normalizedNames": Map {},
++       },
++       "message": "Http failure response for /api/quotes?page=1&size=20: 503 Service Unavailable",
++       "name": "HttpErrorResponse",
++       "ok": false,
++       "redirected": undefined,
++       "responseType": undefined,
++       "status": 503,
++       "statusText": "Service Unavailable",
++       "type": undefined,
++       "url": "/api/quotes?page=1&size=20",
++     },
++     "name": "ApiError",
++   },
++ ]
+ ❯ src/app/http/interceptor-chain.spec.ts:69:27
+     67|
+     68|     http.expectOne(URL).flush(null, { status: 503, statusText: 'Servic…
+     69|     expect(result.errors).toEqual([]); // no error is shown during the…
+       |                           ^
+     70|     vi.advanceTimersByTime(500);
+     71|     http.expectOne(URL).flush([{ id: 1, author: 'A', text: 'T' }]);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+ FAIL   quotes-ui  src/app/http/interceptor-chain.spec.ts > interceptor chain: production registration order > transient503_Exhausted_ProducesOneFinalTypedServerError
+Error: Expected one matching request for criteria "Match URL: /api/quotes?page=1&size=20", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ src/app/http/interceptor-chain.spec.ts:85:12
+     83|     for (const delay of [0, 500, 1000, 2000]) {
+     84|       vi.advanceTimersByTime(delay);
+     85|       http.expectOne(URL).flush(null, { status: 503, statusText: 'Serv…
+       |            ^
+     86|     }
+     87|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+ FAIL   quotes-ui  src/app/http/interceptor-chain.spec.ts > interceptor chain: production registration order > network0_ThenSuccess_Recovers
+Error: Expected one matching request for criteria "Match URL: /api/quotes?page=1&size=20", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ src/app/http/interceptor-chain.spec.ts:120:10
+    118|     http.expectOne(URL).error(new ProgressEvent('error'));
+    119|     vi.advanceTimersByTime(500);
+    120|     http.expectOne(URL).flush([]);
+       |          ^
+    121|
+    122|     expect(result.values).toEqual([[]]);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+ FAIL   quotes-ui  src/app/http/interceptor-chain.spec.ts > interceptor chain: production registration order > mapping_HappensOnlyAfterRetriesAreUsedUp_NotOnIntermediateFailures
+Error: Expected one matching request for criteria "Match URL: /api/quotes?page=1&size=20", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ src/app/http/interceptor-chain.spec.ts:151:12
+    149|     for (const delay of [0, 500, 1000, 2000]) {
+    150|       vi.advanceTimersByTime(delay);
+    151|       http.expectOne(URL).flush(null, { status: 503, statusText: 'Serv…
+       |            ^
+    152|     }
+    153|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+ Test Files  1 failed (1)
+      Tests  5 failed | 3 passed (8)
+   Start at  13:48:10
+   Duration  3.14s (transform 132ms, setup 696ms, import 91ms, tests 85ms, environment 1.89s)

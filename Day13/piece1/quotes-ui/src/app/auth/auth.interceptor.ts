@@ -1,6 +1,7 @@
-import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { toApiError } from '../http/api-error';
 import { AuthService } from './auth.service';
 
 const SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -28,7 +29,8 @@ function isTrustedApiRequest(request: HttpRequest<unknown>): boolean {
 }
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!isTrustedApiRequest(request)) {
+  // A caller that set its own Authorization header knows what it is doing: never overwrite it.
+  if (!isTrustedApiRequest(request) || request.headers.has('Authorization')) {
     return next(request);
   }
   const auth = inject(AuthService);
@@ -39,8 +41,11 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authorized = request.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
   return next(authorized).pipe(
     catchError((error: unknown) => {
-      // 401 on a request that carried a token means it expired or was revoked.
-      if (error instanceof HttpErrorResponse && error.status === 401) {
+      // 401 on a request that carried a token means it expired or was revoked. This interceptor is
+      // outermost, so in the app the failure has already been mapped to an ApiError by then; in a
+      // chain without the error interceptor it is still a raw HttpErrorResponse. toApiError
+      // accepts both, so one check covers both.
+      if (toApiError(error).kind === 'unauthorized') {
         auth.expireSession();
       }
       return throwError(() => error);
