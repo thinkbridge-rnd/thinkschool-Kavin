@@ -1,0 +1,12 @@
+{
+  "request": "GET /api/quotes?page=2&size=1",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8",
+  "body": [
+    {
+      "id": 2,
+      "author": "Contract Author 2",
+      "text": "Contract quote text 2."
+    }
+  ]
+}

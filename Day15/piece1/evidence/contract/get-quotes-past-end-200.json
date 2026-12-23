@@ -1,0 +1,6 @@
+{
+  "request": "GET /api/quotes?page=1000000&size=100",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8",
+  "body": []
+}

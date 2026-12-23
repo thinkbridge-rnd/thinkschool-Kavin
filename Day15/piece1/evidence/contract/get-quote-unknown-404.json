@@ -1,0 +1,6 @@
+{
+  "request": "GET /api/quotes/2000000000",
+  "status": 404,
+  "contentType": "",
+  "body": null
+}
