@@ -1,0 +1,8 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-A66CTTNC.js    | main          | 310.65 kB |                78.52 kB
+styles-EHKKSXIP.css | styles        |   1.30 kB |               582 bytes
+                    | Initial total | 311.95 kB |                79.11 kB
+Application bundle generation complete. [6.646 seconds] - 2026-12-23T08:20:56.399Z
+Output location: C:\Users\Kavin\thinkschool-Kavin-day15\Day13\piece1\quotes-ui\dist\quotes-ui

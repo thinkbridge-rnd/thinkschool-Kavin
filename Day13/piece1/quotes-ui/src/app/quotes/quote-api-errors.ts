@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { ApiError } from '../http/api-error';
 import { QuoteField, QuoteFieldErrors } from './quote.model';
 
 const FIELDS: readonly QuoteField[] = ['author', 'text'];
@@ -44,7 +45,10 @@ export type CreateFailure =
 const UNKNOWN_OUTCOME_ADVICE =
   'Your text is still here. Check the list first, then choose Submit quote again if it is missing.';
 
-export function classifyCreateFailure(error: unknown): CreateFailure {
+export function classifyCreateFailure(rawError: unknown): CreateFailure {
+  // The HTTP pipeline delivers an ApiError that wraps the original response. Unwrap it so the
+  // field-level validation below keeps working unchanged.
+  const error = rawError instanceof ApiError ? rawError.response : rawError;
   if (!(error instanceof HttpErrorResponse)) {
     return {
       kind: 'unknown-outcome',

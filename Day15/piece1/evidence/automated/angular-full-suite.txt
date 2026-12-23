@@ -1,0 +1,40 @@
+❯ Building...
+✔ Building...
+Initial chunk files                     | Names                                |  Raw size
+chunk-OWT5FQJG.js                       | -                                    |  73.55 kB |
+chunk-MBZF6TDN.js                       | -                                    |  57.72 kB |
+chunk-WSIZ5SYY.js                       | -                                    |  56.86 kB |
+spec-app-quotes-quote-create.js         | spec-app-quotes-quote-create         |  37.51 kB |
+spec-app-quotes-quote-create-signal.js  | spec-app-quotes-quote-create-signal  |  19.91 kB |
+spec-app-quotes-quotes-detail.js        | spec-app-quotes-quotes-detail        |  19.34 kB |
+spec-app-quotes-quotes-explorer.js      | spec-app-quotes-quotes-explorer      |  13.16 kB |
+spec-app-quotes-quote-create-host.js    | spec-app-quotes-quote-create-host    |  10.89 kB |
+spec-app-auth-auth.js                   | spec-app-auth-auth                   |   7.72 kB |
+spec-app-quotes-quotes-explorer.http.js | spec-app-quotes-quotes-explorer.http |   6.37 kB |
+spec-app-http-interceptor-chain.js      | spec-app-http-interceptor-chain      |   6.08 kB |
+spec-app-http-retry.interceptor.js      | spec-app-http-retry.interceptor      |   5.28 kB |
+chunk-HZXEPMDQ.js                       | -                                    |   5.27 kB |
+spec-app-http-api-error.js              | spec-app-http-api-error              |   5.14 kB |
+spec-app-quotes-quote-validators.js     | spec-app-quotes-quote-validators     |   4.98 kB |
+spec-app-auth-auth.interceptor.js       | spec-app-auth-auth.interceptor       |   4.43 kB |
+chunk-TVKFIQL5.js                       | -                                    |   3.97 kB |
+chunk-AVCBT5QQ.js                       | -                                    |   3.27 kB |
+spec-app-quotes-quote-api-errors.js     | spec-app-quotes-quote-api-errors     |   3.24 kB |
+chunk-GI7EX37R.js                       | -                                    |   2.45 kB |
+styles.css                              | styles                               |   1.60 kB |
+chunk-I6WDYUEV.js                       | -                                    |   1.38 kB |
+chunk-OBG7MRX5.js                       | -                                    |   1.33 kB |
+init-testbed.js                         | init-testbed                         |   1.21 kB |
+chunk-MQHQUU2J.js                       | -                                    |   1.06 kB |
+vitest-mock-patch.js                    | vitest-mock-patch                    | 974 bytes |
+spec-app-quotes-dev-paging.js           | spec-app-quotes-dev-paging           | 913 bytes |
+chunk-6WDGJHTD.js                       | -                                    | 787 bytes |
+chunk-M7HIQVY5.js                       | -                                    | 592 bytes |
+chunk-TKVOZKJY.js                       | -                                    | 511 bytes |
+                                        | Initial total                        | 357.50 kB
+Application bundle generation complete. [4.060 seconds] - 2026-12-23T08:20:33.115Z
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day15/Day13/piece1/quotes-ui
+ Test Files  14 passed (14)
+      Tests  389 passed (389)
+   Start at  13:50:33
+   Duration  11.84s (transform 2.83s, setup 13.43s, import 6.67s, tests 22.92s, environment 43.48s)

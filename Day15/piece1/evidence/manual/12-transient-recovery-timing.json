@@ -1,0 +1,30 @@
+﻿[
+    {
+        "time":  "14:06:02.981",
+        "method":  "GET",
+        "url":  "/api/quotes?page=1\u0026size=20",
+        "status":  503,
+        "source":  "INJECTED (synthetic)"
+    },
+    {
+        "time":  "14:06:03.502",
+        "method":  "GET",
+        "url":  "/api/quotes?page=1\u0026size=20",
+        "status":  503,
+        "source":  "INJECTED (synthetic)"
+    },
+    {
+        "time":  "14:06:04.519",
+        "method":  "GET",
+        "url":  "/api/quotes?page=1\u0026size=20",
+        "status":  503,
+        "source":  "INJECTED (synthetic)"
+    },
+    {
+        "time":  "14:06:06.551",
+        "method":  "GET",
+        "url":  "/api/quotes?page=1\u0026size=20",
+        "status":  200,
+        "source":  "real API"
+    }
+]

@@ -1,0 +1,5 @@
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day15/Day13/piece1/quotes-ui
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:51:19
+   Duration  2.81s (transform 116ms, setup 635ms, import 82ms, tests 68ms, environment 1.72s)

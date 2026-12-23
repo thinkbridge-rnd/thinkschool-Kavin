@@ -1,0 +1,21 @@
+✔ GET /api/quotes?page=1&size=20: 200, application/json, bare array of {id, author, text} (780.3904ms)
+✔ GET /api/quotes: no pagination metadata anywhere (no envelope, no headers) (5.1084ms)
+✔ pagination: size limits the page, and page 2 continues without overlap (17.9249ms)
+✔ pagination: a page past the end is 200 with an empty array, not an error (5.8847ms)
+✔ pagination: no parameters means page 1 with size 10 (4.968ms)
+✔ pagination: size=100 (the maximum) is accepted (3.8399ms)
+✔ GET /api/quotes?page=0&size=20: 400 application/problem+json ValidationProblemDetails (23.3893ms)
+✔ GET /api/quotes?page=-1&size=20: 400 application/problem+json ValidationProblemDetails (2.5267ms)
+✔ GET /api/quotes?page=1&size=0: 400 application/problem+json ValidationProblemDetails (1.8683ms)
+✔ GET /api/quotes?page=1&size=101: 400 application/problem+json ValidationProblemDetails (1.7854ms)
+✔ GET /api/quotes?page=abc: 400 application/problem+json plain ProblemDetails (different shape) (11.9801ms)
+✔ GET /api/quotes/{id}: unknown id is 404 with an EMPTY body (not ProblemDetails) (15.4511ms)
+✔ POST /api/quotes without a token: 401 with an EMPTY body (7.0131ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1040.6266
