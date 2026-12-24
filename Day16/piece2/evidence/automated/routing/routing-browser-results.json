@@ -1,0 +1,231 @@
+{
+  "checks": [
+    {
+      "name": "anonymous /quotes/1 redirects to login with returnUrl",
+      "pass": true,
+      "detail": "/login?returnUrl=%2Fquotes%2F1"
+    },
+    {
+      "name": "anonymous /quotes/1 made zero detail API calls",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "login page shows the sign-in notice",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: login has no violations",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "anonymous /quotes shows cards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cards are links to /quotes/:id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: quotes list has no violations",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "after login the user returns to /quotes/1",
+      "pass": true,
+      "detail": "/quotes/1"
+    },
+    {
+      "name": "detail API called exactly once for id 1",
+      "pass": true,
+      "detail": "[{\"method\":\"GET\",\"url\":\"/api/quotes/1\"}]"
+    },
+    {
+      "name": "detail shows the quote",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Back from the detail page skips the login entry (replaceUrl)",
+      "pass": true,
+      "detail": "/quotes"
+    },
+    {
+      "name": "page refresh loses the in-memory token and returns to login",
+      "pass": true,
+      "detail": "/login?returnUrl=%2Fquotes%2F2"
+    },
+    {
+      "name": "Chrome supports the View Transitions API",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "card click opens /quotes/2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "detail API called for id 2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "list -> detail ran a view transition that became ready",
+      "pass": true,
+      "detail": "[{\"ready\":\"ready\",\"skipped\":false},{\"ready\":\"ready\",\"skipped\":false},{\"ready\":\"ready\",\"skipped\":false}]"
+    },
+    {
+      "name": "shared element name matches on the detail card",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "main landmark received focus after navigation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: quote detail has no violations",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Back returns to /quotes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "search term kept after Back",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no loading skeleton after Back (cached list shown at once)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "detail -> list (Back) ran a view transition that became ready",
+      "pass": true,
+      "detail": "[{\"ready\":\"ready\",\"skipped\":false},{\"ready\":\"ready\",\"skipped\":false},{\"ready\":\"ready\",\"skipped\":false},{\"ready\":\"ready\",\"skipped\":false}]"
+    },
+    {
+      "name": "/quotes/abc shows the invalid-link state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/quotes/0 shows the invalid-link state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/quotes/-1 shows the invalid-link state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/quotes/2147483648 shows the invalid-link state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/quotes/1.5 shows the invalid-link state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "invalid ids made zero detail API calls",
+      "pass": true,
+      "detail": "0 extra"
+    },
+    {
+      "name": "/quotes/999999 called the exact detail endpoint once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/quotes/999999 shows the Quote not found state (real 404)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: quote not found has no violations",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "unknown route shows the friendly not-found page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: page not found has no violations",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "param change /quotes/1 -> /quotes/2 shows quote #2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "prefers-reduced-motion: the transition is skipped (ready rejected)",
+      "pass": true,
+      "detail": "[{\"ready\":\"rejected\",\"skipped\":true},{\"ready\":\"rejected\",\"skipped\":true},{\"ready\":\"rejected\",\"skipped\":true}]"
+    },
+    {
+      "name": "prefers-reduced-motion: navigation still completed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fallback: API removed from the page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "fallback: navigation works without startViewTransition",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "axe": [
+    {
+      "page": "login",
+      "violations": 0,
+      "details": []
+    },
+    {
+      "page": "quotes list",
+      "violations": 0,
+      "details": []
+    },
+    {
+      "page": "quote detail",
+      "violations": 0,
+      "details": []
+    },
+    {
+      "page": "quote not found",
+      "violations": 0,
+      "details": []
+    },
+    {
+      "page": "page not found",
+      "violations": 0,
+      "details": []
+    }
+  ],
+  "summary": {
+    "total": 39,
+    "passed": 39,
+    "failed": 0
+  }
+}

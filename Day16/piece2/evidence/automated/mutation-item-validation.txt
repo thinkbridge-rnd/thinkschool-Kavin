@@ -1,0 +1,22 @@
+     × load_ItemWith_missing author (renamed authorName)_IsControlledErrorNotSuccess 19ms
+     × load_ItemWith_missing text_IsControlledErrorNotSuccess 3ms
+     × load_ItemWith_null author_IsControlledErrorNotSuccess 2ms
+     × load_ItemWith_numeric text_IsControlledErrorNotSuccess 2ms
+     × load_ItemWith_missing id_IsControlledErrorNotSuccess 3ms
+     × load_ItemWith_string id_IsControlledErrorNotSuccess 3ms
+     × load_ItemWith_zero id_IsControlledErrorNotSuccess 3ms
+     × load_ItemWith_negative id_IsControlledErrorNotSuccess 2ms
+     × load_ItemWith_fractional id_IsControlledErrorNotSuccess 2ms
+     × load_ItemWith_id above Int32_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_NaN-like id (null)_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_null array element_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_primitive array element_IsControlledErrorNotSuccess 1ms
+     × load_MixedValidAndMalformed_RejectsTheWholeResponse 1ms
+     × setSearchTerm_AfterMalformedResponse_DoesNotThrow 4ms
+     × refresh_MalformedResponse_KeepsThePreviousValidList 4ms
+     × refresh_MalformedAfterEmptyResult_KeepsTheEmptyList 1ms
+     × retry_ValidDataAfterMalformedInitialResponse_Recovers 1ms
+     × load_ValidQuoteWithExtraFields_IsAcceptedAndHarmlessFieldsAreNotExposed 2ms
+     × load_ValidResponse_ProducesFrozenListAndItemsSoNothingCanMutateThem 2ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  20 failed | 41 passed (61)

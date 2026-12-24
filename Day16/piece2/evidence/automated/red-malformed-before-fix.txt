@@ -1,0 +1,194 @@
+❯ Building...
+✔ Building...
+Initial chunk files             | Names                        |  Raw size
+spec-app-quotes-quotes-store.js | spec-app-quotes-quotes-store | 198.38 kB |
+chunk-HZXEPMDQ.js               | -                            |   5.27 kB |
+styles.css                      | styles                       |   1.98 kB |
+init-testbed.js                 | init-testbed                 |   1.21 kB |
+vitest-mock-patch.js            | vitest-mock-patch            | 974 bytes |
+
+                                | Initial total                | 207.81 kB
+
+Application bundle generation complete. [2.741 seconds] - 2026-12-24T06:32:53.853Z
+
+
+ RUN  v4.1.12 C:/Users/Kavin/thinkschool-Kavin-day16-piece2/Day13/piece1/quotes-ui
+
+ ❯  quotes-ui  src/app/quotes/quotes-store.spec.ts (58 tests | 19 failed) 318ms
+     × load_ItemWith_missing author (renamed authorName)_IsControlledErrorNotSuccess 9ms
+     × load_ItemWith_missing text_IsControlledErrorNotSuccess 2ms
+     × load_ItemWith_null author_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_numeric text_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_missing id_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_string id_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_zero id_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_negative id_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_fractional id_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_id above Int32_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_NaN-like id (null)_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_null array element_IsControlledErrorNotSuccess 1ms
+     × load_ItemWith_primitive array element_IsControlledErrorNotSuccess 1ms
+     × load_MixedValidAndMalformed_RejectsTheWholeResponse 2ms
+     × setSearchTerm_AfterMalformedResponse_DoesNotThrow 3ms
+     × refresh_MalformedResponse_KeepsThePreviousValidList 3ms
+     × refresh_MalformedAfterEmptyResult_KeepsTheEmptyList 2ms
+     × retry_ValidDataAfterMalformedInitialResponse_Recovers 1ms
+     × load_ValidQuoteWithExtraFields_IsAcceptedAndHarmlessFieldsAreNotExposed 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_missing author (renamed authorName)_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_missing text_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_null author_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_numeric text_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_missing id_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_string id_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_zero id_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_negative id_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_fractional id_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_id above Int32_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_NaN-like id (null)_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_null array element_IsControlledErrorNotSuccess
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ItemWith_primitive array element_IsControlledErrorNotSuccess
+AssertionError: expected 'success' to be 'error' // Object.is equality
+
+Expected: "error"
+Received: "success"
+
+ ❯ src/app/quotes/quotes-store.spec.ts:527:30
+    525|       listRequest().flush([item]);
+    526|
+    527|       expect(store.status()).toBe('error');
+       |                              ^
+    528|       expect(store.isInitialFailure()).toBe(true);
+    529|       expect(store.hasLoaded()).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_MixedValidAndMalformed_RejectsTheWholeResponse
+AssertionError: expected 'success' to be 'error' // Object.is equality
+
+Expected: "error"
+Received: "success"
+
+ ❯ src/app/quotes/quotes-store.spec.ts:540:18
+    538|     listRequest().flush([VALID, { id: 2, authorName: 'Kavin', text: 'x…
+    539|
+    540|     expect(store.status()).toBe('error');
+       |                  ^
+    541|     expect(store.quotes()).toEqual([]);
+    542|     expect(store.settledQuotes()).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > setSearchTerm_AfterMalformedResponse_DoesNotThrow
+AssertionError: expected [Function] to not throw an error but 'TypeError: Cannot read properties of …' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"TypeError: Cannot read properties of undefined (reading 'toLowerCase')"
+
+ ❯ src/app/quotes/quotes-store.spec.ts:551:5
+    549|     store.setSearchTerm('kavin');
+    550|
+    551|     expect(() => store.filteredQuotes()).not.toThrow();
+       |     ^
+    552|     expect(store.filteredQuotes()).toEqual([]);
+    553|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > refresh_MalformedResponse_KeepsThePreviousValidList
+AssertionError: expected [ Array(1) ] to deeply equal [ { id: 1, author: 'Kavin', …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "author": "Kavin",
++     "authorName": "Kavin",
+      "id": 1,
+-     "text": "Slow progress is better than no progress",
++     "text": "Wrong contract",
+    },
+  ]
+
+ ❯ src/app/quotes/quotes-store.spec.ts:569:18
+    567|     listRequest().flush([{ id: 1, authorName: 'Kavin', text: 'Wrong co…
+    568|
+    569|     expect(store.quotes()).toEqual([VALID]);
+       |                  ^
+    570|     expect(store.status()).toBe('success');
+    571|     expect(store.isRefreshFailure()).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > refresh_MalformedAfterEmptyResult_KeepsTheEmptyList
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/app/quotes/quotes-store.spec.ts:585:5
+    583|     listRequest().flush([{ id: 1 }]);
+    584|
+    585|     expect(store.isEmpty()).toBe(true);
+       |     ^
+    586|     expect(store.isRefreshFailure()).toBe(true);
+    587|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > retry_ValidDataAfterMalformedInitialResponse_Recovers
+AssertionError: expected 'success' to be 'loading' // Object.is equality
+
+Expected: "loading"
+Received: "success"
+
+ ❯ src/app/quotes/quotes-store.spec.ts:597:33
+    595|     listRequest().flush([VALID]); // flush before asserting so a failu…
+    596|
+    597|     expect(statusWhileRetrying).toBe('loading');
+       |                                 ^
+    598|     expect(store.status()).toBe('success');
+    599|     expect(store.errorMessage()).toBe('');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL   quotes-ui  src/app/quotes/quotes-store.spec.ts > QuotesStore with malformed HTTP 200 responses > load_ValidQuoteWithExtraFields_IsAcceptedAndHarmlessFieldsAreNotExposed
+AssertionError: expected [ { id: 2147483647, …(4) } ] to deeply equal [ { id: 2147483647, …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "author": "Kavin",
++     "createdAt": "2026-01-01",
+      "id": 2147483647,
++     "ownerId": "x",
+      "text": "Slow progress is better than no progress",
+    },
+  ]
+
+ ❯ src/app/quotes/quotes-store.spec.ts:617:5
+    615|
+    616|     expect(store.status()).toBe('success');
+    617|     expect(store.quotes()).toEqual([{ id: 2147483647, author: 'Kavin',…
+       |     ^
+    618|   });
+    619|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  19 failed | 39 passed (58)
+   Start at  12:02:54
+   Duration  2.14s (transform 167ms, setup 385ms, import 267ms, tests 318ms, environment 984ms)

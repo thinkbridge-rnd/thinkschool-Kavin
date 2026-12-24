@@ -1,0 +1,17 @@
+# Day 16 Piece 2 live contract probe: isolated API, temporary SQLite file. Token and password are not recorded.
+POST /api/quotes [Bearer token] "Ada Lovelace" -> 201 /api/quotes/1 keys=author,id,text
+POST /api/quotes [Bearer token] "Grace Hopper" -> 201 /api/quotes/2 keys=author,id,text
+POST /api/quotes [Bearer token] "Alan Turing" -> 201 /api/quotes/3 keys=author,id,text
+POST /api/quotes [no Authorization header] -> 401
+GET /api/quotes?page=1&size=20 [no Authorization header] -> 200 application/json; charset=utf-8
+  body: [{"id":1,"author":"Ada Lovelace","text":"That brain of mine is something more than merely mortal."},{"id":2,"author":"Grace Hopper","text":"The most dangerous phrase is: we have always done it this way."},{"id":3,"author":"Alan Turing","text":"We can only see a short distance ahead."}]
+  array=true count=3 keys=author,id,text idType=number
+GET /api/quotes?page=1&size=2 -> 200 count=2 ids=[1,2]
+GET /api/quotes?page=2&size=2 -> 200 count=1 ids=[3]
+GET /api/quotes?page=99&size=20 -> 200 count=0 ids=[]
+GET /api/quotes (no query) -> default size is <=10 (count=3); the UI always sends page and size explicitly
+GET /api/quotes?size=101 -> 400
+GET /api/quotes?size=0 -> 400
+GET /api/quotes?page=0 -> 400
+GET /api/quotes?page=abc -> 400
+GET /api/quotes/1 [no Authorization header] -> 200 {"id":1,"author":"Ada Lovelace","text":"That brain of mine is something more than merely mortal."}

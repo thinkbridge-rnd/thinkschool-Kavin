@@ -105,44 +105,25 @@ describe('QuotesExplorer', () => {
     expect(el().querySelectorAll('.card').length).toBe(0);
   });
 
-  it('filteredQuotes_SearchByAuthor_ReturnsOnlyThatAuthor', () => {
-    component.quotes.set(QUOTES);
-    component.searchTerm.set('hopper');
+  // Filtering rules (author, text, case, trim, no match) are tested on QuotesStore. These tests
+  // check that the page wires the search box and the cards to it.
+  it('search_TypingAuthor_ShowsOnlyMatchingCards', async () => {
+    await loadQuotes();
+    await type('hopper');
 
-    expect(component.filteredQuotes().map((q) => q.id)).toEqual([2]);
-    pendingRequest().flush([]);
+    expect(cardAuthors()).toEqual(['Grace Hopper']);
+    expect(el().textContent).toContain('1 of 3 loaded quotes match');
   });
 
-  it('filteredQuotes_SearchByText_ReturnsQuotesContainingText', () => {
-    component.quotes.set(QUOTES);
-    component.searchTerm.set('short distance');
+  it('search_ClearButton_RestoresAllCards', async () => {
+    await loadQuotes();
+    await type('hopper');
 
-    expect(component.filteredQuotes().map((q) => q.id)).toEqual([3]);
-    pendingRequest().flush([]);
-  });
+    el().querySelector<HTMLButtonElement>('button[aria-label="Clear search"]')!.click();
+    await fixture.whenStable();
 
-  it('filteredQuotes_MixedCaseTerm_MatchesCaseInsensitively', () => {
-    component.quotes.set(QUOTES);
-    component.searchTerm.set('aDa LoVeLaCe');
-
-    expect(component.filteredQuotes().map((q) => q.id)).toEqual([1]);
-    pendingRequest().flush([]);
-  });
-
-  it('filteredQuotes_PaddedTerm_IsTrimmed', () => {
-    component.quotes.set(QUOTES);
-    component.searchTerm.set('   turing  ');
-
-    expect(component.filteredQuotes().map((q) => q.id)).toEqual([3]);
-    pendingRequest().flush([]);
-  });
-
-  it('filteredQuotes_WhitespaceOnlyTerm_ReturnsAllQuotes', () => {
-    component.quotes.set(QUOTES);
-    component.searchTerm.set('   ');
-
-    expect(component.filteredQuotes()).toEqual(QUOTES);
-    pendingRequest().flush([]);
+    expect(cardAuthors().length).toBe(3);
+    expect(el().querySelector<HTMLInputElement>('#search')!.value).toBe('');
   });
 
   it('filteredQuotes_NoMatch_ShowsNoMatchingMessage', async () => {
@@ -152,28 +133,6 @@ describe('QuotesExplorer', () => {
     expect(component.filteredQuotes()).toEqual([]);
     expect(el().textContent).toContain('No matching quotes');
     expect(el().querySelectorAll('.card').length).toBe(0);
-  });
-
-  it('filteredQuotes_OnlySearchTermChanges_Recomputes', () => {
-    component.quotes.set(QUOTES);
-    expect(component.filteredQuotes().length).toBe(3);
-
-    component.searchTerm.set('grace');
-    expect(component.filteredQuotes().map((q) => q.id)).toEqual([2]);
-
-    component.searchTerm.set('');
-    expect(component.filteredQuotes().length).toBe(3);
-    pendingRequest().flush([]);
-  });
-
-  it('filteredQuotes_OnlyQuotesChange_Recomputes', () => {
-    component.searchTerm.set('alan');
-    component.quotes.set(QUOTES);
-    expect(component.filteredQuotes().map((q) => q.id)).toEqual([3]);
-
-    component.quotes.set([...QUOTES, { id: 4, author: 'Alan Kay', text: 'The best way to predict the future is to invent it.' }]);
-    expect(component.filteredQuotes().map((q) => q.id)).toEqual([3, 4]);
-    pendingRequest().flush([]);
   });
 
   it('load_ApiError_ShowsErrorAndKeepsSearchUsable', async () => {
@@ -198,16 +157,31 @@ describe('QuotesExplorer', () => {
     expect(cardAuthors().length).toBe(3);
   });
 
-  it('refresh_ButtonClicked_ReloadsAndReplacesQuotes', async () => {
+  it('refresh_ButtonClicked_KeepsQuotesVisibleThenReplacesThem', async () => {
     await loadQuotes();
 
     el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.click();
     await fixture.whenStable();
-    expect(component.status()).toBe('loading');
+    expect(component.status()).toBe('success');
+    expect(cardAuthors().length).toBe(3);
+    expect(el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.disabled).toBe(true);
 
     await loadQuotes([QUOTES[0]]);
-    expect(component.quotes()).toEqual([QUOTES[0]]);
     expect(cardAuthors()).toEqual(['Ada Lovelace']);
+    expect(el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.disabled).toBe(false);
+  });
+
+  it('refresh_Fails_ShowsBannerAndKeepsPreviousQuotes', async () => {
+    await loadQuotes();
+
+    el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.click();
+    await fixture.whenStable();
+    pendingRequest().flush('boom', { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(el().querySelector('.refresh-failed')?.textContent).toContain("Couldn't refresh quotes");
+    expect(el().querySelector('.state h2')).toBeNull();
+    expect(cardAuthors().length).toBe(3);
   });
 
   it('refresh_StaleResponseArrivesLate_IsIgnored', async () => {
@@ -222,12 +196,18 @@ describe('QuotesExplorer', () => {
     expect(component.quotes()).toEqual([QUOTES[1]]);
   });
 
-  it('destroy_RequestInFlight_CancelsSubscription', () => {
-    const req = pendingRequest();
+  it('destroy_RequestInFlight_KeepsStoreRequestAndNextVisitReplacesIt', async () => {
+    const first = pendingRequest();
     fixture.destroy();
+    expect(first.cancelled).toBe(false); // the root store, not the page, owns the request
 
-    expect(req.cancelled).toBe(true);
+    const second = TestBed.createComponent(QuotesExplorer);
+    expect(first.cancelled).toBe(true); // opening the list again supersedes it
+    pendingRequest().flush(QUOTES);
+    await second.whenStable();
+    expect(second.componentInstance.quotes()).toEqual(QUOTES);
   });
+
 
   it('render_LoadedQuotes_ShowsAuthorAndTextInCards', async () => {
     await loadQuotes();

@@ -4,8 +4,8 @@
     type="button"
     class="icon-btn hero-refresh"
     aria-label="Refresh quotes"
-    [class.spinning]="status() === 'loading'"
-    [disabled]="status() === 'loading'"
+    [class.spinning]="loading()"
+    [disabled]="loading()"
     (click)="reload()"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -57,21 +57,18 @@
         </button>
       }
     </form>
-    @if (status() === 'success' && quotes().length > 0) {
+    @if (status() === 'success' && loadedCount() > 0) {
       <p class="hint">
-        Searches only the {{ quotes().length }}
-        {{ quotes().length === 1 ? 'quote' : 'quotes' }} loaded on this page.
+        Searches only the {{ loadedCount() }} {{ loadedCount() === 1 ? 'quote' : 'quotes' }} loaded
+        on this page.
       </p>
     }
   </div>
 </section>
 
-<app-quote-create-host
-  [listedQuotes]="status() === 'success' ? quotes() : null"
-  (created)="reload()"
-/>
+<app-quote-create-host [listedQuotes]="settledQuotes()" (created)="reload()" />
 
-<div class="content" [attr.aria-busy]="status() === 'loading'">
+<div class="content" [attr.aria-busy]="loading()">
   @switch (status()) {
     @case ('loading') {
       <div role="status">
@@ -93,11 +90,20 @@
         <span class="state-icon" aria-hidden="true">!</span>
         <h2>Couldn't load quotes</h2>
         <p>{{ errorMessage() }}</p>
-        <button type="button" class="btn" (click)="reload()">Try again</button>
+        <button type="button" class="btn" (click)="retry()">Try again</button>
       </div>
     }
     @case ('success') {
-      @if (quotes().length === 0) {
+      @if (isRefreshFailure()) {
+        <div class="refresh-failed" role="alert">
+          <p>
+            <strong>Couldn't refresh quotes.</strong> Showing the last list loaded.
+            {{ errorMessage() }}
+          </p>
+          <button type="button" class="btn btn-quiet" (click)="retry()">Try again</button>
+        </div>
+      }
+      @if (isEmpty()) {
         <div class="state">
           <span class="state-icon quote" aria-hidden="true">&ldquo;</span>
           <h2>No quotes yet</h2>
@@ -106,14 +112,14 @@
       } @else {
         <p class="count" aria-live="polite">
           @if (searchTerm().trim()) {
-            {{ filteredQuotes().length }} of {{ quotes().length }} loaded
-            {{ quotes().length === 1 ? 'quote' : 'quotes' }} match
+            {{ filteredCount() }} of {{ loadedCount() }} loaded
+            {{ loadedCount() === 1 ? 'quote' : 'quotes' }} match
           } @else {
-            Showing {{ filteredQuotes().length }} of {{ quotes().length }} loaded
-            {{ quotes().length === 1 ? 'quote' : 'quotes' }}
+            Showing {{ filteredCount() }} of {{ loadedCount() }} loaded
+            {{ loadedCount() === 1 ? 'quote' : 'quotes' }}
           }
         </p>
-        @if (filteredQuotes().length === 0) {
+        @if (hasNoMatches()) {
           <div class="state">
             <span class="state-icon quote" aria-hidden="true">&ldquo;</span>
             <h2>No matching quotes</h2>
