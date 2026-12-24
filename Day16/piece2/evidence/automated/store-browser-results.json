@@ -1,0 +1,176 @@
+{
+  "api": [
+    {
+      "name": "login returns 200 and a token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "POST without a token is 401",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "GET list without a token is a 200 bare array",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "list items have exactly id, author, text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no items/totalCount wrapper fields",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "ui": [
+    {
+      "name": "A1 first load shows 3 cards from the bare array",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A2 exactly one list GET with page=1&size=20",
+      "pass": true,
+      "detail": "[\"?page=1&size=20\"]"
+    },
+    {
+      "name": "A3 search is case-insensitive and filters by author",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A4 search matches quote text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A5 no match shows \"No matching quotes\", not the empty-API state",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A6 clearing search restores all cards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A7 typing, no match and clearing made no further list GET",
+      "pass": true,
+      "detail": "[\"?page=1&size=20\"]"
+    },
+    {
+      "name": "A8 tab title shows the filtered count",
+      "pass": true,
+      "detail": "Quotes Explorer (3)"
+    },
+    {
+      "name": "B1 during a refresh the cards stay visible (no skeleton)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B2 the refresh button is disabled while the request is open",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B3 after the answer the button is enabled again and 3 cards remain",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B4 failed refresh shows a banner and keeps the 3 cards",
+      "pass": true,
+      "detail": "Couldn't refresh quotes. Showing the last list loaded. The Quotes API ran into a problem. Please try again in a moment. Try again"
+    },
+    {
+      "name": "B5 the response body is never shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B6 Try again clears the banner and keeps the list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C1 initial failure shows the error state with no cards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C2 Try again after an initial failure loads the quotes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D1 Back shows the held list immediately with no skeleton",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D2 the search term survived the detail visit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "D3 Back made exactly one revalidating list GET",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "E1 the create-triggered refresh shows the new quote (4 cards)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "E2 the older held response did not overwrite the newer list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F1 [SIMULATED] malformed 200 on first load shows the friendly error, no cards",
+      "pass": true,
+      "detail": "!\nCouldn't load quote \n\nThe Quote  API  ent an unexpected re pon e. Plea e try again.\n\nTry again"
+    },
+    {
+      "name": "F2 [SIMULATED] it is not shown as 404 / not found and was not retried",
+      "pass": true,
+      "detail": "[\"?page=1&size=20\"]"
+    },
+    {
+      "name": "F3 [SIMULATED] typing a search after malformed data throws no page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F4 [SIMULATED] Try again with the real API recovers to all cards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F5 [SIMULATED] malformed refresh keeps all valid cards and shows the banner",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F6 [SIMULATED] searching the preserved list still works, no page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F7 axe: the page with the refresh-failure banner has no violations",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "F8 [SIMULATED] Try again with the real API clears the banner",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

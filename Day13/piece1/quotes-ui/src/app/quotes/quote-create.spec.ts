@@ -1025,7 +1025,9 @@ describe('QuotesExplorer with QuoteCreate (mocked HTTP, jsdom)', () => {
       .flush(null, { status: 500, statusText: 'Internal Server Error' });
     await fixture.whenStable();
 
-    expect(el().textContent).toContain("Couldn't load quotes");
+    // The list from before the create stays; the failed refresh shows as a banner above it.
+    expect(el().querySelector('.refresh-failed')!.textContent).toContain("Couldn't refresh quotes");
+    expect(cards()).toHaveLength(2);
     expect(el().querySelector('output.status')!.textContent!.trim()).toBe('Quote created.');
     expect(el().querySelector('form.form')).toBeNull(); // the draft is not restored: the quote exists
     http.expectNone((r) => r.method === 'POST');

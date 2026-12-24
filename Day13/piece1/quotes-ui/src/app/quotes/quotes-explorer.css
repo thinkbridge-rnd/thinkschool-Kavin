@@ -416,3 +416,24 @@ blockquote {
     transform: none;
   }
 }
+
+/* A refresh failed but the last loaded list is still shown below it. */
+.refresh-failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 760px;
+  margin: 0 auto var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--tangerine-soft);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--tangerine);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+}
+
+.refresh-failed p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
