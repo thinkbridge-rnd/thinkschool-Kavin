@@ -1,0 +1,63 @@
+<section class="page" [attr.aria-busy]="state().kind === 'loading'">
+  <a class="back" routerLink="/quotes">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M15 5l-7 7 7 7"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    All quotes
+  </a>
+
+  @let s = state();
+  @switch (s.kind) {
+    @case ('loading') {
+      <div role="status" class="card">
+        <span class="sr-only">Loading quote…</span>
+        <div class="skeleton-block" aria-hidden="true">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar short"></span>
+          <span class="bar author-bar"></span>
+        </div>
+      </div>
+    }
+    @case ('success') {
+      <article class="card detail" [style.view-transition-name]="'quote-' + s.quote.id">
+        <h1 class="sr-only">Quote by {{ s.quote.author }}</h1>
+        <span class="detail-mark" aria-hidden="true">&ldquo;</span>
+        <blockquote class="detail-text">{{ s.quote.text }}</blockquote>
+        <p class="detail-author">{{ s.quote.author }}</p>
+        <p class="detail-id">Quote #{{ s.quote.id }}</p>
+      </article>
+    }
+    @case ('not-found') {
+      <div class="card state" role="alert">
+        <h1>Quote not found</h1>
+        <p>There is no quote #{{ s.id }}. It may have been removed.</p>
+        <a class="btn" routerLink="/quotes">Back to all quotes</a>
+      </div>
+    }
+    @case ('invalid') {
+      <div class="card state" role="alert">
+        <h1>That isn't a valid quote link</h1>
+        <p>
+          A quote link ends in a whole number from 1 upwards, for example /quotes/1. No request was
+          sent.
+        </p>
+        <a class="btn" routerLink="/quotes">Back to all quotes</a>
+      </div>
+    }
+    @case ('error') {
+      <div class="card state" role="alert">
+        <h1>Couldn't load this quote</h1>
+        <p>{{ s.message }}</p>
+        <button type="button" class="btn" (click)="retry()">Try again</button>
+      </div>
+    }
+  }
+</section>

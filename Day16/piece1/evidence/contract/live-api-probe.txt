@@ -1,0 +1,16 @@
+# Live API contract probe: isolated API (ASP.NET Core 10, Development, temporary SQLite file, http://127.0.0.1:5199).
+# Run 2026-12-24 on branch day16-piece1-routing-guards. Two quotes were created first with a bearer token
+# (token and password are not recorded). Every GET below was sent WITHOUT an Authorization header.
+
+GET /api/quotes?page=1&size=20 [no Authorization header] -> 200 application/json; charset=utf-8
+  body: [{"id":1,"author":"Probe Author One","text":"First probe quote."},{"id":2,"author":"Probe Author Two","text":"Second probe quote."}]
+  array=true count=2 keys=author,id,text idType=number
+GET /api/quotes/1 [no Authorization header] -> 200 application/json; charset=utf-8 | {"id":1,"author":"Probe Author One","text":"First probe quote."}
+GET /api/quotes/999999 [no Authorization header] -> 404 (none) | <empty body>
+GET /api/quotes/0 [no Authorization header] -> 404 (none) | <empty body>
+GET /api/quotes/-1 [no Authorization header] -> 404 (none) | <empty body>
+GET /api/quotes/abc [no Authorization header] -> 404 (none) | <empty body>
+GET /api/quotes/1.5 [no Authorization header] -> 404 (none) | <empty body>
+GET /api/quotes/2147483647 [no Authorization header] -> 404 (none) | <empty body>
+GET /api/quotes/2147483648 [no Authorization header] -> 404 (none) | <empty body>
+GET /api/quotes/99999999999999999999 [no Authorization header] -> 404 (none) | <empty body>

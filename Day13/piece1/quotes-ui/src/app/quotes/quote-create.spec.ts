@@ -9,6 +9,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AuthService, LOGIN_URL } from '../auth/auth.service';
 import { authInterceptor } from '../auth/auth.interceptor';
+import { provideRouter } from '@angular/router';
 import { QuoteCreate } from './quote-create';
 import { QuotesExplorer } from './quotes-explorer';
 import { Quote } from './quote.model';
@@ -940,6 +941,7 @@ describe('QuotesExplorer with QuoteCreate (mocked HTTP, jsdom)', () => {
         provideZonelessChangeDetection(),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
+        provideRouter([]),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -1036,10 +1038,8 @@ describe('QuotesExplorer with QuoteCreate (mocked HTTP, jsdom)', () => {
     await fixture.whenStable();
     expect(cards()).toEqual(['Grace Hopper']);
 
-    el().querySelector<HTMLButtonElement>('.card-hit')!.click();
-    http.expectOne('/api/quotes/2').flush(QUOTES[1]);
-    await fixture.whenStable();
-    expect(el().querySelector('app-quote-detail-panel')).not.toBeNull();
+    // Opening a quote is now navigation to the routed detail page (covered in app.routes.spec).
+    expect(el().querySelector('a.card-hit')!.getAttribute('href')).toBe('/quotes/2');
   });
 
   it('anonymousBrowse_NoSignIn_ListLoadsAndCreateButtonIsAvailable', () => {

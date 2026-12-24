@@ -1,0 +1,9 @@
+<section class="page">
+  @if (auth.sessionExpired()) {
+    <p class="notice" role="status">Your session expired. Please sign in again to continue.</p>
+  } @else if (returnUrl() !== '/quotes') {
+    <p class="notice" role="status">Sign in to view this page.</p>
+  }
+  <app-sign-in-form heading="Sign in" [pageHeading]="true" (signedIn)="onSignedIn()" />
+  <p class="back"><a routerLink="/quotes">Continue browsing quotes without signing in</a></p>
+</section>

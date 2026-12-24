@@ -1,39 +1,24 @@
-<header class="nav">
-  <div class="nav-inner">
-    <a class="brand" href="/" aria-label="Quotes home">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <rect width="32" height="32" rx="9" fill="currentColor" />
-        <path
-          class="logo-mark"
-          d="M9.5 21.5v-4.2c0-3.1 1.6-5.2 4.5-5.8l.6 1.6c-1.6.5-2.4 1.5-2.5 2.9h2.4v5.5H9.5Zm8.5 0v-4.2c0-3.1 1.6-5.2 4.5-5.8l.6 1.6c-1.6.5-2.4 1.5-2.5 2.9h2.4v5.5H18Z"
-        />
-      </svg>
-      <span>Quotes</span>
-    </a>
-    <button
-      type="button"
-      class="icon-btn"
-      aria-label="Refresh quotes"
-      [class.spinning]="status() === 'loading'"
-      [disabled]="status() === 'loading'"
-      (click)="reload()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path
-          d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-    </button>
-  </div>
-</header>
-
 <section class="hero" aria-labelledby="hero-title">
   <span class="hero-mark" aria-hidden="true">&ldquo;</span>
+  <button
+    type="button"
+    class="icon-btn hero-refresh"
+    aria-label="Refresh quotes"
+    [class.spinning]="status() === 'loading'"
+    [disabled]="status() === 'loading'"
+    (click)="reload()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
   <div class="hero-inner">
     <h1 id="hero-title">Words worth keeping.</h1>
     <p class="lead">A calm place to browse quotes and the people behind them.</p>
@@ -86,7 +71,7 @@
   (created)="reload()"
 />
 
-<main class="content" [attr.aria-busy]="status() === 'loading'">
+<div class="content" [attr.aria-busy]="status() === 'loading'">
   @switch (status()) {
     @case ('loading') {
       <div role="status">
@@ -145,22 +130,19 @@
             @for (quote of filteredQuotes(); track quote.id; let i = $index) {
               <li
                 class="card"
-                [class.selected]="quote.id === selectedId()"
                 [style.--i]="i < 9 ? i : 9"
+                [style.view-transition-name]="'quote-' + quote.id"
               >
                 <article>
                   <span class="card-mark" aria-hidden="true">&ldquo;</span>
                   <blockquote>{{ quote.text }}</blockquote>
                   <p class="author">{{ quote.author }}</p>
                 </article>
-                <button
-                  type="button"
+                <a
                   class="card-hit"
-                  aria-haspopup="dialog"
-                  [attr.aria-expanded]="quote.id === selectedId()"
+                  [routerLink]="['/quotes', quote.id]"
                   [attr.aria-label]="'Open quote by ' + quote.author"
-                  (click)="onCardClick(quote.id, $event)"
-                ></button>
+                ></a>
               </li>
             }
           </ul>
@@ -168,14 +150,4 @@
       }
     }
   }
-</main>
-
-@if (panelOpen()) {
-  <app-quote-detail-panel
-    [state]="detail()"
-    [refreshing]="refreshBusy()"
-    (closed)="closeDetail()"
-    (retry)="retryDetail()"
-    (refresh)="refreshFromPanel()"
-  />
-}
+</div>

@@ -6,6 +6,7 @@ import {
 } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_INTERCEPTORS } from '../http/api-interceptors';
 import { Quote } from './quote.model';
@@ -44,6 +45,7 @@ describe('QuotesExplorer through the production interceptors', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
+        provideRouter([]),
         provideHttpClient(withInterceptors([...API_INTERCEPTORS])),
         provideHttpClientTesting(),
       ],
@@ -161,34 +163,5 @@ describe('QuotesExplorer through the production interceptors', () => {
     expect(alertText()).toContain('could not understand this request');
     expect(alertText()).not.toContain('internal detail');
     http.expectNone((r) => r.url === '/api/quotes');
-  });
-
-  it('detail_Missing404_ShowsTheMissingQuoteMessageWithoutRetry', async () => {
-    listRequest().flush(QUOTES);
-    await settle();
-    el().querySelector<HTMLButtonElement>('.card-hit')!.click();
-    await settle();
-    http.expectOne('/api/quotes/1').flush(null, { status: 404, statusText: 'Not Found' });
-    await settle();
-
-    expect(el().textContent).toContain('no longer exists');
-    http.expectNone('/api/quotes/1');
-  });
-
-  it('detail_SelectingAnotherQuoteDuringRetryBackoff_CancelsTheStaleRequestChain', async () => {
-    listRequest().flush(QUOTES);
-    await settle();
-    const cards = el().querySelectorAll<HTMLButtonElement>('.card-hit');
-    cards[0].click();
-    await settle();
-    http.expectOne('/api/quotes/1').flush(null, { status: 503, statusText: 'x' });
-    await vi.advanceTimersByTimeAsync(200); // quote 1 is in its backoff
-
-    cards[1].click(); // switchMap unsubscribes from quote 1, including its pending retry timer
-    await settle();
-    http.expectOne('/api/quotes/2').flush({ id: 2, author: 'Grace Hopper', text: 'x' });
-    await vi.advanceTimersByTimeAsync(60_000);
-
-    http.expectNone('/api/quotes/1'); // the old retry never fired
   });
 });

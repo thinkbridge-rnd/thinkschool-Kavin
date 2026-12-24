@@ -10,6 +10,7 @@
   border-radius: var(--radius-sm);
 }
 
+h1,
 h3 {
   margin: 0;
   font-size: 1.05rem;
@@ -121,4 +122,10 @@ input[aria-invalid='true'] {
   *::after {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* As the page's own h1 (login page) the heading is larger than the inline h3 variant. */
+h1 {
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  letter-spacing: -0.02em;
 }

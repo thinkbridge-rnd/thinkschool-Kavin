@@ -77,3 +77,25 @@ body {
   outline: 3px solid var(--emerald-rich);
   outline-offset: 3px;
 }
+
+/* ---------- Route view transitions ----------
+   Angular wraps each navigation in document.startViewTransition() (withViewTransitions). A list
+   card and the detail card share view-transition-name "quote-<id>", so the browser morphs one
+   into the other. The pseudo-elements live outside any component, so this must be global. */
+::view-transition-group(*) {
+  animation-duration: var(--dur-card);
+  animation-timing-function: var(--ease);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-fade);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

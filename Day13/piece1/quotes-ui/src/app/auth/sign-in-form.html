@@ -6,7 +6,11 @@
   [attr.aria-busy]="submitting()"
   (ngSubmit)="submit()"
 >
-  <h3 [id]="ids.title">Sign in to create quotes</h3>
+  @if (pageHeading()) {
+    <h1 [id]="ids.title">{{ heading() }}</h1>
+  } @else {
+    <h3 [id]="ids.title">{{ heading() }}</h3>
+  }
   <p class="note">Both fields are required. Browsing quotes never needs an account.</p>
 
   <div class="field">
