@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Quote } from './quote.model';
 import { QuotesExplorer } from './quotes-explorer';
@@ -48,7 +49,7 @@ describe('QuotesExplorer', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
     title = TestBed.inject(Title);
@@ -200,7 +201,7 @@ describe('QuotesExplorer', () => {
   it('refresh_ButtonClicked_ReloadsAndReplacesQuotes', async () => {
     await loadQuotes();
 
-    el().querySelector<HTMLButtonElement>('.nav .icon-btn')!.click();
+    el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.click();
     await fixture.whenStable();
     expect(component.status()).toBe('loading');
 

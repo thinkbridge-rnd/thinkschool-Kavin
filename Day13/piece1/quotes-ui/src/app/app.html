@@ -1,0 +1,36 @@
+<a class="skip" href="#main-content" (click)="$event.preventDefault(); main.focus()">
+  Skip to main content
+</a>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" routerLink="/quotes" aria-label="Quotes home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="9" fill="currentColor" />
+        <path
+          class="logo-mark"
+          d="M9.5 21.5v-4.2c0-3.1 1.6-5.2 4.5-5.8l.6 1.6c-1.6.5-2.4 1.5-2.5 2.9h2.4v5.5H9.5Zm8.5 0v-4.2c0-3.1 1.6-5.2 4.5-5.8l.6 1.6c-1.6.5-2.4 1.5-2.5 2.9h2.4v5.5H18Z"
+        />
+      </svg>
+      <span>Quotes</span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a
+        routerLink="/quotes"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="listLinkMatch"
+        ariaCurrentWhenActive="page"
+        >Quotes</a
+      >
+      @if (auth.signedIn()) {
+        <button type="button" class="link-btn" (click)="signOut()">Sign out</button>
+      } @else {
+        <a routerLink="/login" [queryParams]="{ returnUrl: currentUrl() }">Sign in</a>
+      }
+    </nav>
+  </div>
+</header>
+
+<main id="main-content" #main tabindex="-1">
+  <router-outlet />
+</main>

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   DestroyRef,
@@ -8,6 +7,7 @@ import {
   afterNextRender,
   computed,
   inject,
+  input,
   output,
   signal,
   viewChild,
@@ -15,24 +15,26 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { controlView } from '../forms/control-view';
+import { toApiError } from '../http/api-error';
 import { trimmedRequired } from '../quotes/quote-validators';
 import { AuthService } from './auth.service';
 
 let nextId = 0;
 
+// In the app the error interceptor has already turned the failure into an ApiError; a raw
+// HttpErrorResponse (no interceptor) is accepted too. toApiError handles both, so the 401 message
+// is not lost behind the interceptor chain.
 function describeLoginError(error: unknown): string {
-  if (error instanceof HttpErrorResponse) {
-    if (error.status === 401) {
+  switch (toApiError(error).kind) {
+    case 'unauthorized':
       return 'The email or password is incorrect. Check both and try again.';
-    }
-    if (error.status === 0) {
+    case 'network':
       return "Can't reach the Quotes API. Check that the backend is running, then try again.";
-    }
-    if (error.status >= 500) {
+    case 'server':
       return 'The Quotes API ran into a problem. Please try again in a moment.';
-    }
+    default:
+      return 'Sign-in did not work. Please try again.';
   }
-  return 'Sign-in did not work. Please try again.';
 }
 
 // Minimal sign-in for the real POST /api/auth/login. It only reports success; the token lives in
@@ -49,6 +51,9 @@ export class SignInForm {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly signedIn = output<void>();
+  // Inline in the create-quote area the heading is an h3; on the login page it is the page's h1.
+  readonly heading = input('Sign in to create quotes');
+  readonly pageHeading = input(false);
 
   readonly ids = (() => {
     const base = `sign-in-${nextId++}`;

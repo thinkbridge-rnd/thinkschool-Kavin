@@ -1,0 +1,152 @@
+:host {
+  display: block;
+}
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin-bottom: var(--space-4);
+  color: var(--emerald-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back svg {
+  width: 20px;
+  height: 20px;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.card {
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.detail {
+  position: relative;
+}
+
+.detail-mark {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 4.5rem;
+  line-height: 0.8;
+  color: var(--tangerine);
+  user-select: none;
+}
+
+.detail-text {
+  margin: var(--space-3) 0 var(--space-5);
+  font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.detail-author {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-weight: 650;
+}
+
+.detail-id {
+  display: inline-block;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--mint);
+  color: var(--emerald-deep);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.state h1 {
+  margin: 0 0 var(--space-2);
+  max-width: none;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.state p {
+  margin: 0 0 var(--space-4);
+  color: var(--text-muted);
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--emerald);
+  color: var(--white);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.btn:hover {
+  background: var(--emerald-deep);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.skeleton-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bar {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--mint) 25%, #f4fbf8 50%, var(--mint) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.bar.short {
+  width: 60%;
+}
+
+.bar.author-bar {
+  width: 35%;
+  margin-top: var(--space-3);
+  height: 12px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+  .btn {
+    transition: none;
+  }
+}

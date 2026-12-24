@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+.notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--tangerine-soft);
+  color: var(--text);
+}
+
+.back {
+  margin-top: var(--space-5);
+}
+
+.back a {
+  color: var(--emerald-deep);
+  font-weight: 600;
+}
