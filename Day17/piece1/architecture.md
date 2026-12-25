@@ -24,6 +24,8 @@ Browser --HTTPS, CORS-limited--> quotes-bff (Container App, system-assigned MI)
 - **Frontend:** `environment.apiBaseUrl` is `''` in dev (proxy) and the BFF origin in production (`fileReplacements`).
   The auth interceptor adds the bearer token only when the request origin equals that configured origin and the path is under
   `/api/` but not `/api/auth/`.
+- **Static prerender:** `/`, `/quotes`, `/login` are prerendered at build time (`@angular/ssr`, `outputMode: static`); the list is prerendered as a loading
+  skeleton and the data is always fetched in the browser. Guarded and unknown routes use `/index.csr.html`. See lighthouse-results.md.
 - **Nav refresh button:** lives in the shell, shown only on `/quotes`, calls the existing `QuotesStore.refresh()` (switchMap, so no
   stale response wins). A guard ignores a second click before the button is disabled.
 

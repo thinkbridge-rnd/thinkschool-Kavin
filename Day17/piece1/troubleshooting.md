@@ -18,8 +18,11 @@
 | 6 | A shell test used `/nowhere`, but the test router has no wildcard route | `NG04002` in the test run | Dropped that case |
 | 7 | Relied on `disabled` alone to stop duplicate refresh requests | Real-browser check: two synchronous clicks can arrive before the disabled attribute renders | Added a `refreshing()` guard in `App.refresh()` and a test; mutation check confirmed |
 | 8 | Hero-mark LCP and SEO gaps were not noticed until Lighthouse ran | Lighthouse SEO 82 | Added meta description, robots.txt |
+| 9 | Assumed the SEO and cache tweaks would reach the performance target | Median mobile 77 after them | Read the LCP breakdown (client render delay), then prerendered |
+| 10 | After enabling prerender, assumed `swa deploy` would work, but the build had no root `index.html` (`/` is a redirect) | Deploy binary: "Failed to find a default file"; my first command filtered the output and I tested the old site | Prerendered the empty path too; read the deploy output before testing the live site |
+| 11 | The latest `@angular/ssr` is 22.x and would not match Angular 21 | Checked versions before installing | Pinned `@angular/ssr@21.2.34` and `platform-server@21.2.28` |
 
 ## Other issues
 - `docker` daemon was not running at first: started Docker Desktop. The agent was refused permission to stop Docker/WSL afterwards.
-- `az network dns zone list` failed for this subscription: treated as "no DNS zone available".
+- `az network dns zone list` failed because `Microsoft.Network` is not registered; `az resource list` shows 0 DNS zones.
 - Long heredocs in the Bash tool failed on quoting; files were written with the Write tool instead.

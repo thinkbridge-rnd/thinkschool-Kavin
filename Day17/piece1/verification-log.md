@@ -8,7 +8,7 @@ Labels: **automated** (tests), **real** (against live Azure), **simulated** (bro
 | `Quotes.Tests.Unit` | 345 passed |
 | `Tests.Domain` | 29 passed |
 | `Quotes.Tests.Integration` (SQLite) | 527 passed, including 16 new in `ServiceReadAuthorizationTests` |
-| `Quotes.Tests.SqlServer` | **not run**: needs Docker/Testcontainers; Docker was not running during the full-solution run and the SQL Server project was not re-run afterwards |
+| `Quotes.Tests.SqlServer` | not run locally; **passed in GitHub CI** on commit df12773 (SQL Server 2022 Testcontainers job) |
 | `Quotes.Bff.Tests` (new) | 34 passed |
 | Angular (`ng test`) | 479 passed (473 measured before the refresh-button work; new: API URL/trust tests, shell refresh tests) |
 | Angular production build | passes; initial bundle 279.88 kB raw / 78.44 kB transfer (was 274.21 / 76.21 before Day 17) |
@@ -54,8 +54,24 @@ Search text, sign-in state and paging are held by the existing Signals store and
 call, unit-tested to keep the list visible until the new response arrives.
 
 ## Accessibility
-Lighthouse accessibility 100 on all six runs. The keyboard-trap script `e2e/browser-a11y.mjs` had an outdated selector
-(`button` instead of the `a` card link); it was changed to `a` but **not re-run** (needs a local API and Playwright).
+Lighthouse accessibility 100 on all runs (before and after prerendering). `e2e/browser-a11y.mjs` (Playwright + axe-core, API
+**mocked** at the browser layer, local dev server on port 4300) after fixing the outdated keyboard-trap selector:
+**53/53 checks passed, 0 axe violations across 10 states** (including "no keyboard trap" and mobile 375 px). Output: `evidence/a11y-run/`.
+
+## Live refresh behaviour (real, after prerendering; BFF response delayed 2 s by the browser to make the state observable)
+Two synchronous clicks plus one click on the disabled button produced **1** BFF request; during loading the button was
+`disabled` and `spinning`; afterwards it was enabled again. No console errors or hydration warnings on `/quotes`, `/login`, `/`,
+`/quotes/1` (redirects to `/login` when signed out) and an unknown path.
+
+## GitHub CI (real, `gh pr checks 66`, commit df12773)
+Day 17 Azure: `bff-build-test` pass (1m3s), `ui-build-test` pass (27s), `deploy` skipping (by design, no OIDC variables).
+CI: Build and test pass, SQL Server 2022 integration pass, Coverage gate pass. Day 13 Angular: pass. These are CI results for that
+commit only; the prerender commit is verified locally and live, and its CI result is shown on the PR after it is pushed.
+
+## Still not verified live
+Login and quote creation with real credentials: the production API has no registration endpoint and the seed user exists only in
+Development, so no authorised test account is available. A read-only Managed Identity writing was **not** exercised live (the BFF has
+no such path); it is proven by `ServiceReadAuthorizationTests` (403, nothing written) and by `GrantsEdit` using only `RequiredAppRole`.
 
 ## Secret scan
 Pattern scan (client secrets, private keys, JWT-shaped strings) over Day17, the workflow and the Angular source/public:

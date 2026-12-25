@@ -2,58 +2,47 @@
   "mobile": [
     {
       "run": 1,
-      "performance": 77,
+      "performance": 98,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "lcp": "3.1 s",
-      "cls": "0.002",
-      "tbt": "640 ms",
-      "fcp": "1.0 s",
+      "lcp": "1.1 s",
+      "cls": "0",
+      "tbt": "160 ms",
+      "fcp": "1.1 s",
       "failed": [
-        "largest-contentful-paint:0.74",
-        "total-blocking-time:0.46",
-        "max-potential-fid:0.03",
-        "unused-javascript:0",
         "llms-txt:0",
         "network-dependency-tree-insight:0"
       ]
     },
     {
       "run": 2,
-      "performance": 88,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "lcp": "3.1 s",
-      "cls": "0.002",
-      "tbt": "180 ms",
-      "fcp": "1.2 s",
+      "lcp": "1.0 s",
+      "cls": "0",
+      "tbt": "40 ms",
+      "fcp": "1.0 s",
       "failed": [
-        "largest-contentful-paint:0.75",
-        "speed-index:0.71",
-        "max-potential-fid:0.74",
         "unused-javascript:0.5",
         "llms-txt:0",
-        "lcp-breakdown-insight:0",
         "network-dependency-tree-insight:0"
       ]
     },
     {
       "run": 3,
-      "performance": 73,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "lcp": "2.9 s",
-      "cls": "0.002",
-      "tbt": "980 ms",
+      "lcp": "1.0 s",
+      "cls": "0",
+      "tbt": "80 ms",
       "fcp": "1.0 s",
       "failed": [
-        "largest-contentful-paint:0.81",
-        "total-blocking-time:0.28",
-        "max-potential-fid:0",
-        "unused-javascript:0",
+        "unused-javascript:0.5",
         "llms-txt:0",
         "network-dependency-tree-insight:0"
       ]
@@ -62,56 +51,49 @@
   "desktop": [
     {
       "run": 1,
-      "performance": 96,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "lcp": "1.2 s",
-      "cls": "0.003",
-      "tbt": "100 ms",
+      "lcp": "0.5 s",
+      "cls": "0",
+      "tbt": "0 ms",
       "fcp": "0.5 s",
       "failed": [
-        "largest-contentful-paint:0.89",
-        "max-potential-fid:0.83",
-        "unused-javascript:0",
+        "unused-javascript:0.5",
         "llms-txt:0",
         "network-dependency-tree-insight:0"
       ]
     },
     {
       "run": 2,
-      "performance": 73,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
       "lcp": "0.5 s",
-      "cls": "0.003",
-      "tbt": "750 ms",
+      "cls": "0",
+      "tbt": "0 ms",
       "fcp": "0.5 s",
       "failed": [
-        "total-blocking-time:0.12",
-        "max-potential-fid:0.21",
+        "unused-javascript:0.5",
         "llms-txt:0",
-        "lcp-breakdown-insight:0",
         "network-dependency-tree-insight:0"
       ]
     },
     {
       "run": 3,
-      "performance": 92,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100,
-      "lcp": "1.2 s",
-      "cls": "0.003",
+      "lcp": "0.5 s",
+      "cls": "0",
       "tbt": "0 ms",
       "fcp": "0.5 s",
       "failed": [
-        "largest-contentful-paint:0.89",
-        "speed-index:0.5",
-        "unused-javascript:0",
+        "unused-javascript:0.5",
         "llms-txt:0",
-        "lcp-breakdown-insight:0",
         "network-dependency-tree-insight:0"
       ]
     }

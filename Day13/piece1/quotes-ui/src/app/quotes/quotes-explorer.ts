@@ -1,4 +1,5 @@
-import { Component, DestroyRef, effect, inject, isDevMode, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Component, DestroyRef, PLATFORM_ID, effect, inject, isDevMode, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { resolvePaging } from './dev-paging';
@@ -20,7 +21,9 @@ export class QuotesExplorer {
   private readonly store = inject(QuotesStore);
   private readonly titleService = inject(Title);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly paging = resolvePaging(window.location.search, isDevMode());
+  private readonly view = inject(DOCUMENT).defaultView; // null while prerendering
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly paging = resolvePaging(this.view?.location.search ?? '', isDevMode());
 
   // Read-only views of the store. Nothing here can write them.
   readonly quotes = this.store.quotes;
@@ -42,12 +45,16 @@ export class QuotesExplorer {
   // Also done when returning with a held list, so Back does not replay the entrance.
   readonly introDone = signal(
     this.store.loadedCount() > 0 ||
-      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false),
+      (this.view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false),
   );
 
   constructor() {
     // Every visit asks the API again. A list held from a previous visit stays visible meanwhile.
-    this.store.load(this.paging);
+    // The build-time prerender has no API to ask: it keeps the loading skeleton, which is also
+    // what the browser shows first, so hydration matches.
+    if (this.isBrowser) {
+      this.store.load(this.paging);
+    }
 
     // Side effect outside Angular's view: keep the browser tab title in sync.
     const originalTitle = this.titleService.getTitle();

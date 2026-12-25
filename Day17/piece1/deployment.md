@@ -21,10 +21,17 @@ the new one became healthy. Roll back with
 `az containerapp update -n quotes-api -g thinkschool-rg --image thinkschoolkavinacr.azurecr.io/thinkschool-quotes-api/quotes-api-quotes-api-day5:azd-deploy-1796987191`
 (this also needs the `EntraId__*` env vars removed, or the old image simply ignores the extra policy).
 
-## Persistence
+## Persistence (inspected, nothing changed)
 The API's connection string is `Data Source=/tmp/quotes.db` with no volume: **ephemeral SQLite**. Each new revision starts empty.
 The deployed list was already empty (`[]`) before the update, so no data was lost; this is a known limitation, not fixed here
-(Azure Files or a database would need approval).
+
+Data-loss risks: any new revision, restart, scale-to-zero cycle (min replicas 0, cooldown 300 s) or platform move drops `/tmp`,
+including users, quotes and refresh tokens. There are no users in production at all today (the seed user is Development only).
+Options (none applied): (1) **Azure SQL Database free offer** (serverless, monthly free allowance; verify eligibility on the free-trial
+subscription): the API already supports SQL Server (`Database:Provider=SqlServer`, tested in CI), so this is the recommended lowest-cost
+safe option; it needs approval because `Microsoft.Sql` is not registered here and a server, access rules and a connection-string secret must be created.
+(2) Azure Files volume for SQLite: cheap, but SQLite file locking over SMB is unreliable, so not recommended.
+(3) Keep ephemeral SQLite for the demo: no cost, no durability.
 
 ## Build notes
 - Docker Desktop was started locally for the BFF image. `az acr build` is **not permitted** on this registry
@@ -48,13 +55,21 @@ already in use. I did not re-check live pricing during the run, so treat "about 
      `repo:thinkbridge-rnd/thinkschool-Kavin:environment:production`.
   2. Grant it `Contributor` on `thinkschool-rg` and `AcrPush` on the registry (needs an Owner).
   3. Add the three repository variables and a `production` environment.
-- The workflow has **not** run on GitHub yet, so no CI result is claimed. The existing `ci.yml` and `day13-angular.yml` were not changed.
+- GitHub run on commit df12773: build/test jobs passed, `deploy` skipped. The deploy job itself has **never run**, so deployment
+  from CI is unproven. The existing `ci.yml` and `day13-angular.yml` were not changed.
+- **Can OIDC be set up without the Portal GitHub OAuth integration?** Yes, technically: the signed-in Azure user is Owner on the
+  subscription and admin on the repo, so an Entra app and federated credential can be created with `az ad app create` and
+  `az ad app federated-credential create`, roles granted with `az role assignment create`, and variables set with `gh variable set`.
+  Not done: it creates an identity with Azure role assignments, which needs your approval. Proposed least privilege: AcrPush on the
+  registry; Contributor only on `quotes-bff` and `quotes-ui-kavin` (or the resource group if scoped roles do not cover
+  `swa deploy` and identity assignment); subject `repo:thinkbridge-rnd/thinkschool-Kavin:environment:production`.
+  The deploy job runs only on `main`, so proving it needs a merge, which is yours to approve.
 - The BFF test project is not in `QuotesApi.slnx`: `ci.yml` checks that the solution's test projects equal its own list and gates on API
   coverage, so adding it would have changed a working pipeline. The new workflow runs it instead.
 
 ## Custom domain
-Not configured. `az staticwebapp hostname list` shows no custom hostnames; `az network dns zone list` returned an error
-for this subscription (no usable DNS zone), and no domain is owned. `*.azurestaticapps.net` is **not** a custom domain.
+Not configured. `az staticwebapp hostname list` shows no custom hostnames; `Microsoft.Network` is not registered in this subscription
+and `az resource list` finds 0 DNS zones, and no domain is owned. `*.azurestaticapps.net` is **not** a custom domain.
 When a domain is provided: add a CNAME `www -> wonderful-meadow-0419ae200.4.azurestaticapps.net` at the DNS provider, run
 `az staticwebapp hostname set -n quotes-ui-kavin -g thinkschool-rg --hostname www.<domain>` (Azure issues the certificate),
 then add `https://www.<domain>` to the BFF CORS origins (`Cors__AllowedOrigins__2` env var).

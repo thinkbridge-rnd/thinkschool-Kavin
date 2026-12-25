@@ -1,36 +1,51 @@
 # Lighthouse results
 
-Tool: Lighthouse 13.9.1 (Node API, headless Chrome, default mobile and `desktop` presets), target
-`https://wonderful-meadow-0419ae200.4.azurestaticapps.net/quotes`, run from my laptop on 2026-12-25 with Docker Desktop and
-other apps running. Raw data: `evidence/lighthouse-results.json`. No audit was disabled or skipped.
+Tool: Lighthouse 13.9.1 (Node API, headless Chrome, default mobile config and the `desktop` config), target
+`https://wonderful-meadow-0419ae200.4.azurestaticapps.net/quotes` (live), run from my laptop on 2026-12-25.
+Raw data: `evidence/lighthouse-results.json` (final) and `evidence/lighthouse-results-before-prerender.json`.
+No audit was disabled or skipped, and no API response was mocked.
 
-## Final runs (after the SEO/caching changes)
-| Form factor | Run | Perf | A11y | Best Pr. | SEO | LCP | TBT | CLS |
-|---|---|---|---|---|---|---|---|---|
-| Mobile | 1 | 77 | 100 | 100 | 100 | 3.1 s | 640 ms | 0.002 |
-| Mobile | 2 | 88 | 100 | 100 | 100 | 3.1 s | 180 ms | 0.002 |
-| Mobile | 3 | 73 | 100 | 100 | 100 | 2.9 s | 980 ms | 0.002 |
-| Desktop | 1 | 96 | 100 | 100 | 100 | 1.2 s | 100 ms | 0.003 |
-| Desktop | 2 | 73 | 100 | 100 | 100 | 0.5 s | 750 ms | 0.003 |
-| Desktop | 3 | 92 | 100 | 100 | 100 | 1.2 s | 0 ms | 0.003 |
+## Final runs (after build-time prerendering)
+| Form factor | Run | Perf | A11y | Best Pr. | SEO | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|---|
+| Mobile | 1 | 98 | 100 | 100 | 100 | 1.1 s | 1.1 s | 160 ms | 0 |
+| Mobile | 2 | 100 | 100 | 100 | 100 | 1.0 s | 1.0 s | 40 ms | 0 |
+| Mobile | 3 | 100 | 100 | 100 | 100 | 1.0 s | 1.0 s | 80 ms | 0 |
+| Desktop | 1 | 100 | 100 | 100 | 100 | 0.5 s | 0.5 s | 0 ms | 0 |
+| Desktop | 2 | 100 | 100 | 100 | 100 | 0.5 s | 0.5 s | 0 ms | 0 |
+| Desktop | 3 | 100 | 100 | 100 | 100 | 0.5 s | 0.5 s | 0 ms | 0 |
 
-**Medians:** mobile Performance **77**, desktop Performance **92**; Accessibility, Best Practices and SEO **100** in both.
+**Medians: mobile Performance 100, desktop Performance 100; Accessibility, Best Practices, SEO 100 in both.** Target (>= 95) met.
+Three runs per form factor is a small sample; the lowest value was 98.
 
-**The Performance target (>= 95) was NOT met.** Only one desktop run reached 96.
+## History
+| Stage | Mobile perf (runs) | Desktop perf (runs) | SEO |
+|---|---|---|---|
+| First measurement | 84 / 67 / 85 | 90 / 91 / 91 | 82 |
+| + meta description, robots.txt, cache headers | 77 / 88 / 73 (median 77) | 96 / 73 / 92 (median 92) | 100 |
+| + build-time prerender (final) | 98 / 100 / 100 (median 100) | 100 / 100 / 100 | 100 |
 
-## Before (first measurement, same method)
-Mobile performance 84 / 67 / 85, desktop 90 / 91 / 91; SEO **82** (missing meta description and robots.txt); a11y and best practices 100.
+## What the reports showed (before the fix)
+- LCP element: `span.hero-mark` (the decorative quote mark, 224 px tall text). LCP 2.9-3.1 s on mobile of which about 1.4 s was
+  "element render delay": TTFB was only about 0.3 s, so the page was waiting for client-side rendering.
+- Critical path: `index.html` -> `main.js` -> shared chunk(s) -> lazy `quotes-explorer` chunk, then Angular bootstrap. Nothing painted
+  before that. CLS about 0.002, render-blocking resources none, font issues none, transfer only 78 kB.
+- TBT swung from 0 to 980 ms between identical runs, so part of the earlier variance was this machine, not the page.
+- Unused JavaScript flagged in the Angular core chunk (about 21 KiB): framework code, not removable by me without hurting behaviour.
 
-## Changes made
-- SEO: meta description, descriptive `<title>`, `theme-color`, `robots.txt` (SEO 82 -> 100).
-- Caching and headers on the SWA (`staticwebapp.config.json`): long immutable cache for hashed JS/CSS, `nosniff`, referrer policy.
-- Already in place: critical CSS inlined, `modulepreload`, lazy routes, zoneless change detection, 78 kB transfer, CLS about 0.
+## Change that fixed it: Angular static prerender (`@angular/ssr`)
+Justification: the LCP was client-side rendering delay of content that does not depend on the user or the API, so rendering it at
+build time removes the whole JavaScript chain from the first paint.
+- `@angular/ssr@21.2.34` and `@angular/platform-server@21.2.28` (MIT, official, same 21.2 line as `@angular/core@21.2.28`; the latest
+  22.x would not match). `outputMode: "static"`: no server, nothing new to host; SWA serves the generated HTML.
+- Prerendered routes: `''` (meta-refresh redirect page), `/quotes`, `/login`. `/quotes/:id` (behind the auth guard) and `**` stay client-rendered.
+- `/quotes` is prerendered in its **loading skeleton** state: the server does not call the API (the explorer calls `store.load()` only in the
+  browser), and the real list is always fetched in the browser. So no stale or fake quotes are baked into the HTML.
+- Browser-only access (`window.location`, `matchMedia`) in the explorer now goes through the injected `DOCUMENT`.
+- `provideClientHydration()` reuses the server DOM; the live console shows no hydration warnings or errors.
+- SWA: `navigationFallback` now rewrites to `/index.csr.html` (client shell for unknown and guarded routes). SWA needs a root
+  `index.html` to deploy, which is why `''` is prerendered.
+- Verified live: `/` redirects to `/quotes`, `/quotes` and `/login` serve prerendered HTML, `/quotes/1` still goes to `/login` when signed out,
+  unknown paths show the not-found page, refresh button present on `/quotes` only, 479 Angular tests pass, API/auth behaviour unchanged.
 
-## Why performance is still below target (honest analysis)
-- The LCP element is the decorative quote mark in the hero (`span.hero-mark`); 1.4 s of the LCP is "element render delay": the page is
-  client-side rendered, so nothing paints until Angular has downloaded and run a 3-level module chain. FCP is about 1.0 s.
-- TBT is very noisy between identical runs (0 to 980 ms), which points to load on this machine (Docker Desktop was running and I was not
-  permitted to stop it). Lighthouse's own `Unattributable` main-thread time was about 1.8 s in one run.
-- Likely real fix (not done): prerender the static hero (Angular SSG via `@angular/ssr`) so the LCP element is in the HTML. That adds a
-  dependency and touches `window`-using code (interceptor, guards), so I left it as a follow-up rather than rush it.
-- Suggested re-measure: run on a quiet machine or in a CI job (Lighthouse CI) before claiming a pass.
+Trade-off: the tab title on the prerendered list is "Quotes Explorer (0)" until data arrives (same as the previous first client state).
