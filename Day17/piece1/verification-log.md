@@ -105,3 +105,25 @@ owner field, so owner-only deletion was **not** exercised live. Covered by the e
 - Two stderr lines were swallowed by my display formatting. The same `az` call pattern (`shell: true`) printed only Node's `DEP0190` deprecation warning when I re-ran it in the leak scan, so that is the likely content; I did not capture the original lines.
 - Leak scan by a Node script that holds the password in memory: 201 files under Day17, .github, API extensions/tests and the Angular source, **0 hits**.
 - A first attempt of the same command was blocked by a safety check before running; nothing was removed or modified by it.
+
+## Post-merge production deployment (real, 2026-12-25, merge commit `068296a`)
+Runs: [Day 17 Azure](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/51761857985), [CI](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/51761857993), [Day 13 Angular](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/51761857983).
+| Step | Result |
+|---|---|
+| Build/test jobs on `main` (`bff-build-test`, `ui-build-test`, CI, Day 13 Angular) | passed |
+| `deploy` job, attempt 1 | **failed** at `azure/login`: `AADSTS700213` subject mismatch (immutable-ID subject, see deployment.md) |
+| Credential subject corrected (same credential, no role change), failed job re-run | `deploy` passed: OIDC login, BFF image build/push, BFF revision, SWA deploy |
+| BFF after deploy | revision `quotes-bff--0000001`, running, image tagged with the merge commit, no env vars, no secrets |
+| `quotes-api` | untouched (`day17-4`), not redeployed |
+
+HTTP checks after the deployment (automated `curl`, real production):
+| Check | Result |
+|---|---|
+| SWA `/`, `/quotes`, `/login` | 200 |
+| BFF `/health`, API `/health` | 200 |
+| BFF `GET /api/quotes?page=1&size=20` (Managed Identity read) | 200 |
+| API `GET /api/service/quotes` without a token | 401 |
+| BFF `POST /api/quotes` without a token | 401 |
+Browser check (real Chrome via script, `scripts/postmerge.mjs`): `/quotes` shows the navbar refresh button; one click sends exactly one request; 0 page errors;
+the button is absent on `/login`.
+Not exercised live: owner-only deletion, and a Managed Identity write attempt (the BFF exposes no such call). Both are covered only by automated API tests.

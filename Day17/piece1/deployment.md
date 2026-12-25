@@ -50,18 +50,14 @@ already in use. I did not re-check live pricing during the run, so treat "about 
   (`azure/login` v3.1.1 SHA looked up with the GitHub API).
 - `deploy` job: GitHub OIDC (`id-token: write`), no secrets. It is skipped unless repository **variables**
   `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` exist.
-- **Blocker:** GitHub-to-Azure OAuth organisation approval is pending, and no federated credential exists. Needed manual steps:
-  1. Create an Entra app (or user-assigned identity) for deployment with a federated credential for
-     `repo:thinkbridge-rnd/thinkschool-Kavin:environment:production`.
-  2. Grant it `Contributor` on `thinkschool-rg` and `AcrPush` on the registry (needs an Owner).
-  3. Add the three repository variables and a `production` environment.
+- **Resolved:** the deployment identity and variables now exist (see the OIDC section below). The original blocker was the pending GitHub-to-Azure OAuth organisation approval; it was bypassed by a user-assigned managed identity with a federated credential created through the Azure CLI.
 - GitHub run on commits df12773 and 429454e: all build/test jobs passed, `deploy` skipped (no OIDC variables at the time).
 
 ### GitHub OIDC deployment identity (configured, approved)
 | Item | Value |
 |---|---|
 | Identity | user-assigned managed identity `id-gh-quotes-deploy` (resource group `thinkschool-rg`), client ID `f816003d-1b7a-4f08-8997-e1bfcf5068ef`. A managed identity needs **no Microsoft Graph permissions**, no app registration and no secret. Separate from the runtime identities (`quotes-bff` system identity, `id-quotes-api`) |
-| Federated credential | exactly one: `github-main-production`, issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange`, subject `repo:thinkbridge-rnd/thinkschool-Kavin:environment:production` |
+| Federated credential | exactly one: `github-main-production`, issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange`, subject `repo:thinkbridge-rnd@161419152/thinkschool-Kavin@1487878274:environment:production` (see the correction below) |
 | GitHub environment | `production`, deployment branches restricted to `main` (custom branch policy), so only a job on `main` can obtain a token with that subject |
 | Repository variables (IDs, not secrets) | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` |
 | Secrets stored | none |
@@ -79,11 +75,29 @@ The pipeline therefore cannot deploy the backend; backend images are still deplo
 
 **Verification done:** the identity, credential, environment policy, variables and the four role assignments were read back after creation
 (`az identity federated-credential list`, `az role assignment list --assignee`, `gh variable list`; the environment's branch policy was confirmed from the API responses when it was created).
-**Not verified:** an actual OIDC login and deploy. The only subject trusted is the `production` environment on `main`, so it can only run after
-a merge. I tried to add a temporary branch-scoped credential to test earlier; that would have widened trust beyond what was approved, so it was
-not created. First run after merge: watch the `deploy` job; if `azure/login` or `containerapp update` fails with 403, the missing action is named in the error.
+**First production deployment (real, 2026-12-25, merge commit `068296a`):**
+- Run 1 `deploy` failed at `azure/login` with `AADSTS700213: No matching federated identity record found`. The token GitHub presented had subject
+  `repo:thinkbridge-rnd@161419152/thinkschool-Kavin@1487878274:environment:production`, because this organisation issues **immutable-ID subjects** (`owner@ownerId/repo@repoId`). I had configured the name-based subject
+  `repo:thinkbridge-rnd/thinkschool-Kavin:environment:production`, which an organisation without that setting would send. My assumption was wrong; the pre-merge credential and role read-back could not catch it,
+  because only a real token from `main` shows the actual subject.
+- Fix: updated the **same** credential (`github-main-production`) to the subject above, using `az identity federated-credential update`. Still exactly one credential,
+  one repository, one environment (`production`, `main` only). No role was added or widened (still the four assignments below).
+- Re-ran only the failed job. It passed every step: OIDC login, BFF image build and push (tag = commit SHA), `az containerapp update`, Static Web App deploy.
+- Where to see the subject GitHub sends: the failing `azure/login` log prints "Federated token details" including the subject (not a secret).
+- Runs on `068296a`: [Day 17 Azure](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/51761857985) (build/test passed; `deploy` failed, then passed on re-run), [CI](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/51761857993) (passed),
+  [Day 13 Angular](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/51761857983) (passed).
 
-**Effect to know:** because the variables now exist, every push to `main` that touches the watched paths runs `deploy` (after the build/test jobs).
+**CI deployment OIDC vs runtime Managed Identity (two separate things):**
+| | CI deployment identity | Runtime identity |
+|---|---|---|
+| Name | `id-gh-quotes-deploy` (user-assigned) | `quotes-bff` system-assigned identity |
+| Used by | GitHub Actions, only in the `deploy` job on `main` | the running BFF container, at request time |
+| Credential | short-lived GitHub OIDC token exchanged through the federated credential | token from the Azure platform identity endpoint |
+| Can do | push to ACR, update `quotes-bff`, deploy the SWA | call the Quotes API with the `Quotes.Read` app role |
+| Cannot do | call the Quotes API, touch `quotes-api`, change the resource group or subscription | change any Azure resource |
+| Secrets | none | none |
+
+**Effect to know:** because the variables now exist, a push to `main` that touches `Day17/**`, `Day13/piece1/quotes-ui/**`, `QuotesApi/**` or the workflow file runs the `deploy` job after the build/test jobs. That includes a docs-only change under `Day17/`: it rebuilds and redeploys the BFF and the UI (never `quotes-api`).
 
 **Rollback of the OIDC setup** (commands, `$SUB` = subscription ID):
 ```

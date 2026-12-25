@@ -21,6 +21,7 @@
 | 9 | Assumed the SEO and cache tweaks would reach the performance target | Median mobile 77 after them | Read the LCP breakdown (client render delay), then prerendered |
 | 10 | After enabling prerender, assumed `swa deploy` would work, but the build had no root `index.html` (`/` is a redirect) | Deploy binary: "Failed to find a default file"; my first command filtered the output and I tested the old site | Prerendered the empty path too; read the deploy output before testing the live site |
 | 11 | The latest `@angular/ssr` is 22.x and would not match Angular 21 | Checked versions before installing | Pinned `@angular/ssr@21.2.34` and `platform-server@21.2.28` |
+| 12 | Configured the OIDC federated subject as `repo:thinkbridge-rnd/thinkschool-Kavin:environment:production` | First `deploy` run on `main`: `AADSTS700213 No matching federated identity record` | The org sends immutable-ID subjects (`repo:thinkbridge-rnd@161419152/thinkschool-Kavin@1487878274:environment:production`). Updated the same credential, re-ran the failed job; deploy passed. Only a real token from `main` shows the true subject |
 
 ## Other issues
 - `docker` daemon was not running at first: started Docker Desktop. The agent was refused permission to stop Docker/WSL afterwards.
