@@ -113,12 +113,32 @@ public static class QuoteEndpointExtensions
         // Service read path: same handlers, but only for app-only Entra tokens holding
         // Quotes.Read (policy can-read-quotes-as-service). Used by the BFF's Managed Identity.
         var service = app.MapGroup("/api/service/quotes")
-            .RequireAuthorization(AuthorizationPolicies.CanReadQuotesAsService);
+            .RequireAuthorization(AuthorizationPolicies.CanReadQuotesAsService)
+            .AddEndpointFilter(LogServiceCallerAsync);
         // Not marked retry-safe: that allowlist is a reviewed contract (DatabaseFailureHandlingTests).
         service.MapGet("/", ListQuotesAsync);
         service.MapGet("/{id:int}", GetQuoteAsync);
 
         return app;
+    }
+
+    // Audit trail of who the API accepted on the service path. Only claims that validation has
+    // already checked are written (never the token itself), so a deployment can show which
+    // identity, tenant, audience and role were accepted.
+    private static ValueTask<object?> LogServiceCallerAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        var http = context.HttpContext;
+        var user = http.User;
+        var logger = http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("QuotesApi.ServiceCaller");
+        logger.LogInformation(
+            "Service read accepted: scheme={Scheme} aud={Audience} tid={Tenant} azp={ClientApp} oid={ObjectId} roles={Roles}",
+            user.Identity?.AuthenticationType,
+            string.Join(',', user.FindAll("aud").Select(c => c.Value)),
+            user.FindFirst(EntraClaimTypes.TenantId)?.Value,
+            user.FindFirst(EntraClaimTypes.AuthorizedParty)?.Value,
+            user.FindFirst(EntraClaimTypes.ObjectId)?.Value,
+            string.Join(',', user.FindAll(EntraClaimTypes.Roles).Select(c => c.Value)));
+        return next(context);
     }
 
     private static async Task<IResult> ListQuotesAsync(

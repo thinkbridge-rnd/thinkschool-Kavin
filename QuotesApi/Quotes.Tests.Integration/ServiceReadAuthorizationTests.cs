@@ -136,6 +136,21 @@ public sealed class ServiceReadAuthorizationTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ServiceList_Accepted_LogsValidatedClaimsButNeverTheToken()
+    {
+        var token = ReaderToken();
+        using var response = await GetAsync("/api/service/quotes", token);
+
+        var entry = Assert.Single(_factory.Logs.Entries, e => e.Category == "QuotesApi.ServiceCaller").Text;
+        Assert.Contains($"azp={QuotesApiFactory.EntraClientAppId}", entry);
+        Assert.Contains($"tid={QuotesApiFactory.EntraTenantId}", entry);
+        Assert.Contains($"aud={QuotesApiFactory.EntraClientId}", entry);
+        Assert.Contains("roles=Quotes.Read", entry);
+        Assert.Contains("scheme=EntraId", entry);
+        Assert.DoesNotContain(token, entry);
+    }
+
+    [Fact]
     public async Task PublicQuoteList_StaysAnonymous()
     {
         using var response = await GetAsync("/api/quotes", null);
