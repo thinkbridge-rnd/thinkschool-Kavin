@@ -1,7 +1,6 @@
 import { Quote, QuoteField } from './quote.model';
 
-// Wording shared by the Reactive Forms and Signal Forms create-quote components, so both versions
-// say exactly the same thing to the user.
+// Wording shared by the create-quote form and the sign-in form, so users see consistent messages.
 export const SIGN_IN_FIRST_NOTICE = 'Sign in first, then choose Submit quote again. Your text is kept.';
 export const SESSION_EXPIRED_NOTICE = 'Your session has expired. Sign in again to continue. Your text is kept.';
 

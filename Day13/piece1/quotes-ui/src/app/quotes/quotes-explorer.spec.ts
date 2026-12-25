@@ -367,4 +367,16 @@ describe('QuotesExplorer', () => {
 
     http.expectNone((r) => r.url === '/api/quotes');
   });
+
+  it('create_Rendered_ShowsOnlyTheReactiveFormAndNoVersionSwitcher', async () => {
+    await loadQuotes();
+    el().querySelector<HTMLButtonElement>('app-quote-create button[aria-expanded]')!.click();
+    await fixture.whenStable();
+
+    expect(el().querySelectorAll('app-quote-create')).toHaveLength(1);
+    expect(el().querySelectorAll('form.form')).toHaveLength(1);
+    expect(el().querySelector('input[formcontrolname="author"]')).not.toBeNull();
+    expect(el().querySelector('app-quote-create-signal, app-quote-create-host')).toBeNull();
+    expect(el().querySelector('input[type="radio"], input[name="form-version"]')).toBeNull();
+  });
 });

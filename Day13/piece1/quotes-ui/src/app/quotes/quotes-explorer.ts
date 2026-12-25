@@ -2,7 +2,7 @@ import { Component, DestroyRef, effect, inject, isDevMode, signal } from '@angul
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { resolvePaging } from './dev-paging';
-import { QuoteCreateHost } from './quote-create-host';
+import { QuoteCreate } from './quote-create';
 import { QuotesStore } from './quotes-store';
 
 const BASE_TITLE = 'Quotes Explorer';
@@ -12,7 +12,7 @@ const BASE_TITLE = 'Quotes Explorer';
 // owns what is purely presentation: the tab title and the entrance animation.
 @Component({
   selector: 'app-quotes-explorer',
-  imports: [QuoteCreateHost, RouterLink],
+  imports: [QuoteCreate, RouterLink],
   templateUrl: './quotes-explorer.html',
   styleUrl: './quotes-explorer.css',
 })
