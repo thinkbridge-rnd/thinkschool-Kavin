@@ -36,6 +36,10 @@ azp=fd11c41f-7c96-43af-bacd-e871edfcb017 oid=0aa2bd07-8a67-4af4-b59d-89a1a6cc06f
 
 ## Secrets audit
 - BFF: no secrets, no env vars, no registry password (verified in `evidence/bff-containerapp-config.json`).
-- API: two secret references remain: `jwt-signing-key` (signs the API's own internal login JWTs) and
-  `appinsights-connection-string` (telemetry). Neither is an Entra client secret and neither is used to call another service.
-  They are required and were not touched.
+- API: three secret references: `test-account-password` (added Day 17, test login only, see deployment.md), `jwt-signing-key` (signs the API's own internal login JWTs) and
+  `appinsights-connection-string` (telemetry). None is an Entra client secret and none is used to call another service.
+  The two original ones are required and were not touched.
+
+## Deployment identity (separate)
+`id-gh-quotes-deploy` (user-assigned) is used only by GitHub Actions through OIDC. It holds no Quotes API role and cannot call the API; the runtime
+identity `quotes-bff` holds no Azure RBAC role except what the platform gives it. Details and rollback: deployment.md.

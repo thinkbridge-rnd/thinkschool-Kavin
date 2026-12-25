@@ -1,0 +1,30 @@
+{
+  "api": {
+    "loginWrongPassword": 401,
+    "loginValid": 200,
+    "loginResponseFields": [
+      "access_token",
+      "refresh_token",
+      "expires_in"
+    ],
+    "createWithoutToken": 401,
+    "createWithUserToken": 201,
+    "createdFields": [
+      "id",
+      "author",
+      "text"
+    ],
+    "listCount": 1,
+    "listContainsCreated": true,
+    "detailStatus": 200,
+    "invalidBody": 400
+  },
+  "ui": {
+    "afterLoginPath": "/quotes",
+    "navShowsSignOut": true,
+    "createStatus": 201,
+    "cardsAfterCreate": 2,
+    "detailPath": "/quotes/1",
+    "pageErrors": 0
+  }
+}

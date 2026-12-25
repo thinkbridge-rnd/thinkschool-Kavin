@@ -18,7 +18,7 @@ through a Backend-for-Frontend (BFF) that authenticates to the API with a Manage
 | Live public HTTPS frontend | Done | verification-log.md |
 | Real Week-1 API | Done | BFF list/detail return real API responses |
 | Managed Identity to the API, no stored client secret | Done | managed-identity.md (API log shows `azp`, `oid`, `roles=Quotes.Read`) |
-| CI/CD | Partly: build and test stages ran green on GitHub (PR #66); the OIDC deploy job is written but skipped until a federated credential exists | deployment.md |
+| CI/CD | Build/test green on GitHub (PR #66). OIDC deployment identity configured (resource-scoped, no secrets); the deploy job has **not** run yet because it can only run on `main` | deployment.md |
 | Custom domain | Blocked: no owned or provided domain | deployment.md |
 | Lighthouse >= 95 | Met on the live site: mobile median 100, desktop median 100, A11y/Best Practices/SEO 100 (3 runs each) | lighthouse-results.md |
 | Loading/empty/error/auth states | Verified (error state simulated by blocking the BFF) | verification-log.md, evidence/*.png |
@@ -39,8 +39,7 @@ through a Backend-for-Frontend (BFF) that authenticates to the API with a Manage
 
 ## Known limitations
 - The API uses **ephemeral SQLite** (options in deployment.md) (`/tmp/quotes.db`): every new revision or restart empties the data. The live list is empty.
-- No test user credentials were available, so live login and quote creation with a real user were **not** run.
-  They are covered by automated tests (BFF forwarding) and the unchanged API tests.
+- Live login and quote creation were verified with a provisioned test account (see deployment.md); owner-only deletion was not exercised live.
 - Lighthouse is 3 runs per form factor on one laptop; re-measure before relying on it.
 - The build now prerenders `/`, `/quotes` and `/login` (`@angular/ssr`, static output); see lighthouse-results.md.
 - `browser-a11y.mjs`: 53/53 checks pass after the selector fix (mocked API, local dev server).

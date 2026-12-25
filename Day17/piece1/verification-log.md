@@ -76,3 +76,32 @@ no such path); it is proven by `ServiceReadAuthorizationTests` (403, nothing wri
 ## Secret scan
 Pattern scan (client secrets, private keys, JWT-shaped strings) over Day17, the workflow and the Angular source/public:
 no real hits (one false positive: an `input[type="password"]` selector in a spec).
+
+## Live login and quote creation (real, 2026-12-25, test account; `evidence/live-auth-verification.json`)
+Through the BFF (`scripts/live-auth.mjs`, password read from the Container App secret into memory only):
+| Check | Result |
+|---|---|
+| Login with wrong password | 401 |
+| Login with the test account | 200; response has `access_token`, `refresh_token`, `expires_in` (values not recorded) |
+| `POST /api/quotes` without token | 401 |
+| `POST /api/quotes` with the user token | 201, body fields `id`, `author`, `text` |
+| `POST /api/quotes` with empty author/text | 400 |
+| `GET /api/quotes` (Managed Identity read) | 200, contains the created quote |
+| `GET /api/quotes/{id}` | 200 |
+Browser (real SWA + BFF): sign in on `/login` -> back on `/quotes` with "Sign out" in the nav; created a quote through the form (201,
+"Quote created."); list shows 2 quotes; opening a card goes to `/quotes/1` (auth guard allows the signed-in user); 0 page errors.
+Screenshots: `evidence/live-signed-in-list.png`, `evidence/live-detail.png`.
+**Ownership:** the quote is created with the owner taken from the validated token (API code and tests); the BFF exposes no delete or
+owner field, so owner-only deletion was **not** exercised live. Covered by the existing API authorization tests.
+
+## Audit of the `live-auth.mjs` run
+- Azure changes by the script: none (it only ran `az containerapp secret show` to read the password into memory).
+- Live requests: 2 logins (wrong, valid), 3 create attempts via the API (no token 401, valid 201, invalid 400), 1 list, 1 detail, then the UI flow
+  (login, one create, list, one detail). Net effect: **2 quotes created** in production (ephemeral); no updates or deletes of anything.
+- Files written: the 3 evidence files above. Nothing was deleted anywhere; `git status` showed only those 3 untracked files.
+- Sensitive data: scanned `Day17`, `.github` and the Angular source for the exact password (not found), for JWT-shaped strings (none) and for the
+  test email (only in this documentation and deployment.md as the account name). The screenshots show quotes and the nav only: no password
+  field, no email, no token. The JSON stores status codes and field names only.
+- Two stderr lines were swallowed by my display formatting. The same `az` call pattern (`shell: true`) printed only Node's `DEP0190` deprecation warning when I re-ran it in the leak scan, so that is the likely content; I did not capture the original lines.
+- Leak scan by a Node script that holds the password in memory: 201 files under Day17, .github, API extensions/tests and the Angular source, **0 hits**.
+- A first attempt of the same command was blocked by a safety check before running; nothing was removed or modified by it.
