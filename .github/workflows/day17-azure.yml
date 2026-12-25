@@ -1,0 +1,110 @@
+# Day 17: build and test the Quotes BFF and the Angular UI, then (optionally) deploy to Azure.
+# Separate from ci.yml (which owns the API tests and the coverage gate).
+#
+# Deploy jobs use GitHub OIDC (azure/login with a federated credential): no client secret and no
+# stored credential. They run only on main/manual runs AND only when the repository variables
+# AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID are set (variables, not secrets).
+# Until a federated credential exists for this repository, the deploy jobs are skipped, not failed.
+# This is separate from the runtime Managed Identity authentication of the BFF.
+name: Day 17 Azure
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Day17/**'
+      - 'Day13/piece1/quotes-ui/**'
+      - 'QuotesApi/**'
+      - '.github/workflows/day17-azure.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Day17/**'
+      - 'Day13/piece1/quotes-ui/**'
+      - '.github/workflows/day17-azure.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bff-build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Test BFF (fake credential and fake upstream, no Azure access)
+        run: dotnet test Day17/piece1/Quotes.Bff.Tests/Quotes.Bff.Tests.csproj --configuration Release --blame-hang-timeout 5m --blame-hang-dump-type none
+
+  ui-build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Day13/piece1/quotes-ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Day13/piece1/quotes-ui/package-lock.json
+      - run: npm ci
+      - name: Production build (uses environment.production.ts)
+        run: npx ng build --configuration production
+      - name: Unit tests
+        run: npx ng test --watch=false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-dist
+          path: Day13/piece1/quotes-ui/dist/quotes-ui/browser
+          retention-days: 3
+
+  deploy:
+    needs: [bff-build-test, ui-build-test]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # OIDC token for azure/login; nothing else is granted
+    env:
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # ACR Tasks (az acr build) is not permitted on this subscription, so the image is built
+      # on the runner and pushed with a short-lived ACR token.
+      - name: Build and push BFF image
+        run: |
+          az acr login --name thinkschoolkavinacr
+          docker build -t thinkschoolkavinacr.azurecr.io/quotes-bff:"$TAG" Day17/piece1/Quotes.Bff
+          docker push thinkschoolkavinacr.azurecr.io/quotes-bff:"$TAG"
+
+      - name: Deploy BFF revision
+        run: >
+          az containerapp update --name quotes-bff --resource-group thinkschool-rg
+          --image thinkschoolkavinacr.azurecr.io/quotes-bff:"$TAG"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ui-dist
+          path: ui-dist
+
+      - name: Deploy UI to the existing Static Web App
+        run: npx --yes @azure/static-web-apps-cli@2.1.0 deploy ./ui-dist --app-name quotes-ui-kavin --resource-group thinkschool-rg --env production
