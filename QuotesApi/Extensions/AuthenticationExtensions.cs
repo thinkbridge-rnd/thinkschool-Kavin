@@ -89,6 +89,13 @@ public static class AuthenticationExtensions
             .AddPolicy(AuthorizationPolicies.CanEditQuotes, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim(QuotesClaimTypes.Permission, QuotesPermissions.Edit))
+            // App-only Entra callers with the Quotes.Read role. The authentication type
+            // check keeps an internal JWT out even if it somehow carried the claim.
+            .AddPolicy(AuthorizationPolicies.CanReadQuotesAsService, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context => context.User.Identities.Any(identity =>
+                    identity.AuthenticationType == EntraIdScheme &&
+                    identity.HasClaim(QuotesClaimTypes.Permission, QuotesPermissions.ServiceRead))))
             // Custom requirement, evaluated against a loaded Quote (resource-based).
             .AddPolicy(AuthorizationPolicies.CanDeleteOwnQuote, policy => policy
                 .RequireAuthenticatedUser()

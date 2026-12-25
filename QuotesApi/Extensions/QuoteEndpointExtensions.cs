@@ -18,23 +18,7 @@ public static class QuoteEndpointExtensions
         var group = app.MapGroup("/api/quotes");
 
         // GET all quotes with pagination
-        group.MapGet("/", async (
-            IQuoteRepository repository,
-            int? page,
-            int? size,
-            CancellationToken ct) =>
-        {
-            var requestedPage = page ?? 1;
-            var requestedSize = size ?? 10;
-
-            if (!IsValidPagination(requestedPage, requestedSize))
-                return InvalidPagination();
-
-            var quotes = await repository
-                .GetAllAsync(requestedPage, requestedSize, ct);
-
-            return Results.Ok(quotes.Select(QuoteResponse.From).ToList());
-        })
+        group.MapGet("/", ListQuotesAsync)
         .MarkDatabaseRetrySafe(); // read only
 
         // GET read model for the quote summary screen. Query path: MediatR query, no domain
@@ -55,18 +39,7 @@ public static class QuoteEndpointExtensions
         }); // Not marked retry-safe: that allowlist is a reviewed contract (DatabaseFailureHandlingTests).
 
         // GET quote by ID
-        group.MapGet("/{id:int}", async (
-            int id,
-            IQuoteRepository repository,
-            CancellationToken ct) =>
-        {
-            var quote = await repository.GetByIdAsync(id, ct);
-
-            if (quote == null)
-                return Results.NotFound();
-
-            return Results.Ok(QuoteResponse.From(quote));
-        })
+        group.MapGet("/{id:int}", GetQuoteAsync)
         .MarkDatabaseRetrySafe(); // read only
 
         // POST create a quote. Policy can-edit-quotes; the caller becomes the owner.
@@ -137,7 +110,42 @@ public static class QuoteEndpointExtensions
         .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
         .MarkDatabaseRetrySafe(); // reads, then one SaveChanges
 
+        // Service read path: same handlers, but only for app-only Entra tokens holding
+        // Quotes.Read (policy can-read-quotes-as-service). Used by the BFF's Managed Identity.
+        var service = app.MapGroup("/api/service/quotes")
+            .RequireAuthorization(AuthorizationPolicies.CanReadQuotesAsService);
+        // Not marked retry-safe: that allowlist is a reviewed contract (DatabaseFailureHandlingTests).
+        service.MapGet("/", ListQuotesAsync);
+        service.MapGet("/{id:int}", GetQuoteAsync);
+
         return app;
+    }
+
+    private static async Task<IResult> ListQuotesAsync(
+        IQuoteRepository repository,
+        int? page,
+        int? size,
+        CancellationToken ct)
+    {
+        var requestedPage = page ?? 1;
+        var requestedSize = size ?? 10;
+
+        if (!IsValidPagination(requestedPage, requestedSize))
+            return InvalidPagination();
+
+        var quotes = await repository.GetAllAsync(requestedPage, requestedSize, ct);
+
+        return Results.Ok(quotes.Select(QuoteResponse.From).ToList());
+    }
+
+    private static async Task<IResult> GetQuoteAsync(
+        int id,
+        IQuoteRepository repository,
+        CancellationToken ct)
+    {
+        var quote = await repository.GetByIdAsync(id, ct);
+
+        return quote == null ? Results.NotFound() : Results.Ok(QuoteResponse.From(quote));
     }
 
     private static bool IsValidPagination(int page, int size) => PaginationRules.IsValid(page, size);

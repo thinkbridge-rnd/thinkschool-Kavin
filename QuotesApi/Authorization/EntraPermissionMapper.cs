@@ -24,12 +24,24 @@ public static class EntraPermissionMapper
         foreach (var external in identity.FindAll(QuotesClaimTypes.Permission).ToList())
             identity.RemoveClaim(external);
 
+        if (GrantsServiceRead(identity, options))
+        {
+            identity.AddClaim(new Claim(
+                QuotesClaimTypes.Permission, QuotesPermissions.ServiceRead, ClaimValueTypes.String, issuer: "QuotesApi"));
+        }
+
         if (GrantsEdit(identity, options))
         {
             identity.AddClaim(new Claim(
                 QuotesClaimTypes.Permission, QuotesPermissions.Edit, ClaimValueTypes.String, issuer: "QuotesApi"));
         }
     }
+
+    // App-only tokens only: a delegated token (with "scp") never gets the service-read permission.
+    public static bool GrantsServiceRead(ClaimsIdentity identity, EntraIdOptions options) =>
+        !identity.FindAll(EntraClaimTypes.Scope).Any() &&
+        identity.FindAll(EntraClaimTypes.Roles)
+            .Any(claim => string.Equals(claim.Value, options.ReadAppRole, StringComparison.Ordinal));
 
     public static bool GrantsEdit(ClaimsIdentity identity, EntraIdOptions options)
     {

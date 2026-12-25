@@ -32,6 +32,10 @@ public sealed class EntraIdOptions
     // Application permission (no user, app-only): must appear in the "roles" claim.
     public string RequiredAppRole { get; set; } = "Quotes.Write";
 
+    // Application permission that lets an app-only caller (no user) read quotes through
+    // /api/service/*. Deliberately separate from RequiredAppRole: it never grants edit.
+    public string ReadAppRole { get; set; } = "Quotes.Read";
+
     // Client IDs (GUIDs) of the app registrations allowed to call this API, compared
     // with the token's "azp" claim. Required when Enabled: an empty list would let
     // any client app in the tenant that obtains Quotes.Write call the API.

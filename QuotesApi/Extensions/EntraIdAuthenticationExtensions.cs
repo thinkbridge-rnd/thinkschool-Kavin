@@ -38,6 +38,10 @@ public static class EntraIdAuthenticationExtensions
                 "EntraId:RequiredScope is required when EntraId:Enabled is true.")
             .Validate(o => !o.Enabled || !string.IsNullOrWhiteSpace(o.RequiredAppRole),
                 "EntraId:RequiredAppRole is required when EntraId:Enabled is true.")
+            .Validate(o => !o.Enabled || !string.IsNullOrWhiteSpace(o.ReadAppRole),
+                "EntraId:ReadAppRole is required when EntraId:Enabled is true.")
+            .Validate(o => !o.Enabled || !string.Equals(o.ReadAppRole, o.RequiredAppRole, StringComparison.Ordinal),
+                "EntraId:ReadAppRole must differ from EntraId:RequiredAppRole, or a reader would gain edit access.")
             // Fail closed: when enabled, at least one client app must be listed.
             .Validate(o => !o.Enabled || o.AllowedClientIds.Count > 0,
                 "EntraId:AllowedClientIds must list at least one client app ID when EntraId:Enabled is true. " +
