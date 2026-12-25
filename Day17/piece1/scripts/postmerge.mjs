@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core';
+const SWA = 'https://wonderful-meadow-0419ae200.4.azurestaticapps.net';
+const b = await puppeteer.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true, args: ['--no-sandbox'] });
+const p = await b.newPage();
+const errs = []; const reqs = [];
+p.on('pageerror', (e) => errs.push(e.message));
+p.on('request', (r) => { if (r.url().includes('/api/quotes')) reqs.push(r.method()); });
+await p.goto(SWA + '/quotes', { waitUntil: 'networkidle0', timeout: 90000 });
+const out = { cards: (await p.$$('.card-hit')).length, refreshBtn: !!(await p.$('button[aria-label="Refresh quotes"]')) };
+const before = reqs.length;
+await p.click('button[aria-label="Refresh quotes"]');
+await p.waitForNetworkIdle({ idleTime: 800 });
+out.requestsAfterOneClick = reqs.length - before;
+out.pageErrors = errs.length;
+await p.goto(SWA + '/login', { waitUntil: 'networkidle0' });
+out.refreshOnLogin = !!(await p.$('button[aria-label="Refresh quotes"]'));
+await b.close();
+console.log(JSON.stringify(out));

@@ -18,8 +18,8 @@ through a Backend-for-Frontend (BFF) that authenticates to the API with a Manage
 | Live public HTTPS frontend | Done | verification-log.md |
 | Real Week-1 API | Done | BFF list/detail return real API responses |
 | Managed Identity to the API, no stored client secret | Done | managed-identity.md (API log shows `azp`, `oid`, `roles=Quotes.Read`) |
-| CI/CD | Build/test green on GitHub (PR #66). OIDC deployment identity configured (resource-scoped, no secrets); the deploy job has **not** run yet because it can only run on `main` | deployment.md |
-| Custom domain | Blocked: no owned or provided domain | deployment.md |
+| CI/CD | Build/test green on GitHub (PR #66). Merged as `068296a`; the first OIDC production deploy succeeded after fixing a subject mismatch (`AADSTS700213`) and re-running; resource-scoped identity, no secrets | deployment.md, verification-log.md |
+| Custom domain | **Not done.** No owned or provided domain, no DNS zone, nothing purchased. The live URL is the default `*.azurestaticapps.net` host | deployment.md |
 | Lighthouse >= 95 | Met on the live site: mobile median 100, desktop median 100, A11y/Best Practices/SEO 100 (3 runs each) | lighthouse-results.md |
 | Loading/empty/error/auth states | Verified (error state simulated by blocking the BFF) | verification-log.md, evidence/*.png |
 | Real agent mistakes recorded | Yes | troubleshooting.md |
@@ -50,3 +50,9 @@ through a Backend-for-Frontend (BFF) that authenticates to the API with a Manage
 - Azure RBAC (AcrPull on the registry) is different from an Entra **app role assignment** (Quotes.Read on the API).
 - Why `Quotes.Read` is a separate policy and claim: reuse of `Quotes.Write` would give readers edit access.
 - Anonymous 200 is not proof of Managed Identity: the proof is the server-side validated claims.
+
+## Known limitations after merge
+- **SQLite is ephemeral** (`/tmp` in the API container): any restart, new revision or scale-to-zero empties users and quotes. Azure SQL is not provisioned.
+- **Test account:** `TestAccount__Enabled=true` is still set on the production API for verification. Its password is only a Container App secret. Disable or rotate it when testing ends (deployment.md).
+- **Backend deploy is manual:** the CI deployment identity has no role on `quotes-api`.
+- **Two different identities:** the runtime Managed Identity (`quotes-bff`) calls the API; the CI OIDC identity (`id-gh-quotes-deploy`) only deploys. See deployment.md.
