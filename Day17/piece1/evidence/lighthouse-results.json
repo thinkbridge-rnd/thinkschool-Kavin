@@ -1,0 +1,101 @@
+{
+  "mobile": [
+    {
+      "run": 1,
+      "performance": 98,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcp": "1.1 s",
+      "cls": "0",
+      "tbt": "160 ms",
+      "fcp": "1.1 s",
+      "failed": [
+        "llms-txt:0",
+        "network-dependency-tree-insight:0"
+      ]
+    },
+    {
+      "run": 2,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcp": "1.0 s",
+      "cls": "0",
+      "tbt": "40 ms",
+      "fcp": "1.0 s",
+      "failed": [
+        "unused-javascript:0.5",
+        "llms-txt:0",
+        "network-dependency-tree-insight:0"
+      ]
+    },
+    {
+      "run": 3,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcp": "1.0 s",
+      "cls": "0",
+      "tbt": "80 ms",
+      "fcp": "1.0 s",
+      "failed": [
+        "unused-javascript:0.5",
+        "llms-txt:0",
+        "network-dependency-tree-insight:0"
+      ]
+    }
+  ],
+  "desktop": [
+    {
+      "run": 1,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcp": "0.5 s",
+      "cls": "0",
+      "tbt": "0 ms",
+      "fcp": "0.5 s",
+      "failed": [
+        "unused-javascript:0.5",
+        "llms-txt:0",
+        "network-dependency-tree-insight:0"
+      ]
+    },
+    {
+      "run": 2,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcp": "0.5 s",
+      "cls": "0",
+      "tbt": "0 ms",
+      "fcp": "0.5 s",
+      "failed": [
+        "unused-javascript:0.5",
+        "llms-txt:0",
+        "network-dependency-tree-insight:0"
+      ]
+    },
+    {
+      "run": 3,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcp": "0.5 s",
+      "cls": "0",
+      "tbt": "0 ms",
+      "fcp": "0.5 s",
+      "failed": [
+        "unused-javascript:0.5",
+        "llms-txt:0",
+        "network-dependency-tree-insight:0"
+      ]
+    }
+  ]
+}

@@ -13,6 +13,10 @@ public static class AuthorizationPolicies
     // Evaluated with IAuthorizationService after the quote has been loaded.
     public const string CanDeleteOwnQuote = "can-delete-own-quote";
 
+    // Claim-based: an app-only Entra token (for example a Managed Identity) holding the
+    // "Quotes.Read" application role. Used only on /api/service/*. Never grants writes.
+    public const string CanReadQuotesAsService = "can-read-quotes-as-service";
+
     // Resource-based, custom requirement: the caller must own the collection.
     // Evaluated with IAuthorizationService after the collection has been loaded.
     public const string CanModifyOwnCollection = "can-modify-own-collection";
@@ -29,6 +33,10 @@ public static class QuotesClaimTypes
 public static class QuotesPermissions
 {
     public const string Edit = "quotes.edit";
+
+    // Derived only for app-only Entra tokens with the read role. Separate from Edit,
+    // so a reader can never satisfy can-edit-quotes.
+    public const string ServiceRead = "quotes.service-read";
 }
 
 // Claims issued by Microsoft Entra ID that this API reads.

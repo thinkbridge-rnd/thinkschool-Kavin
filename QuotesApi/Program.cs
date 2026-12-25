@@ -47,6 +47,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 await app.SeedDevelopmentUserAsync(app.Lifetime.ApplicationStopping);
+await app.ProvisionTestAccountAsync(app.Lifetime.ApplicationStopping);
 
 app.MapQuoteEndpoints();
 app.MapCollectionEndpoints();

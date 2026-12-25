@@ -89,6 +89,13 @@ public static class AuthenticationExtensions
             .AddPolicy(AuthorizationPolicies.CanEditQuotes, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim(QuotesClaimTypes.Permission, QuotesPermissions.Edit))
+            // App-only Entra callers with the Quotes.Read role. The authentication type
+            // check keeps an internal JWT out even if it somehow carried the claim.
+            .AddPolicy(AuthorizationPolicies.CanReadQuotesAsService, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context => context.User.Identities.Any(identity =>
+                    identity.AuthenticationType == EntraIdScheme &&
+                    identity.HasClaim(QuotesClaimTypes.Permission, QuotesPermissions.ServiceRead))))
             // Custom requirement, evaluated against a loaded Quote (resource-based).
             .AddPolicy(AuthorizationPolicies.CanDeleteOwnQuote, policy => policy
                 .RequireAuthenticatedUser()
@@ -181,14 +188,52 @@ public static class AuthenticationExtensions
             throw new InvalidOperationException(
                 $"SeedUser:Password must be {PasswordHasher.MaxPasswordBytes} UTF-8 bytes or fewer.");
 
+        var created = await EnsureUserAsync(app, email, password, ct);
+        if (created is not null)
+            logger.LogInformation("Created development user {UserId}.", created.Id);
+    }
+
+    // Controlled test account for a deployed environment. Off unless TestAccount:Enabled is true, so it
+    // is not public registration: nobody can create an account through the API, only the operator who
+    // sets these values. The password must come from a secret store (for example a Container Apps
+    // secret exposed as an environment variable), never from Git. With ephemeral storage the account
+    // is created again at each start. It is a normal user: same hashing, same JWT login, same ownership rules.
+    public static async Task ProvisionTestAccountAsync(this WebApplication app, CancellationToken ct)
+    {
+        if (!app.Configuration.GetValue<bool>("TestAccount:Enabled"))
+            return;
+
+        var email = app.Configuration["TestAccount:Email"];
+        var password = app.Configuration["TestAccount:Password"];
+        var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("TestAccountProvisioning");
+
+        // Fail closed with messages that name the setting, never the value.
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+            throw new InvalidOperationException("TestAccount:Enabled is true but TestAccount:Email or TestAccount:Password is missing.");
+        if (password.Length < MinTestAccountPasswordLength)
+            throw new InvalidOperationException($"TestAccount:Password must be at least {MinTestAccountPasswordLength} characters.");
+        if (!PasswordHasher.IsWithinLengthLimit(password))
+            throw new InvalidOperationException(
+                $"TestAccount:Password must be {PasswordHasher.MaxPasswordBytes} UTF-8 bytes or fewer.");
+
+        var created = await EnsureUserAsync(app, email, password, ct);
+        if (created is not null)
+            logger.LogInformation("Created test user {UserId}.", created.Id);
+    }
+
+    private const int MinTestAccountPasswordLength = 20;
+
+    // Returns the new user, or null when the email already exists (nothing is changed then).
+    private static async Task<User?> EnsureUserAsync(WebApplication app, string email, string password, CancellationToken ct)
+    {
         using var scope = app.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
         if (await users.GetByEmailAsync(User.NormalizeEmail(email), ct) is not null)
-            return;
+            return null;
 
         var user = new User(email, PasswordHasher.Hash(password));
         await users.AddAsync(user, ct);
-        logger.LogInformation("Created development user {UserId}.", user.Id);
+        return user;
     }
 }

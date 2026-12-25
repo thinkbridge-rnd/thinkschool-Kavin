@@ -2,30 +2,26 @@ import { HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { toApiError } from '../http/api-error';
+import { isTrustedApiUrl } from '../http/api-url';
 import { AuthService } from './auth.service';
 
 const SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
 const API_PREFIX = '/api/';
 const AUTH_PREFIX = '/api/auth/';
 
-// The bearer token goes only to this app's own API (same origin as the page, under /api/), only
+// The bearer token goes only to the configured API origin (the BFF in production, the page's own
+// origin behind the dev proxy), under /api/, only
 // on requests that change data, and never to the sign-in endpoints. A different origin, including
 // a protocol-relative "//host/api/..." URL, resolves to another origin here and is left alone.
 function isTrustedApiRequest(request: HttpRequest<unknown>): boolean {
   if (SAFE_METHODS.has(request.method)) {
     return false;
   }
-  let url: URL;
-  try {
-    url = new URL(request.url, window.location.origin);
-  } catch {
+  if (!isTrustedApiUrl(request.url)) {
     return false;
   }
-  return (
-    url.origin === window.location.origin &&
-    url.pathname.startsWith(API_PREFIX) &&
-    !url.pathname.startsWith(AUTH_PREFIX)
-  );
+  const { pathname } = new URL(request.url, window.location.origin);
+  return pathname.startsWith(API_PREFIX) && !pathname.startsWith(AUTH_PREFIX);
 }
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

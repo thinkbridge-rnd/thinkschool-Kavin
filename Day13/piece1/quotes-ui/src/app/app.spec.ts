@@ -47,7 +47,7 @@ describe('App shell', () => {
 
   const el = (): HTMLElement => fixture.nativeElement;
   const links = (): string[] =>
-    [...el().querySelectorAll('nav a, nav button')].map((n) => n.textContent!.trim());
+    [...el().querySelectorAll('nav a, nav button:not(.refresh-btn)')].map((n) => n.textContent!.trim());
 
   function signIn(): void {
     auth.login({ email: 'person@example.test', password: 'not-a-real-password' }).subscribe();
@@ -154,5 +154,57 @@ describe('App shell', () => {
     expect(el().querySelectorAll('main').length).toBe(1);
     expect(el().querySelectorAll('nav[aria-label="Main"]').length).toBe(1);
     expect(el().querySelectorAll('header').length).toBe(1);
+  });
+
+  describe('refresh button', () => {
+    const button = () => el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]');
+
+    it('refresh_OnTheListRoute_IsShownAfterSignIn', () => {
+      const links = Array.from(el().querySelectorAll('nav[aria-label="Main"] > *'));
+      expect(button()).not.toBeNull();
+      expect(button()!.title).toBe('Refresh quotes');
+      expect(links.indexOf(button()!)).toBe(links.length - 1);
+      expect(links[links.length - 2].textContent).toContain('Sign in');
+    });
+
+    it('refresh_ListWithQueryString_StillShown', async () => {
+      await router.navigateByUrl('/quotes?size=5');
+      await fixture.whenStable();
+      expect(button()).not.toBeNull();
+    });
+
+    it.each(['/quotes/1', '/login'])('refresh_On_%s_IsHidden', async (url) => {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      expect(button()).toBeNull();
+    });
+
+    it('refresh_DoubleClickInTheSameTask_SendsOneRequest', async () => {
+      const b = button()!;
+      b.click();
+      b.click(); // arrives before change detection has disabled the button
+      await fixture.whenStable();
+
+      const pending = http.match((r) => r.method === 'GET' && r.url === '/api/quotes');
+      expect(pending.length).toBe(1);
+      expect(pending[0].cancelled).toBe(false);
+      pending[0].flush([]);
+    });
+
+    it('refresh_Clicked_SendsOneRequest_DisablesAndSpinsUntilItSettles', async () => {
+      button()!.click();
+      await fixture.whenStable();
+
+      expect(button()!.disabled).toBe(true);
+      expect(button()!.classList.contains('spinning')).toBe(true);
+      button()!.click(); // ignored: a disabled button does not fire click
+      const pending = http.match((r) => r.method === 'GET' && r.url === '/api/quotes');
+      expect(pending.length).toBe(1);
+
+      pending[0].flush([]);
+      await fixture.whenStable();
+      expect(button()!.disabled).toBe(false);
+      expect(button()!.classList.contains('spinning')).toBe(false);
+    });
   });
 });

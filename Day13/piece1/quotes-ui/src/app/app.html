@@ -27,6 +27,28 @@
       } @else {
         <a routerLink="/login" [queryParams]="{ returnUrl: currentUrl() }">Sign in</a>
       }
+      @if (showRefresh()) {
+        <button
+          type="button"
+          class="refresh-btn"
+          aria-label="Refresh quotes"
+          title="Refresh quotes"
+          [class.spinning]="refreshing()"
+          [disabled]="refreshing()"
+          (click)="refresh()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      }
     </nav>
   </div>
 </header>

@@ -1,10 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { apiUrl } from '../http/api-url';
 import { CreateQuoteRequest, Quote, QuoteDetail } from './quote.model';
 
-// Relative URL: in development the Angular proxy forwards /api to the Quotes API.
-const QUOTES_URL = '/api/quotes';
+// Development: relative URL (proxy). Production: the BFF origin.
+const QUOTES_URL = apiUrl('/api/quotes');
 
 @Injectable({ providedIn: 'root' })
 export class QuotesService {

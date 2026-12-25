@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import { apiUrl } from '../http/api-url';
 
-// Same-origin relative URL: in development the Angular proxy forwards /api to the Quotes API.
-export const LOGIN_URL = '/api/auth/login';
+// Development: relative URL, the Angular proxy forwards /api. Production: the BFF origin.
+export const LOGIN_URL = apiUrl('/api/auth/login');
 
 // Body of POST /api/auth/login (QuotesApi.Models.LoginRequest).
 export interface LoginRequest {

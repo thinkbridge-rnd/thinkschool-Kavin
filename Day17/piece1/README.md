@@ -1,0 +1,52 @@
+# Day 17 Piece 1: Angular 21 on Azure Static Web Apps with a Managed Identity BFF
+
+## Objective
+Run the Angular Quotes UI on Azure Static Web Apps (HTTPS), talking to the real Week-1 Quotes API
+through a Backend-for-Frontend (BFF) that authenticates to the API with a Managed Identity (no client secret).
+
+## Live URLs
+| Part | URL |
+|---|---|
+| Frontend (SWA, Free) | https://wonderful-meadow-0419ae200.4.azurestaticapps.net |
+| BFF (Container App `quotes-bff`) | https://quotes-bff.gentleground-64c313f1.centralindia.azurecontainerapps.io |
+| Week-1 API (`quotes-api`) | https://quotes-api.gentleground-64c313f1.centralindia.azurecontainerapps.io |
+| Custom domain | **Not configured** (no domain owned, no DNS zone available; see deployment.md) |
+
+## Status against the assessment
+| Requirement | Status | Evidence |
+|---|---|---|
+| Live public HTTPS frontend | Done | verification-log.md |
+| Real Week-1 API | Done | BFF list/detail return real API responses |
+| Managed Identity to the API, no stored client secret | Done | managed-identity.md (API log shows `azp`, `oid`, `roles=Quotes.Read`) |
+| CI/CD | Build/test green on GitHub (PR #66). OIDC deployment identity configured (resource-scoped, no secrets); the deploy job has **not** run yet because it can only run on `main` | deployment.md |
+| Custom domain | Blocked: no owned or provided domain | deployment.md |
+| Lighthouse >= 95 | Met on the live site: mobile median 100, desktop median 100, A11y/Best Practices/SEO 100 (3 runs each) | lighthouse-results.md |
+| Loading/empty/error/auth states | Verified (error state simulated by blocking the BFF) | verification-log.md, evidence/*.png |
+| Real agent mistakes recorded | Yes | troubleshooting.md |
+
+## Key source files
+- `Quotes.Bff/` (Program.cs, UpstreamForwarder.cs, QuotesApiOptions.cs, Dockerfile) and `Quotes.Bff.Tests/`
+- `QuotesApi/Extensions/QuoteEndpointExtensions.cs` (`/api/service/quotes`), `QuotesApi/Authorization/*`,
+  `QuotesApi/Quotes.Tests.Integration/ServiceReadAuthorizationTests.cs`
+- `Day13/piece1/quotes-ui/src/environments/*`, `src/app/http/api-url.ts`, `src/app/app.{ts,html,css}` (nav refresh button)
+- `.github/workflows/day17-azure.yml`
+
+## Who did what
+- **Kavin (manual):** created the Azure resources, SWA, Entra app role `Quotes.Read`, the first BFF
+  (Program.cs with Managed Identity), and the manual findings listed in agent-brief.md.
+- **Agent (Claude Code):** everything else in this folder, the API policy and tests, BFF hardening, Docker/ACR/Container
+  App deployment, role assignment, frontend wiring, nav refresh button, CI workflow, Lighthouse and browser checks.
+
+## Known limitations
+- The API uses **ephemeral SQLite** (options in deployment.md) (`/tmp/quotes.db`): every new revision or restart empties the data. The live list is empty.
+- Live login and quote creation were verified with a provisioned test account (see deployment.md); owner-only deletion was not exercised live.
+- Lighthouse is 3 runs per form factor on one laptop; re-measure before relying on it.
+- The build now prerenders `/`, `/quotes` and `/login` (`@angular/ssr`, static output); see lighthouse-results.md.
+- `browser-a11y.mjs`: 53/53 checks pass after the selector fix (mocked API, local dev server).
+- Cold start: both Container Apps scale to zero; the first request took about 9 s.
+
+## What I should understand for an interview
+- Why a BFF: the browser never sees the Managed Identity token, and the SWA Free plan cannot attach Managed Identity to the browser.
+- Azure RBAC (AcrPull on the registry) is different from an Entra **app role assignment** (Quotes.Read on the API).
+- Why `Quotes.Read` is a separate policy and claim: reuse of `Quotes.Write` would give readers edit access.
+- Anonymous 200 is not proof of Managed Identity: the proof is the server-side validated claims.
