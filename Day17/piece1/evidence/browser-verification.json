@@ -1,0 +1,52 @@
+{
+  "desktop": {
+    "inHero": false,
+    "title": "Refresh quotes",
+    "aria": "Refresh quotes",
+    "box": [
+      1140,
+      12,
+      44,
+      44
+    ],
+    "navRightEdge": 1184,
+    "hScroll": false,
+    "empty": true,
+    "requestsAfterClicks": [
+      "GET /api/quotes?page=1&size=20"
+    ],
+    "disabledDuringRefresh": false,
+    "enabledAfter": true,
+    "fullPageReload": false,
+    "failedRequests": 0,
+    "buttonOnDetailRoute": false
+  },
+  "mobile": {
+    "inHero": false,
+    "title": "Refresh quotes",
+    "aria": "Refresh quotes",
+    "box": [
+      330,
+      12,
+      44,
+      44
+    ],
+    "navRightEdge": 374,
+    "hScroll": false,
+    "empty": true,
+    "requestsAfterClicks": [
+      "GET /api/quotes?page=1&size=20"
+    ],
+    "disabledDuringRefresh": false,
+    "enabledAfter": true,
+    "fullPageReload": false,
+    "failedRequests": 0,
+    "buttonOnDetailRoute": false
+  },
+  "errorState": {
+    "text": "“\nWords worth keeping.\n\nA calm place to browse quotes and the people behind them.\n\nSearch quotes or authors\nCreate Quote\n!\nCouldn't load quotes\n\nCan't reach the Quotes API. Check that the backend is running, then try again.\n\nTry again"
+  },
+  "loadingState": {
+    "shown": true
+  }
+}

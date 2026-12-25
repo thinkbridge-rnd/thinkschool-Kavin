@@ -1,0 +1,27 @@
+{
+  "cpu": 0.25,
+  "env": null,
+  "identityType": "SystemAssigned, UserAssigned",
+  "image": "thinkschoolkavinacr.azurecr.io/quotes-bff:day17-1",
+  "ingress": {
+    "external": true,
+    "port": 8080
+  },
+  "mem": "0.5Gi",
+  "registries": [
+    {
+      "password": "",
+      "server": "thinkschoolkavinacr.azurecr.io",
+      "user": "",
+      "usesIdentity": true
+    }
+  ],
+  "scale": {
+    "cooldownPeriod": 300,
+    "maxReplicas": 1,
+    "minReplicas": 0,
+    "pollingInterval": 30,
+    "rules": null
+  },
+  "secrets": null
+}

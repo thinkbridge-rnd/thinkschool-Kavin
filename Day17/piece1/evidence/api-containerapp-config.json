@@ -1,0 +1,36 @@
+{
+  "envNames": [
+    "ASPNETCORE_ENVIRONMENT",
+    "Jwt__SigningKey",
+    "ApplicationInsights__Enabled",
+    "ApplicationInsights__ConnectionStringSource",
+    "APPLICATIONINSIGHTS_CONNECTION_STRING",
+    "ApplicationInsights__SamplingRatio",
+    "ConnectionStrings__DefaultConnection",
+    "EntraId__Enabled",
+    "EntraId__TenantId",
+    "EntraId__ClientId",
+    "EntraId__AllowedClientIds__0"
+  ],
+  "image": "thinkschoolkavinacr.azurecr.io/thinkschool-quotes-api/quotes-api-quotes-api-day5:day17-3",
+  "scale": {
+    "cooldownPeriod": 300,
+    "maxReplicas": 1,
+    "minReplicas": 0,
+    "pollingInterval": 30,
+    "rules": [
+      {
+        "http": {
+          "metadata": {
+            "concurrentRequests": "10"
+          }
+        },
+        "name": "http-concurrency"
+      }
+    ]
+  },
+  "secretNames": [
+    "jwt-signing-key",
+    "appinsights-connection-string"
+  ]
+}
