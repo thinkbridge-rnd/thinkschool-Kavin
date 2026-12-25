@@ -12,5 +12,6 @@ that removed UI and will fail if re-run. They are kept unchanged as historical D
 
 Still compatible with the Reactive Form: `browser-a11y.mjs`, `real-backend.mjs`,
 `review-regressions.mjs`, `contrast-review.mjs`, `routing-browser.mjs`, `store-browser.mjs`.
-Known pre-existing failure (since Day 16, not caused by Day 17): `browser-a11y.mjs` check
-"no keyboard trap" looks for an "Open quote" *button*, but quote cards became links.
+Former known failure (since Day 16): `browser-a11y.mjs` "no keyboard trap" looked for an "Open quote"
+*button*, but quote cards became links. Day 17 changed the selector to an `a` element. The script needs a
+local API and Playwright and was not re-run in Day 17.

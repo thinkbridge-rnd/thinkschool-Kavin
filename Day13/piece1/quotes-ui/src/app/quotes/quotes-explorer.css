@@ -2,49 +2,12 @@
   display: block;
 }
 
-.icon-btn {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid rgb(255 255 255 / 25%);
-  border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 10%);
-  color: var(--white);
-  cursor: pointer;
-  transition:
-    background var(--dur-hover) var(--ease),
-    transform var(--dur-press) var(--ease);
-}
-
-.icon-btn svg {
-  width: 20px;
-  height: 20px;
-}
-
-.icon-btn:hover:not(:disabled) {
-  background: rgb(255 255 255 / 20%);
-}
-
-.icon-btn:active:not(:disabled),
 .btn:active,
 .clear-btn:active {
   transform: scale(0.97);
 }
 
-.icon-btn.spinning svg {
-  animation: spin 0.9s linear infinite;
-}
-
 /* ---------- Hero ---------- */
-.hero-refresh {
-  position: absolute;
-  z-index: 1;
-  top: var(--space-4);
-  right: max(var(--space-4), calc((100% - 1120px) / 2 + var(--space-4)));
-}
-
 .hero {
   position: relative;
   overflow: hidden;
@@ -381,12 +344,6 @@ blockquote {
 @keyframes shimmer {
   to {
     background-position: -200% 0;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 

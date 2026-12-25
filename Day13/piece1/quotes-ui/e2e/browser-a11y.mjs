@@ -385,7 +385,7 @@ try {
   await page.waitForFunction(() => !document.querySelector('form.form'));
   a = await active(page);
   check('Cancel by Space: form closed, focus returned to the Create Quote button', isTrigger(a));
-  const escape = await tabUntil(page, (x) => x.tag === 'button' && x.label.startsWith('Open quote'));
+  const escape = await tabUntil(page, (x) => x.tag === 'a' && x.label.startsWith('Open quote'));
   check('no keyboard trap: Tab moves on from the create button to the quote list', escape > 0, `after ${escape} Tab(s)`);
 
   // --- mobile reflow + reduced motion ---

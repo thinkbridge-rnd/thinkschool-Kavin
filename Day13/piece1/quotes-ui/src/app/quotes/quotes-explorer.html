@@ -1,24 +1,5 @@
 <section class="hero" aria-labelledby="hero-title">
   <span class="hero-mark" aria-hidden="true">&ldquo;</span>
-  <button
-    type="button"
-    class="icon-btn hero-refresh"
-    aria-label="Refresh quotes"
-    [class.spinning]="loading()"
-    [disabled]="loading()"
-    (click)="reload()"
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  </button>
   <div class="hero-inner">
     <h1 id="hero-title">Words worth keeping.</h1>
     <p class="lead">A calm place to browse quotes and the people behind them.</p>

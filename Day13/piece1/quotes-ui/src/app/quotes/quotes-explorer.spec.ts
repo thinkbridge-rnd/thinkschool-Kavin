@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { QuotesStore } from './quotes-store';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
@@ -160,21 +161,20 @@ describe('QuotesExplorer', () => {
   it('refresh_ButtonClicked_KeepsQuotesVisibleThenReplacesThem', async () => {
     await loadQuotes();
 
-    el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.click();
+    TestBed.inject(QuotesStore).refresh();
     await fixture.whenStable();
     expect(component.status()).toBe('success');
     expect(cardAuthors().length).toBe(3);
-    expect(el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.disabled).toBe(true);
+    expect(el().querySelector('button[aria-label="Refresh quotes"]')).toBeNull(); // lives in the nav now
 
     await loadQuotes([QUOTES[0]]);
     expect(cardAuthors()).toEqual(['Ada Lovelace']);
-    expect(el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.disabled).toBe(false);
   });
 
   it('refresh_Fails_ShowsBannerAndKeepsPreviousQuotes', async () => {
     await loadQuotes();
 
-    el().querySelector<HTMLButtonElement>('button[aria-label="Refresh quotes"]')!.click();
+    TestBed.inject(QuotesStore).refresh();
     await fixture.whenStable();
     pendingRequest().flush('boom', { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
@@ -186,7 +186,7 @@ describe('QuotesExplorer', () => {
 
   it('refresh_StaleResponseArrivesLate_IsIgnored', async () => {
     const first = pendingRequest();
-    component.reload();
+    TestBed.inject(QuotesStore).refresh();
     const second = pendingRequest();
 
     expect(first.cancelled).toBe(true);

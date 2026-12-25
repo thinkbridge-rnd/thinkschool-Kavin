@@ -72,6 +72,7 @@ export class QuotesExplorer {
     this.store.clearSearch();
   }
 
+  // Called after a quote is created.
   reload(): void {
     this.store.refresh();
   }

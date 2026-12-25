@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   IsActiveMatchOptions,
@@ -10,6 +10,7 @@ import {
 } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from './auth/auth.service';
+import { QuotesStore } from './quotes/quotes-store';
 
 // The application shell: header, skip link and the router outlet every page renders into.
 @Component({
@@ -21,10 +22,25 @@ import { AuthService } from './auth/auth.service';
 export class App {
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
+  private readonly store = inject(QuotesStore);
 
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   // Where "Sign in" returns to: the page the user is on right now.
   protected readonly currentUrl = signal(this.router.url);
+
+  // The refresh button belongs to the list only (not /quotes/1, /login or unknown routes).
+  protected readonly showRefresh = computed(() => this.currentUrl().split(/[?#]/)[0] === '/quotes');
+  protected readonly refreshing = this.store.loading;
+
+  // The same store call the list page uses: one request, no page reload, search and paging kept.
+  // The button is disabled while a request is in flight, so repeated clicks cannot stack requests.
+  protected refresh(): void {
+    // Two clicks in the same task both arrive before the disabled attribute is rendered.
+    if (this.refreshing()) {
+      return;
+    }
+    this.store.refresh();
+  }
 
   // The Quotes link means "the list", not "anything under /quotes": exact path match so it is not
   // current on /quotes/1. Query string and fragment are ignored so /quotes?size=5 still counts.

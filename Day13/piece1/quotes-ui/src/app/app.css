@@ -103,3 +103,63 @@ main:focus {
 .nav :focus-visible {
   outline-color: var(--white);
 }
+
+/* ---------- Refresh (list route only) ---------- */
+.refresh-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 10%);
+  color: var(--white);
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.refresh-btn svg {
+  width: 20px;
+  height: 20px;
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 22%);
+}
+
+.refresh-btn:hover:not(:disabled) svg {
+  transform: rotate(45deg);
+}
+
+.refresh-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.refresh-btn:disabled {
+  cursor: progress;
+}
+
+.refresh-btn.spinning svg {
+  animation: refresh-spin 0.9s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-inner {
+    gap: var(--space-2);
+  }
+
+  .links {
+    gap: var(--space-2);
+  }
+}
