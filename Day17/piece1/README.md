@@ -12,6 +12,11 @@ through a Backend-for-Frontend (BFF) that authenticates to the API with a Manage
 | Week-1 API (`quotes-api`) | https://quotes-api.gentleground-64c313f1.centralindia.azurecontainerapps.io |
 | Custom domain | **Not configured** (no domain owned, no DNS zone available; see deployment.md) |
 
+## Manual Verification Evidence
+- [Day17_Quotes_Evidence.pdf](evidence/Day17_Quotes_Evidence.pdf): 6-page PDF of manually collected
+  screenshots 01-11 (Azure resources, Static Web App creation, the HTTP 404 trace, the `Quotes.Read`
+  app role, the refresh control and loading state, and the live signed-in quote creation).
+
 ## Status against the assessment
 | Requirement | Status | Evidence |
 |---|---|---|
