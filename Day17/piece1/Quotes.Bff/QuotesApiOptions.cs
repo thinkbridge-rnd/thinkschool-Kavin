@@ -12,7 +12,7 @@ public sealed class QuotesApiOptions
     public string Scope { get; set; } = string.Empty;
 
     // Upper bound for one upstream call. Covers a cold start of the API (minReplicas 0).
-    public int TimeoutSeconds { get; set; } = 30;
+    public int TimeoutSeconds { get; set; } = 60;
 
     public static bool IsValid(QuotesApiOptions o) =>
         IsAllowedBaseUrl(o.BaseUrl) &&

@@ -276,7 +276,8 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
         }
       ]
       scale: {
-        minReplicas: 0
+        // Kept at 1 on purpose: 0 caused 20-45 s cold starts (see Day17/piece1/performance.md).
+        minReplicas: 1
         maxReplicas: 1
         rules: [
           {
