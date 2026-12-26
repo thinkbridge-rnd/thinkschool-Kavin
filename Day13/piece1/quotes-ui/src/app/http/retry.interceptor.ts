@@ -6,7 +6,8 @@ export const RETRY_DELAYS_MS: readonly number[] = [500, 1000, 2000];
 
 // 0 = the request never got an answer (network failure), 502/503 = a gateway or the service is
 // temporarily down. 504 is excluded on purpose: the BFF only sends it after waiting its whole
-// upstream timeout (60 s), so repeating it just multiplies a minute-long wait. No 4xx is retried: that is a deliberate policy of this client, not a rule of
+// upstream timeout (60 s), so repeating it just multiplies a minute-long wait. No 4xx is retried:
+// that is a deliberate policy of this client, not a rule of
 // HTTP (a 429 or 408 can be transient). The Quotes API never sends those, so nothing is lost today;
 // revisit the list, honouring Retry-After, if it ever does. 500 is excluded on purpose too: it
 // usually means a bug, which repeating will not fix.

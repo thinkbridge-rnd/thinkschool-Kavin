@@ -208,8 +208,10 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
           name: 'quotes-api'
           image: quotesApiImageName
           resources: {
-            cpu: json('0.25')
-            memory: '0.5Gi'
+            // 0.5 vCPU: BCrypt (work factor 12) sign-in took 1.2-1.3 s server-side at 0.25 vCPU and
+            // about 0.6 s at 0.5 vCPU. The work factor is deliberately NOT lowered.
+            cpu: json('0.5')
+            memory: '1Gi'
           }
           env: [
             {
