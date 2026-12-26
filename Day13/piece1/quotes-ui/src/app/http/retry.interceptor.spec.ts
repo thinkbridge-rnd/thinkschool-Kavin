@@ -61,7 +61,7 @@ describe('retryInterceptor', () => {
     http.expectNone(URL);
   });
 
-  it.each([502, 503, 504])('get_%i_ThenSuccess_RetriesOnceAndDeliversTheResponse', (status) => {
+  it.each([502, 503])('get_%i_ThenSuccess_RetriesOnceAndDeliversTheResponse', (status) => {
     const result = getInto();
     fail(status);
     http.expectNone(URL); // waiting for the backoff, nothing sent yet
@@ -70,6 +70,15 @@ describe('retryInterceptor', () => {
 
     expect(result.values).toEqual([[{ id: 1 }]]);
     expect(result.errors).toEqual([]);
+  });
+
+  it('get_504GatewayTimeout_IsNotRetried', () => {
+    const result = getInto();
+    fail(504);
+    vi.advanceTimersByTime(10_000);
+
+    http.expectNone(URL);
+    expect(result.errors[0].status).toBe(504);
   });
 
   it('get_NetworkFailureStatus0_ThenSuccess_RetriesAndDeliversTheResponse', () => {

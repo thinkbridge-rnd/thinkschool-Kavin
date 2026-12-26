@@ -25,7 +25,7 @@ the new one became healthy. Roll back with
 The API's connection string is `Data Source=/tmp/quotes.db` with no volume: **ephemeral SQLite**. Each new revision starts empty.
 The deployed list was already empty (`[]`) before the update, so no data was lost; this is a known limitation, not fixed here
 
-Data-loss risks: any new revision, restart, scale-to-zero cycle (min replicas 0, cooldown 300 s) or platform move drops `/tmp`,
+Data-loss risks: any new revision, restart, scale-to-zero cycle (no longer used: min replicas is now 1) or platform move drops `/tmp`,
 including users, quotes and refresh tokens. There are no users in production at all today (the seed user is Development only).
 Options (none applied): (1) **Azure SQL Database free offer** (serverless, monthly free allowance; verify eligibility on the free-trial
 subscription): the API already supports SQL Server (`Database:Provider=SqlServer`, tested in CI), so this is the recommended lowest-cost
@@ -41,7 +41,8 @@ safe option; it needs approval because `Microsoft.Sql` is not registered here an
   from `Day13/piece1/quotes-ui`.
 
 ## Cost estimate (not verified against the Azure bill)
-Container Apps Consumption with scale to zero is covered by the monthly free grant for light use (published grant:
+SUPERSEDED on 26 Dec 2026: both apps now keep one replica warm, about 10 USD per month (performance.md).
+Previous estimate: Container Apps Consumption with scale to zero is covered by the monthly free grant for light use (published grant:
 180,000 vCPU-seconds, 360,000 GiB-seconds, 2 million requests); SWA Free is $0; the existing ACR Basic and the free-trial credit were
 already in use. I did not re-check live pricing during the run, so treat "about $0 incremental" as an estimate.
 

@@ -48,7 +48,7 @@ through a Backend-for-Frontend (BFF) that authenticates to the API with a Manage
 - Lighthouse is 3 runs per form factor on one laptop; re-measure before relying on it.
 - The build now prerenders `/`, `/quotes` and `/login` (`@angular/ssr`, static output); see lighthouse-results.md.
 - `browser-a11y.mjs`: 53/53 checks pass after the selector fix (mocked API, local dev server).
-- Cold start: both Container Apps scale to zero; the first request took about 9 s.
+- Cold start: fixed by `minReplicas: 1` on both apps (was 20-45 s with scale to zero); see performance.md.
 
 ## What I should understand for an interview
 - Why a BFF: the browser never sees the Managed Identity token, and the SWA Free plan cannot attach Managed Identity to the browser.
