@@ -6,3 +6,7 @@ Passed!  - Failed:     0, Passed:   537, Skipped:     0, Total:   537, Duration:
 
 SQL Server suite, first run: Docker was not reachable (Testcontainers DockerUnavailableException) -> 54 failed in 118 ms.
 SQL Server suite, rerun after Docker Desktop was up: Passed! - Failed: 0, Passed: 54, Total: 54, Duration: 1 m 17 s
+
+Final verification (2026-12-28, after commit 3a1424c):
+Domain 29 passed; Unit 370 passed; Integration 549 passed on 4 of 8 full runs, otherwise 548 + 1 pre-existing flaky test (RealNetworkResilienceTests.CallerCancellation_...).
+SQL Server: 54 passed, 90.9 s, run manually by Kavin (user-reported); not reproducible in this session (Docker engine HTTP 500 / container exit 255).

@@ -153,19 +153,46 @@ Use `IHostedService` for a custom lifecycle, `BackgroundService` for a simple in
 All three files were restored byte-for-byte afterwards.
 
 ## Test results (local, Release, 2026-12-28)
+Expected total after this piece: 29 + 370 + 549 + 54 = **1,002**. Baseline was 29 + 345 + 537 + 54 = 965 (+25 unit, +12 integration).
+
 | Suite | Baseline | Final |
 |---|---|---|
-| Tests.Domain | 29 passed | 29 passed |
-| Quotes.Tests.Unit | 345 passed | **370 passed** (+25), 15 s |
-| Quotes.Tests.Integration | 537 passed, 35 s | **549 passed** (+12), 44-48 s, on two clean full runs |
-| Quotes.Tests.SqlServer | 54 failed first (Docker down), **54 passed** on rerun, 1 m 17 s | **not re-verified**: Docker Desktop's engine returned HTTP 500 (see below) |
+| Tests.Domain | 29 passed | 29 passed (1 s) |
+| Quotes.Tests.Unit | 345 passed (15 s) | **370 passed** (14-15 s) |
+| Quotes.Tests.Integration | 537 passed (35 s) | **549 passed** on 4 of 8 full runs (44-48 s); the other 4 runs were 548 passed + 1 failed, always the same pre-existing flaky test (below) |
+| Quotes.Tests.SqlServer | 54 failed first (Docker down), then **54 passed** on rerun (1 m 17 s) | **54 passed, 90.9 s, run manually by Kavin** after the change (user-reported). Not reproduced in my session, see below |
 | Build | 0 warnings, 0 errors | 0 warnings, 0 errors |
 
-Baseline detail: `evidence/baseline-tests.txt`.
-
 **Honest notes**
-- Before the clean runs, the integration suite failed in three full runs for reasons that were not product bugs: (1) `EndpointSecurityTests`, because my new endpoint was missing from the reviewed matrix (fixed by adding it); (2) `RealNetworkResilienceTests.CallerCancellation_StopsTheRealRequest_WithoutRetryOrCircuitFailure`, a real-loopback timing test. It also failed 7 of 8 isolated runs on the **unmodified** Day 17 / `main` code (`0bf216b`), so it is pre-existing and timing-sensitive. One earlier full run had a second failure that I did not capture by name. I did not change those tests.
-- SQL Server suite: after one successful rerun, Docker Desktop's engine began answering container create and remove calls with HTTP 500, so the post-change SQL Server run could not complete. **It must be rerun after restarting Docker Desktop.**
+- **No single run produced 1,002 passes in my session.** Domain 29, Unit 370 and Integration 549 were each observed passing (Integration on clean runs). SQL Server's 54 passed in Kavin's own run; in my session Docker Desktop's engine returned HTTP 500 and the SQL Server container exited with code 255, so I could not repeat it. The 1,002 total therefore combines my runs with that one user-reported run.
+- **Flaky test, not part of this change.** `RealNetworkResilienceTests.CallerCancellation_StopsTheRealRequest_WithoutRetryOrCircuitFailure` (a real-loopback timing test) failed in about half of my Integration runs, and in 7 of 8 isolated runs on the unmodified Day 17 / `main` code (`0bf216b`). It passed in the baseline run. I did not change it. Its failure rate should be looked at separately.
+- One early run also failed `EndpointSecurityTests` because the new endpoint was not yet in the reviewed security matrix. That was a genuine consequence of my change and is fixed .
+- Disposable containers: four stale Testcontainers containers from my own failed runs (labelled `org.testcontainers=true`, created at the times of my runs, none running, no published ports) were removed by name. No other container was touched.
+
+## Self-review (security, DI, cancellation, graceful shutdown)
+| Area | Result |
+|---|---|
+| Authentication / authorization | Both endpoints sit in one group with `RequireAuthorization(can-edit-quotes)`; anonymous gets 401, a token without the permission gets 403 (tests). The security matrix test lists the new endpoint. |
+| Ownership | Owner comes from validated claims via `IOwnerResolver`; never from the request. Other users get 404 (no existence leak). Job IDs are random GUIDs, but the owner check does not rely on that. |
+| Data exposure | The report covers non-deleted quotes only (query filter); quotes are public via `GET /api/quotes`, so nothing new is exposed. Errors are generic; exception text goes to the log only. |
+| DI | Worker, queue, store are singletons. The generator and `QuoteDbContext` are scoped and resolved from `CreateAsyncScope()` per job, disposed after the job (test). Options validated on start. |
+| Cancellation | The HTTP request token is deliberately **not** passed to the job (a client disconnect must not cancel the report). The job uses a token linked to the forced-stop source plus `JobTimeout`; that token reaches `ToListAsync`. Timeout and shutdown are told apart (`Failed` vs `Cancelled`). |
+| Graceful shutdown | Queue closed first, then drain, then cancel only at the host deadline, then a bounded grace wait. Tested in unit tests (deterministic, no sleeps) and on the real host. |
+| Remaining risk (Medium) | Any holder of `can-edit-quotes` can fill the shared queue (others then get 503) and grow the in-memory store. There is no per-user limit or retention. Accepted for Day 18 and listed under limitations. |
+| Remaining risk (Low) | A job that ignores cancellation is abandoned after `ForcedStopGrace` and stays `Running`. |
+No Critical or High findings.
+
+## Pre-push verification (read-only, nothing pushed)
+- **Remote and organization:** `origin` = `https://github.com/thinkbridge-rnd/thinkschool-Kavin.git` (`thinkbridge-rnd`).
+- **Base:** branch is exactly 1 commit ahead of `origin/main` (`17371ec`), merge-base equals `origin/main`. The old `QuotesApi/` layout is kept; the unfinished `Backend/` restructure in the organized worktree is not part of this branch.
+- **Changed files (21):** 6 under `Day18/piece1/` (README, 3 evidence files, 2 scripts); 8 new production files (`QuotesApi/BackgroundJobs/*` x6, `Extensions/BackgroundJobExtensions.cs`, `Extensions/ReportEndpointExtensions.cs`); 3 edited existing files (`Program.cs` +2 lines, `appsettings.json` +6 lines, `EndpointSecurityTests.cs` +3/-1); 4 new test files.
+- **Not touched:** `.github/`, `infra/`, `azure.yaml`, migrations, `Data/`, Angular, `Backend/`, `Frontend/`, other Day folders. No new NuGet package. No database, connection string or auth configuration changed (`appsettings.json` only gains a `BackgroundJobs` section).
+- **Secrets:** a scan of the added files found no tokens, keys or passwords. The scripts create random secrets at run time and delete them; the evidence files print no tokens. No `*.db` or TRX files are committed.
+- **GitHub Actions triggers:**
+  - `ci.yml`: runs on a push to **any** branch (build and tests only, no deploy, no Azure login). Pushing this branch will start CI, including the Docker-based SQL Server job.
+  - `day17-azure.yml`: push trigger is `main` only, and its `deploy` job additionally requires `github.ref == refs/heads/main` and a non-PR event. A push of `day18-piece1-background-jobs` does **not** deploy. Its `pull_request` trigger does not list `QuotesApi/**`, so a PR would not run this workflow either.
+  - `day1-piece5.yml` and `day13-angular.yml` are path-filtered to `Day1/piece5/**` and `Day13/piece1/quotes-ui/**`; this branch touches neither.
+  - **Important:** merging this branch into `main` would match `QuotesApi/**` in the `day17-azure.yml` push trigger and **deploy the new API to production**. The deploy is gated by the `production` environment, but that is a merge-time decision to make deliberately.
 
 ## Real API evidence (local, throwaway SQLite, own port, random secrets)
 Scripts: `scripts/run-evidence.ps1`, `scripts/run-shutdown-evidence.ps1`. Output: `evidence/real-api-run.txt`, `evidence/real-shutdown-run.txt`.
