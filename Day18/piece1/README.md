@@ -163,8 +163,20 @@ Expected total after this piece: 29 + 370 + 549 + 54 = **1,002**. Baseline was 2
 | Quotes.Tests.SqlServer | 54 failed first (Docker down), then **54 passed** on rerun (1 m 17 s) | **54 passed, 90.9 s, run manually by Kavin** after the change (user-reported). Not reproduced in my session, see below |
 | Build | 0 warnings, 0 errors | 0 warnings, 0 errors |
 
+### GitHub CI result (CI, not local)
+| | |
+|---|---|
+| Run | [52226974787](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/52226974787), workflow `CI`, event `push` |
+| Verified commit | `8ad7b336eee1fd63da00cb18d138b5198e80fff7` on `day18-piece1-background-jobs` |
+| Result | **success**, about 3 minutes (2026-12-28 04:49:37Z to 04:52:28Z) |
+| Jobs | Build and test (.NET 10, Release): success; SQL Server 2022 integration tests (Testcontainers): success; Coverage gate (QuotesApi line coverage): success. 0 failed steps. |
+| Tests | **1,002 passed, 0 failed, 0 skipped**: Domain 29 (1 s), Unit 370 (14 s), Integration 549 (36 s), SQL Server 54 (1 m 3 s) |
+| Deployment | None. Only `CI` ran; no Azure or deploy workflow was triggered by the branch push. |
+
+This run also independently confirms the SQL Server suite (54/54) that could not be reproduced in my local session (see the notes below). The flaky test named below passed in this run.
+
 **Honest notes**
-- **No single run produced 1,002 passes in my session.** Domain 29, Unit 370 and Integration 549 were each observed passing (Integration on clean runs). SQL Server's 54 passed in Kavin's own run; in my session Docker Desktop's engine returned HTTP 500 and the SQL Server container exited with code 255, so I could not repeat it. The 1,002 total therefore combines my runs with that one user-reported run.
+- **Local session (kept for the record).** No single local run produced 1,002 passes. Domain 29, Unit 370 and Integration 549 were each observed passing (Integration on clean runs). SQL Server's 54 passed in Kavin's own run; in my session Docker Desktop's engine returned HTTP 500 and the SQL Server container exited with code 255, so I could not repeat it. The 1,002 total therefore combines my runs with that one user-reported run.
 - **Flaky test, not part of this change.** `RealNetworkResilienceTests.CallerCancellation_StopsTheRealRequest_WithoutRetryOrCircuitFailure` (a real-loopback timing test) failed in about half of my Integration runs, and in 7 of 8 isolated runs on the unmodified Day 17 / `main` code (`0bf216b`). It passed in the baseline run. I did not change it. Its failure rate should be looked at separately.
 - One early run also failed `EndpointSecurityTests` because the new endpoint was not yet in the reviewed security matrix. That was a genuine consequence of my change and is fixed .
 - Disposable containers: four stale Testcontainers containers from my own failed runs (labelled `org.testcontainers=true`, created at the times of my runs, none running, no published ports) were removed by name. No other container was touched.
