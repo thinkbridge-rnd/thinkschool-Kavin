@@ -226,7 +226,7 @@ pwsh Day18/piece1/scripts/run-shutdown-evidence.ps1
 ## Known limitations (on purpose, to keep Day 18 simple)
 - **Unbounded job-store growth.** Nothing deletes finished jobs; each report holds one row per author. Fix: a retention sweep (for example removing jobs older than 1 hour) or a persistent store with a TTL.
 - **Restart data loss.** Queue and store are in memory. A deploy or crash loses queued and finished jobs; a client then sees 404 for a job that existed.
-- **Multi-replica.** Each replica has its own queue and store. Azure runs two replicas, so `GET` can reach the replica that never saw the job (404). The 503 and the drain are also per replica. A shared store and queue (database, Azure Storage Queue, Service Bus) or Hangfire is needed.
+- **Multi-replica.** Each replica has its own queue and store. Today the API Container App is pinned to a single replica (`minReplicas: 1`, `maxReplicas: 1` in `infra/main.bicep`), so this is safe as deployed. If `maxReplicas` is ever raised, `GET` can reach a replica that never saw the job (404), and the 503 and the drain are also per replica. A shared store and queue (database, Azure Storage Queue, Service Bus) or Hangfire is needed.
 - **Shutdown depends on the platform grace period.** `ShutdownTimeout` (30 s) must not exceed the host's termination grace period, or the platform kills the process first. Container Apps was not changed.
 - One worker, one job at a time. Capacity 100 is a default, not a measured number.
 - A job that ignores cancellation is abandoned after `ForcedStopGrace`, and its record stays `Running`.
