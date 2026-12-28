@@ -1,0 +1,8 @@
+Seeded 6000 quotes.
+Queued 1500 jobs (HTTP 202) in 6527 ms, just before shutdown.
+Ctrl+C sent at 03:26:11.778 UTC.
+API process still running 40 s later: False
+Host log: 'Application is shutting down...' at 12/28/2026 03:26:11
+Jobs succeeded in the log: 1500 of 1500 queued
+Jobs cancelled by shutdown: 0
+Jobs that finished AFTER the shutdown signal (the drain): 0

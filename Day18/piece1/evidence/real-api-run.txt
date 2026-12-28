@@ -1,0 +1,63 @@
+
+== GET /health
+status: 200
+
+== POST /api/reports/quotes without a token (expect 401)
+status: 401
+
+== POST /api/auth/login
+status: 200 (token not printed)
+
+== Seed data: 3 live quotes and 1 quote that is then soft-deleted
+POST /api/quotes/ Ada -> 201
+POST /api/quotes/ Ada -> 201
+POST /api/quotes/ Bob -> 201
+POST /api/quotes/ Cy -> 201
+DELETE /api/quotes/4 -> 204
+
+== POST /api/reports/quotes (expect 202 + Location + job ID)
+status: 202 in 12 ms
+Location: /api/reports/014b185f-7588-4c07-be97-6ba4c90fdb83
+body: {"jobId":"014b185f-7588-4c07-be97-6ba4c90fdb83","status":"Queued","statusUrl":"/api/reports/014b185f-7588-4c07-be97-6ba4c90fdb83"}
+
+== GET /api/reports/014b185f-7588-4c07-be97-6ba4c90fdb83 (poll until finished)
+status: 200
+{
+  "jobId": "014b185f-7588-4c07-be97-6ba4c90fdb83",
+  "status": "Succeeded",
+  "createdAt": "2026-12-28T08:54:34.2673454+05:30",
+  "startedAt": "2026-12-28T08:54:34.2708586+05:30",
+  "completedAt": "2026-12-28T08:54:34.3188156+05:30",
+  "report": {
+    "generatedAt": "2026-12-28T08:54:34.3175641+05:30",
+    "authorCount": 2,
+    "quoteCount": 3,
+    "authors": [
+      {
+        "author": "Ada",
+        "quoteCount": 2,
+        "totalTextLength": 8
+      },
+      {
+        "author": "Bob",
+        "quoteCount": 1,
+        "totalTextLength": 2
+      }
+    ]
+  },
+  "error": null
+}
+
+== GET /api/reports/{unknown id} (expect 404)
+status: 404
+
+== Burst: 300 concurrent POSTs with QueueCapacity=1 (real reports take milliseconds, so how many get 503 depends on timing)
+HTTP 202: 296
+HTTP 503: 4
+Retry-After on a 503: 5
+
+== Worker log lines (job IDs shortened; log is the API console output)
+12/28/2026 03:24:34 Report job 014b185f succeeded: 3 quotes.
+12/28/2026 03:24:34 Report job 41ae07d3 succeeded: 3 quotes.
+12/28/2026 03:24:34 Report job d8cf8d23 succeeded: 3 quotes.
+... total 'Report job ... succeeded' log lines: 297

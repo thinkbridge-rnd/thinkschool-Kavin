@@ -34,7 +34,9 @@ public sealed class EndpointSecurityTests : IAsyncDisposable
         ["DELETE /api/quotes/{id:int}"] = [AuthorizationPolicies.CanEditQuotes],
         ["POST /api/collections/"] = [AuthorizationPolicies.CanEditQuotes],
         ["POST /api/collections/{id:int}/items"] = [AuthorizationPolicies.CanEditQuotes],
-        ["DELETE /api/collections/{id:int}/items/{quoteId:int}"] = [AuthorizationPolicies.CanEditQuotes]
+        ["DELETE /api/collections/{id:int}/items/{quoteId:int}"] = [AuthorizationPolicies.CanEditQuotes],
+        // Day 18: queues a background report job.
+        ["POST /api/reports/quotes"] = [AuthorizationPolicies.CanEditQuotes]
     };
 
     private readonly QuotesApiFactory _factory = new();

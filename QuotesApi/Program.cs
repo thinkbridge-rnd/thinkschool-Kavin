@@ -12,6 +12,7 @@ builder.Services.AddAzureMonitorExport(builder.Configuration, builder.Environmen
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddQuotesHttpResilience(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddBackgroundJobs(builder.Configuration);
 
 // Liveness only: no checks are registered, so /health answers 200 "Healthy" while the process
 // can serve requests. It does not touch the database, so it cannot slow down or take down
@@ -53,6 +54,7 @@ app.MapQuoteEndpoints();
 app.MapCollectionEndpoints();
 app.MapAuthEndpoints();
 app.MapProfilingEndpoints();
+app.MapReportEndpoints();
 
 // Probes use GET (or HEAD); anything else is 405. Anonymous on purpose: an orchestrator has
 // no token, and the response carries no data.

@@ -1,0 +1,12 @@
+Baseline (origin/main 17371ec), local, Release, run on 2026-12-28:
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 2 s - Tests.Domain.dll (net10.0)
+Failed!  - Failed:    54, Passed:     0, Skipped:     0, Total:    54, Duration: 118 ms - Quotes.Tests.SqlServer.dll (net10.0)
+Passed!  - Failed:     0, Passed:   345, Skipped:     0, Total:   345, Duration: 15 s - Quotes.Tests.Unit.dll (net10.0)
+Passed!  - Failed:     0, Passed:   537, Skipped:     0, Total:   537, Duration: 35 s - Quotes.Tests.Integration.dll (net10.0)
+
+SQL Server suite, first run: Docker was not reachable (Testcontainers DockerUnavailableException) -> 54 failed in 118 ms.
+SQL Server suite, rerun after Docker Desktop was up: Passed! - Failed: 0, Passed: 54, Total: 54, Duration: 1 m 17 s
+
+Final verification (2026-12-28, after commit 3a1424c):
+Domain 29 passed; Unit 370 passed; Integration 549 passed on 4 of 8 full runs, otherwise 548 + 1 pre-existing flaky test (RealNetworkResilienceTests.CallerCancellation_...).
+SQL Server: 54 passed, 90.9 s, run manually by Kavin (user-reported); not reproducible in this session (Docker engine HTTP 500 / container exit 255).
