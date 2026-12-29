@@ -1,5 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using QuotesApi.Messaging;
 using QuotesApi.Data;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -56,6 +58,8 @@ public static class InfrastructureExtensions
         // resolution is cheap and safe. Resolved from the request scope, never the root.
         services.AddTransient<QuoteCreationService>();
         services.AddSingleton<IClock, SystemClock>();
+        // Default for QuoteCreationService; AddQuoteMessaging overrides it when messaging is enabled.
+        services.TryAddSingleton<IQuoteEventPublisher, NoOpQuoteEventPublisher>();
 
         // MediatR 12.5.0 (Apache-2.0). Handlers in this assembly only; no pipeline behaviors.
         services.AddMediatR(config => config.RegisterServicesFromAssemblyContaining<Program>());

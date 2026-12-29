@@ -53,7 +53,8 @@ public sealed class DatabaseMigrationTests
         tables.Should().BeEquivalentTo(
         [
             "__EFMigrationsHistory", "__EFMigrationsLock",
-            "Quotes", "Collections", "CollectionItems", "Users", "RefreshTokens"
+            "Quotes", "Collections", "CollectionItems", "Users", "RefreshTokens",
+            "ProcessedMessages", "AuditLogEntries", "AuthorQuoteCounts"
         ]);
     }
 }
