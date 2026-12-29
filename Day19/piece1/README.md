@@ -1,8 +1,8 @@
 # Day 19, piece 1: Azure Service Bus topic, competing consumers and DLQ
 
 Scope: verified locally against the Azure Service Bus Emulator. Nothing has been deployed to
-Azure, no Azure infrastructure (Bicep) has been written for Service Bus, and this work has
-not run in CI. **Azure deployment is intentionally postponed** to a later phase.
+Azure, no Azure infrastructure (Bicep) has been written for Service Bus, and the broker checks do
+not run in CI. The [CI run for commit 2e21bee](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/52472459438) passed (build, tests and coverage gate). **Azure deployment is intentionally postponed** to a later phase.
 
 ## Prerequisites
 
