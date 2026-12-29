@@ -10,6 +10,6 @@ I implemented soft deletion to preserve database records and used an EF Core que
 
 While reviewing Claude's implementation, I identified that the read-only error collection could still be modified through casting. I requested a read-only wrapper and a regression test.
 
-Copilot identified a concurrency issue that already existed before refactoring. I chose to document it instead of introducing unnecessary complexity beyond the assessment requirements.
+Reviewing soft deletion, I noticed two simultaneous DELETE requests can both return 204. The final state is the same, so I documented it in the README instead of adding a concurrency token.
 
 This exercise helped me understand encapsulation, domain invariants and aggregate boundaries. I also learned that reviewing AI-generated code and verifying its behaviour through tests are essential software development practices.
