@@ -24,7 +24,15 @@ coverage*.info
 # Local settings and secrets
 .env
 .env.*
+!/Day19/piece1/emulator/.env.example
 appsettings.Local.json
 
 # Azure Developer CLI local environments (subscription IDs, generated secrets)
 .azure/
+
+# Local study copy, never committed
+/repo/
+
+# Day 19 local verification aids, never committed
+/Day19DbCheck/
+/day19-runtime.log

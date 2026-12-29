@@ -1,5 +1,7 @@
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
+using QuotesApi.Messaging;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -13,11 +15,13 @@ public sealed class QuoteCreationServiceTests
     private const string Owner = "internal:1";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private readonly IQuoteRepository _repository = Substitute.For<IQuoteRepository>();
+    private readonly IQuoteEventPublisher _publisher = Substitute.For<IQuoteEventPublisher>();
+    private readonly RecordingLogger _logger = new();
     private readonly QuoteCreationService _service;
 
     public QuoteCreationServiceTests()
     {
-        _service = new QuoteCreationService(_repository);
+        _service = new QuoteCreationService(_repository, _publisher, new SystemClock(), _logger);
     }
 
     [Fact]
@@ -90,6 +94,52 @@ public sealed class QuoteCreationServiceTests
 
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>();
+        await _publisher.DidNotReceiveWithAnyArgs().PublishAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task CreateAsync_SaveSucceeds_PublishesAfterSavingWithItsOwnToken()
+    {
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+
+        var result = await _service.CreateAsync(new CreateQuoteRequest("Ada", "Text."), Owner, request.Token);
+
+        Received.InOrder(() =>
+        {
+            _repository.CreateAsync(result.Value, request.Token);
+            _publisher.PublishAsync(
+                Arg.Is<QuoteCreatedEvent>(e => e.Author == "Ada" && e.OwnerId == Owner),
+                Arg.Is<CancellationToken>(t => t.CanBeCanceled && t != request.Token));
+        });
+        _logger.Errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CreateAsync_PublishFails_StillSucceedsAndLogsBothIds()
+    {
+        QuoteCreatedEvent? sent = null;
+        _publisher.PublishAsync(Arg.Do<QuoteCreatedEvent>(e => sent = e), Arg.Any<CancellationToken>())
+            .Returns(_ => Task.FromException(new InvalidOperationException("broker down")));
+
+        var result = await _service.CreateAsync(new CreateQuoteRequest("Ada", "Text."), Owner, Ct);
+
+        result.IsSuccess.Should().BeTrue();
+        var error = _logger.Errors.Should().ContainSingle().Subject;
+        error.Should().Contain(new KeyValuePair<string, object?>("EventId", sent!.EventId));
+        error.Should().ContainKey("QuoteId");
+    }
+
+    // Takes the real five seconds: it proves the timeout itself cancels a hung publisher.
+    [Fact]
+    public async Task CreateAsync_PublishHangs_TimesOutAndStillSucceeds()
+    {
+        _publisher.PublishAsync(Arg.Any<QuoteCreatedEvent>(), Arg.Any<CancellationToken>())
+            .Returns(call => Task.Delay(Timeout.Infinite, call.Arg<CancellationToken>()));
+
+        var result = await _service.CreateAsync(new CreateQuoteRequest("Ada", "Text."), Owner, Ct);
+
+        result.IsSuccess.Should().BeTrue();
+        _logger.Errors.Should().ContainSingle().Which.Should().ContainKey("TimeoutSeconds");
     }
 
     [Fact]
@@ -111,5 +161,22 @@ public sealed class QuoteCreationServiceTests
 
         // Assert
         await act.Should().ThrowAsync<ArgumentNullException>();
+    }
+
+    // Captures the structured properties of each Error entry.
+    private sealed class RecordingLogger : ILogger<QuoteCreationService>
+    {
+        public List<Dictionary<string, object?>> Errors { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state,
+            Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Error && state is IReadOnlyList<KeyValuePair<string, object?>> properties)
+                Errors.Add(properties.ToDictionary());
+        }
     }
 }

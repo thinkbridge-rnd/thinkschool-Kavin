@@ -13,6 +13,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddQuotesHttpResilience(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddBackgroundJobs(builder.Configuration);
+builder.Services.AddQuoteMessaging(builder.Configuration);
 
 // Liveness only: no checks are registered, so /health answers 200 "Healthy" while the process
 // can serve requests. It does not touch the database, so it cannot slow down or take down

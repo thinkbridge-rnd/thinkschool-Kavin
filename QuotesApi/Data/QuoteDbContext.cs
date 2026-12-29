@@ -24,6 +24,9 @@ public class QuoteDbContext : DbContext
     public DbSet<Collection> Collections => Set<Collection>();
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<ProcessedMessage> ProcessedMessages => Set<ProcessedMessage>();
+    public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
+    public DbSet<AuthorQuoteCount> AuthorQuoteCounts => Set<AuthorQuoteCount>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -86,5 +89,17 @@ public class QuoteDbContext : DbContext
             .WithMany()
             .HasForeignKey(t => t.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Day 19: the composite key lets both subscriptions process the same message once each.
+        var processed = modelBuilder.Entity<ProcessedMessage>();
+        processed.HasKey(p => new { p.ConsumerName, p.MessageId });
+        processed.Property(p => p.ConsumerName).HasMaxLength(ProcessedMessage.MaxConsumerNameLength);
+        processed.Property(p => p.MessageId).HasMaxLength(ProcessedMessage.MaxMessageIdLength);
+
+        var authorCount = modelBuilder.Entity<AuthorQuoteCount>();
+        authorCount.HasKey(a => a.Author);
+        authorCount.Property(a => a.Author).HasMaxLength(Quote.MaxAuthorLength);
+
+        modelBuilder.Entity<AuditLogEntry>().Property(a => a.Author).HasMaxLength(Quote.MaxAuthorLength);
     }
 }
