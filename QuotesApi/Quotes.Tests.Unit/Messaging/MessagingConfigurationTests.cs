@@ -57,6 +57,38 @@ public sealed class MessagingConfigurationTests
     }
 
     [Fact]
+    public void AddQuoteMessaging_Enabled_RegistersTheOutboxRelay()
+    {
+        var services = Register(("Messaging:Enabled", "true"), ("Messaging:ConnectionString", ValidConnectionString));
+
+        services.Should().Contain(d => d.ServiceType == typeof(IHostedService) &&
+                                       d.ImplementationType == typeof(QuotesApi.Messaging.Outbox.OutboxRelay));
+    }
+
+    [Fact]
+    public void AddQuoteMessaging_Disabled_DoesNotWriteOutboxRows()
+    {
+        Register().Last(d => d.ServiceType == typeof(QuotesApi.Messaging.Outbox.OutboxWriteSetting))
+            .ImplementationInstance.Should().Be(new QuotesApi.Messaging.Outbox.OutboxWriteSetting(false));
+    }
+
+    [Fact]
+    public void AddQuoteMessaging_Enabled_WritesOutboxRows()
+    {
+        Register(("Messaging:Enabled", "true"), ("Messaging:ConnectionString", ValidConnectionString))
+            .Last(d => d.ServiceType == typeof(QuotesApi.Messaging.Outbox.OutboxWriteSetting))
+            .ImplementationInstance.Should().Be(new QuotesApi.Messaging.Outbox.OutboxWriteSetting(true));
+    }
+
+    [Fact]
+    public void AddQuoteMessaging_Disabled_RegistersNoOutboxRelay()
+    {
+        var services = Register();
+
+        services.Should().NotContain(d => d.ImplementationType == typeof(QuotesApi.Messaging.Outbox.OutboxRelay));
+    }
+
+    [Fact]
     public void AddQuoteMessaging_Disabled_RegistersNoConsumer()
     {
         var services = Register();
@@ -109,5 +141,43 @@ public sealed class MessagingConfigurationTests
         var act = () => provider.GetRequiredService<IStartupValidator>().Validate();
 
         act.Should().Throw<OptionsValidationException>();
+    }
+
+    [Theory]
+    [InlineData("MaxRetryDelay", "1.00:00:01")] // above the one-day ceiling
+    [InlineData("MaxRetryDelay", "00:00:01")] // below the default RetryDelay of 5 s
+    [InlineData("RetryDelay", "00:00:00")] // would retry on every pass
+    [InlineData("RetryDelay", "00:10:00")] // above the default MaxRetryDelay of 5 min
+    [InlineData("BatchSize", "0")]
+    public void OutboxOptions_Invalid_FailStartupValidationWithAClearMessage(string key, string value)
+    {
+        var services = Register(
+            ("Messaging:Enabled", "true"),
+            ("Messaging:ConnectionString", ValidConnectionString),
+            ($"Messaging:Outbox:{key}", value));
+        using var provider = services.BuildServiceProvider();
+
+        var act = () => provider.GetRequiredService<IStartupValidator>().Validate();
+
+        act.Should().Throw<OptionsValidationException>().Which.Message.Should().Contain("Messaging:Outbox is invalid");
+    }
+
+    [Theory]
+    [InlineData(null, null)] // the defaults
+    [InlineData("MaxRetryDelay", "1.00:00:00")] // exactly the ceiling
+    [InlineData("MaxRetryDelay", "00:00:05")] // exactly RetryDelay
+    public void OutboxOptions_Valid_PassStartupValidation(string? key, string? value)
+    {
+        var settings = new List<(string, string)>
+        {
+            ("Messaging:Enabled", "true"), ("Messaging:ConnectionString", ValidConnectionString)
+        };
+        if (key is not null)
+            settings.Add(($"Messaging:Outbox:{key}", value!));
+        using var provider = Register(settings.ToArray()).BuildServiceProvider();
+
+        var act = () => provider.GetRequiredService<IStartupValidator>().Validate();
+
+        act.Should().NotThrow();
     }
 }

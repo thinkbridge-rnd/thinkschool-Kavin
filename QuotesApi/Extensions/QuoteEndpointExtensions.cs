@@ -77,7 +77,7 @@ public static class QuoteEndpointExtensions
                 $"/api/quotes/{quote.Id}", QuoteResponse.From(quote));
         })
         .RequireAuthorization(AuthorizationPolicies.CanEditQuotes)
-        .MarkDatabaseRetrySafe(); // one SaveChanges; the publish runs only after it and never fails the request
+        .MarkDatabaseRetrySafe(); // one transaction (quote + outbox row when messaging is on); a failure rolls both back, and the relay publishes later, never in the request
 
         // DELETE quote by ID. Two named policies, checked in this order:
         //   1. can-edit-quotes (endpoint metadata): no token → 401, no permission → 403

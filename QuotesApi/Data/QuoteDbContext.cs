@@ -25,6 +25,7 @@ public class QuoteDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<ProcessedMessage> ProcessedMessages => Set<ProcessedMessage>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
     public DbSet<AuthorQuoteCount> AuthorQuoteCounts => Set<AuthorQuoteCount>();
 
@@ -99,6 +100,19 @@ public class QuoteDbContext : DbContext
         var authorCount = modelBuilder.Entity<AuthorQuoteCount>();
         authorCount.HasKey(a => a.Author);
         authorCount.Property(a => a.Author).HasMaxLength(Quote.MaxAuthorLength);
+
+        // Day 20: transactional outbox. The foreign key ties every event to its quote.
+        // Restrict: a quote with an event row cannot be hard-deleted (quotes are soft-deleted).
+        var outbox = modelBuilder.Entity<OutboxMessage>();
+        outbox.HasKey(o => o.Id);
+        outbox.Property(o => o.Id).ValueGeneratedNever();
+        outbox.Property(o => o.Type).HasMaxLength(OutboxMessage.MaxTypeLength);
+        outbox.Property(o => o.LastError).HasMaxLength(OutboxMessage.MaxErrorLength);
+        outbox.HasOne<Quote>().WithMany().HasForeignKey(o => o.QuoteId).OnDelete(DeleteBehavior.Restrict);
+        // The relay only scans unsent rows, so index just those.
+        outbox.HasIndex(o => o.OccurredAt)
+            .HasDatabaseName("IX_OutboxMessages_Pending")
+            .HasFilter("[ProcessedAt] IS NULL");
 
         modelBuilder.Entity<AuditLogEntry>().Property(a => a.Author).HasMaxLength(Quote.MaxAuthorLength);
     }
