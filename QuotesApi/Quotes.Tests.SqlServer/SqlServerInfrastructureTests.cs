@@ -63,7 +63,7 @@ public sealed class SqlServerInfrastructureTests(SqlServerContainerFixture sqlSe
         // No __EFMigrationsLock table: on SQL Server EF Core locks with sp_getapplock.
         tables.Should().BeEquivalentTo(
             "__EFMigrationsHistory", "Quotes", "Collections", "CollectionItems", "Users", "RefreshTokens",
-            "ProcessedMessages", "AuditLogEntries", "AuthorQuoteCounts");
+            "ProcessedMessages", "AuditLogEntries", "AuthorQuoteCounts", "OutboxMessages");
     }
 
     [Fact]

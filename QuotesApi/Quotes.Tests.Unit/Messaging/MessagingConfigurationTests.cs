@@ -57,6 +57,38 @@ public sealed class MessagingConfigurationTests
     }
 
     [Fact]
+    public void AddQuoteMessaging_Enabled_RegistersTheOutboxRelay()
+    {
+        var services = Register(("Messaging:Enabled", "true"), ("Messaging:ConnectionString", ValidConnectionString));
+
+        services.Should().Contain(d => d.ServiceType == typeof(IHostedService) &&
+                                       d.ImplementationType == typeof(QuotesApi.Messaging.Outbox.OutboxRelay));
+    }
+
+    [Fact]
+    public void AddQuoteMessaging_Disabled_DoesNotWriteOutboxRows()
+    {
+        Register().Last(d => d.ServiceType == typeof(QuotesApi.Messaging.Outbox.OutboxWriteSetting))
+            .ImplementationInstance.Should().Be(new QuotesApi.Messaging.Outbox.OutboxWriteSetting(false));
+    }
+
+    [Fact]
+    public void AddQuoteMessaging_Enabled_WritesOutboxRows()
+    {
+        Register(("Messaging:Enabled", "true"), ("Messaging:ConnectionString", ValidConnectionString))
+            .Last(d => d.ServiceType == typeof(QuotesApi.Messaging.Outbox.OutboxWriteSetting))
+            .ImplementationInstance.Should().Be(new QuotesApi.Messaging.Outbox.OutboxWriteSetting(true));
+    }
+
+    [Fact]
+    public void AddQuoteMessaging_Disabled_RegistersNoOutboxRelay()
+    {
+        var services = Register();
+
+        services.Should().NotContain(d => d.ImplementationType == typeof(QuotesApi.Messaging.Outbox.OutboxRelay));
+    }
+
+    [Fact]
     public void AddQuoteMessaging_Disabled_RegistersNoConsumer()
     {
         var services = Register();

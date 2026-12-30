@@ -54,7 +54,7 @@ public sealed class DatabaseMigrationTests
         [
             "__EFMigrationsHistory", "__EFMigrationsLock",
             "Quotes", "Collections", "CollectionItems", "Users", "RefreshTokens",
-            "ProcessedMessages", "AuditLogEntries", "AuthorQuoteCounts"
+            "ProcessedMessages", "AuditLogEntries", "AuthorQuoteCounts", "OutboxMessages"
         ]);
     }
 }

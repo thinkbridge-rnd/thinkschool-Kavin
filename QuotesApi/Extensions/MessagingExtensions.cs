@@ -1,6 +1,7 @@
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using QuotesApi.Messaging;
+using QuotesApi.Messaging.Outbox;
 
 namespace QuotesApi.Extensions;
 
@@ -16,6 +17,7 @@ public static class MessagingExtensions
         if (!configuration.GetValue<bool>("Messaging:Enabled"))
         {
             services.AddSingleton<IQuoteEventPublisher, NoOpQuoteEventPublisher>();
+            services.AddSingleton(new OutboxWriteSetting(false));
             return services;
         }
 
@@ -50,6 +52,19 @@ public static class MessagingExtensions
         services.AddScoped<IdempotentMessageProcessor>();
         services.AddSingleton<MessageSettlement>();
         services.AddHostedService<QuoteEventConsumer>();
+
+        // Day 20: the relay that publishes what quote creation saved in the outbox. Rows are
+        // written only while messaging is enabled (OutboxWriteSetting), so the relay and the
+        // writer are always on together.
+        services.AddOptions<OutboxOptions>()
+            .Bind(configuration.GetSection(OutboxOptions.SectionName))
+            .Validate(o => o.IsValid(),
+                "Messaging:Outbox is invalid: BatchSize 1-500, MaxAttempts 1-100, PollInterval and " +
+                "PublishTimeout above zero, LeaseDuration above PublishTimeout, RetryDelay not negative.")
+            .ValidateOnStart();
+        services.AddSingleton(new OutboxWriteSetting(true));
+        services.AddScoped<OutboxProcessor>();
+        services.AddHostedService<OutboxRelay>();
         return services;
     }
 

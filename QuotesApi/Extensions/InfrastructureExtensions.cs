@@ -60,6 +60,7 @@ public static class InfrastructureExtensions
         services.AddSingleton<IClock, SystemClock>();
         // Default for QuoteCreationService; AddQuoteMessaging overrides it when messaging is enabled.
         services.TryAddSingleton<IQuoteEventPublisher, NoOpQuoteEventPublisher>();
+        services.TryAddSingleton(new QuotesApi.Messaging.Outbox.OutboxWriteSetting(false));
 
         // MediatR 12.5.0 (Apache-2.0). Handlers in this assembly only; no pipeline behaviors.
         services.AddMediatR(config => config.RegisterServicesFromAssemblyContaining<Program>());
