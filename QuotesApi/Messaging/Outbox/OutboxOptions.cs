@@ -4,6 +4,9 @@ public sealed class OutboxOptions
 {
     public const string SectionName = "Messaging:Outbox";
 
+    // A row waiting longer than this between tries is almost certainly a typo in the setting.
+    public static readonly TimeSpan MaxAllowedRetryDelay = TimeSpan.FromDays(1);
+
     // How long the relay sleeps between passes.
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(2);
 
@@ -15,17 +18,19 @@ public sealed class OutboxOptions
 
     public TimeSpan PublishTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
-    // After this many failed publishes the row is left for an operator (poison message).
-    public int MaxAttempts { get; set; } = 10;
-
-    // A failed row waits this long, times the attempt number, before the next try.
+    // Delay after the first failed publish. It doubles with every further failure of the
+    // same row, up to MaxRetryDelay. There is no retry limit for transient failures: a long
+    // broker outage must not use up a budget and strand the message.
     public TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(5);
+
+    public TimeSpan MaxRetryDelay { get; set; } = TimeSpan.FromMinutes(5);
 
     public bool IsValid() =>
         PollInterval > TimeSpan.Zero &&
         BatchSize is >= 1 and <= 500 &&
         PublishTimeout > TimeSpan.Zero &&
         LeaseDuration > PublishTimeout &&
-        MaxAttempts is >= 1 and <= 100 &&
-        RetryDelay >= TimeSpan.Zero;
+        RetryDelay > TimeSpan.Zero && // zero would make a failing row retry on every pass
+        MaxRetryDelay >= RetryDelay &&
+        MaxRetryDelay <= MaxAllowedRetryDelay;
 }

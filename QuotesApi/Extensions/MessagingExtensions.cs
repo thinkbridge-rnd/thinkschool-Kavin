@@ -59,8 +59,8 @@ public static class MessagingExtensions
         services.AddOptions<OutboxOptions>()
             .Bind(configuration.GetSection(OutboxOptions.SectionName))
             .Validate(o => o.IsValid(),
-                "Messaging:Outbox is invalid: BatchSize 1-500, MaxAttempts 1-100, PollInterval and " +
-                "PublishTimeout above zero, LeaseDuration above PublishTimeout, RetryDelay not negative.")
+                "Messaging:Outbox is invalid: BatchSize 1-500, PollInterval, PublishTimeout and RetryDelay above " +
+                "zero, LeaseDuration above PublishTimeout, MaxRetryDelay between RetryDelay and 1 day.")
             .ValidateOnStart();
         services.AddSingleton(new OutboxWriteSetting(true));
         services.AddScoped<OutboxProcessor>();

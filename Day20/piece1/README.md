@@ -42,7 +42,52 @@ a relay publishes the row afterwards and marks it sent.
 - **Publish first, mark second.** The only failure window is "broker has it, `ProcessedAt` not saved",
   which produces a duplicate, never a loss. Marking first could lose a message.
 - Failures store only the exception *type* in `LastError` (messages can contain connection details),
-  retry with a growing delay, and stop after `MaxAttempts` (poison row, logged at Error).
+  see "Retry and failure policy" below.
+
+## Retry and failure policy
+
+| Failure | Examples | What happens |
+|---|---|---|
+| **Transient** | broker down or busy, publish timeout, network error, bad credentials, missing topic | The row stays pending and is retried **without a retry limit**. The delay doubles per attempt (`RetryDelay` 5 s, 10 s, 20 s, ...) up to `MaxRetryDelay` (5 min). The pass also **stops at the first such failure**, and the relay waits an extra `RetryDelay`, so an outage costs about one publish attempt per few seconds, not one per row. The rest of the batch is never claimed, so its `Attempts` stay untouched. |
+| **Permanent** | payload that cannot be read (`InvalidEventException`), message too large (`MessageSizeExceeded`) | The row is **parked**: `LockedUntil` is set to `OutboxMessage.ParkedUntil` (`DateTime.MaxValue`), a lease that never ends. The claim and the candidate query already skip rows whose lease is in the future, so nothing else is needed. It is logged at Error, and the pass **continues** with the next row. |
+
+Before Day 20 was reviewed, every failure counted toward a limit of 10 attempts (5 s, 10 s, 15 s, ... delays), so a
+broker outage of a few minutes parked every pending row for good. Now only failures that retrying cannot fix are
+parked. Authentication and missing-topic errors are deliberately transient: an operator fixes them and the
+message is still delivered, with no manual step.
+
+`Attempts` now only drives the backoff (and the log level: Warning, then Error from attempt 10). It is incremented by
+the database (`Attempts = Attempts + 1`) and only while the row is unsent, so a stale snapshot cannot overwrite
+another relay's count or touch a row that was already sent. The `MessageId` is unchanged by all of this.
+
+**Finding and recovering parked rows** (no schema change). The two providers differ in more than the date
+literal, so there is one block per provider:
+
+*SQL Server.* `Id` is a `uniqueidentifier`, so the comparison ignores case and the id can be pasted straight from
+a log line. The parked literal converts implicitly to `datetime2`.
+
+```sql
+-- parked rows
+SELECT Id, QuoteId, Attempts, LastError, OccurredAt FROM OutboxMessages
+WHERE ProcessedAt IS NULL AND LockedUntil = '9999-12-31 23:59:59.9999999';
+
+-- recover one, after fixing the cause
+UPDATE OutboxMessages SET LockedUntil = NULL, Attempts = 0 WHERE Id = '<id from the log>';
+```
+
+*SQLite.* EF Core stores a `Guid` as **uppercase text**, and SQLite compares text case-sensitively, while
+application logs print the id in lowercase. A plain `WHERE Id = '<lowercase id>'` therefore updates **0 rows**.
+Compare case-insensitively:
+
+```sql
+SELECT Id, QuoteId, Attempts, LastError, OccurredAt FROM OutboxMessages
+WHERE ProcessedAt IS NULL AND LockedUntil = '9999-12-31 23:59:59.9999999';
+
+UPDATE OutboxMessages SET LockedUntil = NULL, Attempts = 0 WHERE upper(Id) = upper('<id from the log>');
+```
+
+Both blocks are run by tests: `DocumentedRecoverySql_OnSqlite_FindsAndRecoversAParkedRowFromALowercaseLogId`
+(which also asserts the plain lowercase comparison matches 0 rows) and `SqlServerOutboxTests`.
 
 ## Crash scenarios tested
 
@@ -75,20 +120,40 @@ a relay publishes the row afterwards and marks it sent.
 - `QuotesApi/Quotes.Tests.Unit/Messaging/Outbox/OutboxTests.cs`
 
 Configuration (`Messaging:Outbox`): `PollInterval` 2 s, `BatchSize` 20, `LeaseDuration` 1 min
-(must exceed `PublishTimeout` 10 s), `MaxAttempts` 10, `RetryDelay` 5 s. Invalid values stop startup.
+(must exceed `PublishTimeout` 10 s), `RetryDelay` 5 s, `MaxRetryDelay` 5 min. Invalid values stop startup with `Messaging:Outbox is invalid: ...`: a zero
+`RetryDelay` is rejected, and `MaxRetryDelay` must lie between `RetryDelay` and 1 day.
 
-## Test results (local, Release, 2026-12-30)
+## Test results
+
+### Claude Code: local run (Release, 2026-12-30, Docker available for the SQL Server project)
 
 | Project | Before (`dbe95a8`) | After | Result |
 |---|---|---|---|
-| `Quotes.Tests.Unit` | 408 | 426 | 426 passed |
-| `Quotes.Tests.Integration` | 549 | 551 | 551 passed |
+| `Quotes.Tests.Unit` | 408 | 444 | 444 passed |
+| `Quotes.Tests.Integration` | 549 | 551 | 550 passed, **1 failed** (see below) |
 | `Tests.Domain` | 29 | 29 | 29 passed |
-| `Quotes.Tests.SqlServer` | not run | not run | **not run locally: Docker is not available** |
+| `Quotes.Tests.SqlServer` (real SQL Server 2022 container) | 54 (test count only; not a baseline run, the project was not run on `dbe95a8`) | 55 | 55 passed |
 
-Count changes. Unit +18: +15 `OutboxTests`, +4 messaging-configuration tests (relay registered or not, outbox
-write on or off), +2 `QuoteCreationService` tests (event factory handed over, no factory when the outbox is
-off), −3 old direct-publish tests (publish ordering, failure, hang) that no longer describe the behaviour.
+The one integration failure is `RealNetworkResilienceTests.CallerCancellation_StopsTheRealRequest_WithoutRetryOrCircuitFailure`,
+a timing-sensitive loopback test that is unrelated to the outbox (see Known limitations). In earlier local runs of
+this branch the integration project passed 551 of 551, and the SQL Server project could not run at all
+(Docker was not running). The 55 SQL Server tests are the first run of the `AddOutbox` SQL Server migration
+against a real server, and include the new `SqlServerOutboxTests`.
+
+### GitHub Copilot: independent review
+
+Verdict reported by Kavin: **CONDITIONAL PASS**. The review rounds led to the changes in this folder
+(retry policy, batch stop, recovery SQL for SQLite, an upper bound for `MaxRetryDelay`, the relay comment and the
+SQL Server parking test). **Copilot's own build and test numbers are not recorded here**: they were not supplied to
+this README and are not Claude Code's results. Add them in this section, labelled with Copilot's environment, when
+they are available.
+
+Count changes. Unit +36 against `dbe95a8` (+27 before the last review round, +9 in it: 1 SQLite recovery-SQL test and
+8 `Messaging:Outbox` configuration cases). The earlier +27 were: +25 `OutboxTests`, +4 messaging-configuration tests (relay registered
+or not, outbox write on or off), +2 `QuoteCreationService` tests (event factory handed over, no factory when the
+outbox is off), −3 old direct-publish tests (publish ordering, failure, hang) that no longer describe the
+behaviour, and −1 `OutboxTests` test (`RunOnce_AfterMaxAttempts_StopsRetryingThePoisonRow`), retired together with
+the retry limit it tested and replaced by the retry-policy tests below.
 Integration +2: `QuoteCreateOutboxTests` (exactly two commands, and a pending row naming the new quote).
 
 **Existing tests:** none weakened. `QuoteCreateQueryCountTests` is unchanged (default configuration still
@@ -103,6 +168,22 @@ gained `OutboxMessages`.
 | Claim always succeeds (no lease) | 1 test fails |
 | Mark sent before publishing | 5 tests fail |
 | Always write the outbox row (ignore the on/off setting) | 1 test fails |
+| Bring back a 10-attempt cap | 1 test fails |
+| Keep processing the batch after a broker failure | 2 tests fail |
+| Remove the backoff cap | 3 tests fail |
+| Treat every failure as transient (park nothing) | 3 tests fail |
+| Set `Attempts` from the stale snapshot | 1 test fails |
+| Let the failure update touch an already-sent row | 1 test fails |
+| Drop the one-day upper bound on `MaxRetryDelay` | 2 tests fail |
+
+Retry-policy tests: `RunOnce_ManyTransientFailures_NeverParksTheRowAndDeliversItOnceTheBrokerReturns`,
+`RunOnce_RepeatedFailures_DoubleTheDelayUpToTheCap`, `Backoff_GrowsByDoublingAndNeverExceedsTheCap_...`,
+`Classify_SeparatesPermanentFromTransientFailures`, `RunOnce_UnreadablePayload_IsParkedAndNeverRetriedButTheBatchContinues`,
+`RunOnce_ParkedRow_CanBeRecoveredBySettingLockedUntilToNull`,
+`RunOnce_TransientFailure_StopsTheBatchAndLeavesTheRemainingRowsUntouched`,
+`RunOnce_FailedPublish_IsRetriedAfterTheBackoffWithTheSameMessageId`,
+`RunOnce_RowSentByAnotherRelayDuringTheFailure_IsNotOverwritten`,
+`RunOnce_AttemptsChangedByAnotherRelayDuringThePass_IsIncrementedNotOverwritten`. All use the fake clock; none sleeps.
 
 ## Verification commands
 
@@ -114,14 +195,20 @@ dotnet test QuotesApi.slnx --configuration Release --no-build --blame-hang-timeo
 
 ## Known limitations
 
-- The SQL Server migration and behaviour are unverified locally (no Docker). CI must run them.
+- SQL Server: all 55 tests passed locally against a SQL Server 2022 container. This is a local result, not a CI result: no
+  GitHub CI run of this branch has been seen yet.
 - `RealNetworkResilienceTests.CallerCancellation_StopsTheRealRequest_WithoutRetryOrCircuitFailure`
   is timing-sensitive (a 150 ms cancel on a loopback server). It failed locally on the untouched
-  `dbe95a8` when run alone, failed in several runs of this branch, and passed in other full runs (including the last one).
+  `dbe95a8` when run alone, failed in several runs of this branch, and passed in other full runs (it failed again in the latest local run).
   It does not touch the outbox code.
 - No ordering guarantee across relays or retries.
 - Sent rows are never deleted. A clean-up job is needed for long-running systems.
-- A row whose payload can never be deserialised is retried until `MaxAttempts` before it is parked.
+- Parked rows are found and recovered with SQL (above); there is no admin endpoint or alert. The parked marker is a
+  sentinel `LockedUntil` value, chosen to avoid a schema change; a dedicated column would be clearer.
+- Auth and missing-topic errors retry at the capped delay for ever (logged at Error), so a mis-configured topic is
+  visible in the logs rather than parked.
+- The relay's extra wait after a broker failure (`RetryDelay`) is not covered by a unit test (it is a delay in the
+  hosted loop); the pass-level stop is.
 - Turning messaging on does not replay quotes created while it was off.
 - Consumers must stay idempotent: this design relies on it.
 

@@ -27,10 +27,18 @@ public sealed class OutboxMessage
     // expires and the row becomes claimable again.
     public DateTime? LockedUntil { get; set; }
 
+    // LockedUntil value of a parked row: a lease that never expires. The relay's candidate
+    // query and its atomic claim both require LockedUntil to be in the past, so a parked row
+    // is skipped with no extra condition. To recover one, set LockedUntil to NULL.
+    public static readonly DateTime ParkedUntil = DateTime.MaxValue;
+
+    // Failed publishes so far. Drives the backoff only; it is not a retry limit.
     public int Attempts { get; set; }
 
     // Exception type only, never its message: that text can hold connection details.
     public string? LastError { get; set; }
+
+    public bool IsParked => ProcessedAt is null && LockedUntil == ParkedUntil;
 
     public static OutboxMessage For(QuoteCreatedEvent quoteEvent) => new()
     {
