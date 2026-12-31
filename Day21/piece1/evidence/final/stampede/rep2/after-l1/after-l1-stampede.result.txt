@@ -1,0 +1,8 @@
+requests=200 throughput=414/s
+latency p50=459.58 ms p95=466.10 ms p99=n/a max=469.04 ms
+checks passed=200 failed=0; failed requests=0
+db_commands_during_load=1 (EF 'Executed DbCommand' log lines)
+cache counters (after-l1-stampede; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 1
+  quotes.cache.l1.misses = 200
+  quotes.cache.stampede.joins = 199

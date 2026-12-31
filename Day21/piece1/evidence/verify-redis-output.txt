@@ -1,0 +1,30 @@
+# verify-redis.sh, one clean run, 2026-12-31 11:28 local. Real Redis 7.4-alpine container, real separate API process.
+# API binary: Day 21 final build, QuotesApi.dll sha256=5b2a68c90565... (see benchmark/run.sh meta files); Day 20 base commit 5fd61bd + uncommitted Day 21 changes.
+
+1. read, write, read x 20 (real Redis):
+   PASS: fresh reads after a write (20)
+   Redis keys: quotes-api:quotes:list:v1:1:100 
+2. STOP Redis:
+   cold page 2 with Redis down: HTTP 200 in 0.558725s
+   write with Redis down: HTTP 201 in 0.271284s (invalidation is bounded at 250 ms)
+   PASS: write status (201)
+   PASS: write finished in under 0.6 s (yes)
+   PASS: quotes visible on page 1 right after that write (Redis still down) (21)
+3. START Redis, then read page 1 for ~70 s (L2 lifetime is 60 s); every read must show 21 quotes:
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   page 3 after recovery: HTTP 200 in 0.004552s
+   Redis keys: quotes-api:quotes:list:v1:1:100 quotes-api:quotes:list:v1:3:10 
+Cache-related log messages (count):
+      1 "@mt":"Cache backend read failure."
+      2 "@mt":"Cache backend write failure."
+      1 "@mt":"Quote list cache: distributed invalidation failed after a committed write ({Outcome}). Memory is cleared; L2 reads are skipped until {DistrustedUntil:O}.
+
+RESULT: ALL CHECKS PASSED
+exit=0

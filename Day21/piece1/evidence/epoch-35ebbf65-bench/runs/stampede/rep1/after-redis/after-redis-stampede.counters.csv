@@ -1,0 +1,13 @@
+Timestamp,Provider,Counter Name,Counter Type,Mean/Increment
+12/31/2026 14:43:49,QuotesApi.Cache,quotes.cache.l2.misses ({request} / 1 sec),Rate,1
+12/31/2026 14:43:49,QuotesApi.Cache,quotes.cache.stampede.joins ({request} / 1 sec),Rate,199
+12/31/2026 14:43:49,QuotesApi.Cache,quotes.cache.factory.executions ({execution} / 1 sec),Rate,1
+12/31/2026 14:43:49,QuotesApi.Cache,quotes.cache.l1.misses ({request} / 1 sec),Rate,200
+12/31/2026 14:43:50,QuotesApi.Cache,quotes.cache.l2.misses ({request} / 1 sec),Rate,0
+12/31/2026 14:43:50,QuotesApi.Cache,quotes.cache.stampede.joins ({request} / 1 sec),Rate,0
+12/31/2026 14:43:50,QuotesApi.Cache,quotes.cache.factory.executions ({execution} / 1 sec),Rate,0
+12/31/2026 14:43:50,QuotesApi.Cache,quotes.cache.l1.misses ({request} / 1 sec),Rate,0
+12/31/2026 14:43:51,QuotesApi.Cache,quotes.cache.l2.misses ({request} / 1 sec),Rate,0
+12/31/2026 14:43:51,QuotesApi.Cache,quotes.cache.stampede.joins ({request} / 1 sec),Rate,0
+12/31/2026 14:43:51,QuotesApi.Cache,quotes.cache.factory.executions ({execution} / 1 sec),Rate,0
+12/31/2026 14:43:51,QuotesApi.Cache,quotes.cache.l1.misses ({request} / 1 sec),Rate,0

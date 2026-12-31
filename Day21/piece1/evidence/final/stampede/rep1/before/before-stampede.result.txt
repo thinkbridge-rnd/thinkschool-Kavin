@@ -1,0 +1,4 @@
+requests=200 throughput=406/s
+latency p50=440.57 ms p95=469.96 ms p99=n/a max=472.66 ms
+checks passed=200 failed=0; failed requests=0
+db_commands_during_load=200 (EF 'Executed DbCommand' log lines)

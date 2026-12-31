@@ -1,0 +1,291 @@
+
+################ after-l1 perf rep1  14:40:46
+requests=482871 throughput=16095/s
+latency p50=2.02 ms p95=6.28 ms p99=13.40 ms max=466.61 ms
+checks passed=482871 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)
+RUN OK (after-l1-perf)
+wall time 38s
+binary sha256=35ebbf651153 ok
+
+################ after-redis perf rep1  14:41:24
+requests=481260 throughput=16036/s
+latency p50=2.02 ms p95=6.50 ms p99=13.06 ms max=666.64 ms
+checks passed=481260 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)
+cmdstat_expire:calls=10,usec=222,usec_per_call=22.20,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=597,usec_per_call=19.26,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=31,usec=106,usec_per_call=3.42,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=2025,usec_per_call=202.50,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=274,usec_per_call=274.00,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23
+RUN OK (after-redis-perf)
+wall time 39s
+binary sha256=35ebbf651153 ok
+
+################ after-l1 count rep1  14:42:04
+requests=475135 throughput=15835/s
+latency p50=2.07 ms p95=6.30 ms p99=12.80 ms max=471.11 ms
+checks passed=475135 failed=0; failed requests=0
+db_commands_during_load=30 (EF 'Executed DbCommand' log lines)
+cache counters (after-l1-count; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 30
+  quotes.cache.l1.hits = 474987
+  quotes.cache.l1.misses = 148
+  quotes.cache.stampede.joins = 118
+RUN OK (after-l1-count)
+wall time 40s
+binary sha256=35ebbf651153 ok
+
+################ after-redis count rep1  14:42:46
+requests=472457 throughput=15748/s
+latency p50=2.13 ms p95=6.25 ms p99=12.36 ms max=651.86 ms
+checks passed=472457 failed=0; failed requests=0
+db_commands_during_load=10 (EF 'Executed DbCommand' log lines)
+cmdstat_expire:calls=10,usec=129,usec_per_call=12.90,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=460,usec_per_call=14.84,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=31,usec=79,usec_per_call=2.55,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=3338,usec_per_call=333.80,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=3,usec_per_call=3.00,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23
+cache counters (after-redis-count; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 10
+  quotes.cache.l1.hits = 472235
+  quotes.cache.l1.misses = 222
+  quotes.cache.l2.hits = 20
+  quotes.cache.l2.misses = 10
+  quotes.cache.stampede.joins = 192
+RUN OK (after-redis-count)
+wall time 42s
+binary sha256=35ebbf651153 ok
+
+################ after-l1 stampede rep1  14:43:29
+requests=200 throughput=422/s
+latency p50=443.46 ms p95=452.77 ms p99=n/a max=460.79 ms
+checks passed=200 failed=0; failed requests=0
+db_commands_during_load=1 (EF 'Executed DbCommand' log lines)
+cache counters (after-l1-stampede; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 1
+  quotes.cache.l1.misses = 200
+  quotes.cache.stampede.joins = 199
+RUN OK (after-l1-stampede)
+wall time 11s
+binary sha256=35ebbf651153 ok
+
+################ after-redis stampede rep1  14:43:40
+requests=200 throughput=296/s
+latency p50=635.61 ms p95=642.58 ms p99=n/a max=647.86 ms
+checks passed=200 failed=0; failed requests=0
+db_commands_during_load=1 (EF 'Executed DbCommand' log lines)
+cmdstat_expire:calls=1,usec=6,usec_per_call=6.00,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=2,usec=3,usec_per_call=1.50,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=2,usec=5,usec_per_call=2.50,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=1,usec=544,usec_per_call=544.00,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=3,usec_per_call=3.00,rejected_calls=0,failed_calls=0
+keyspace_hits:0
+keyspace_misses:5
+cache counters (after-redis-stampede; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 1
+  quotes.cache.l1.misses = 200
+  quotes.cache.l2.misses = 1
+  quotes.cache.stampede.joins = 199
+RUN OK (after-redis-stampede)
+wall time 13s
+binary sha256=35ebbf651153 ok
+
+################ after-l1 perf rep2  14:43:53
+requests=476482 throughput=15881/s
+latency p50=2.12 ms p95=6.37 ms p99=12.17 ms max=486.04 ms
+checks passed=476482 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)
+RUN OK (after-l1-perf)
+wall time 38s
+binary sha256=35ebbf651153 ok
+
+################ after-redis perf rep2  14:44:31
+requests=427368 throughput=14244/s
+latency p50=2.59 ms p95=6.96 ms p99=13.20 ms max=688.45 ms
+checks passed=427368 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)
+cmdstat_expire:calls=10,usec=16,usec_per_call=1.60,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=133,usec_per_call=4.29,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=31,usec=53,usec_per_call=1.71,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=349,usec_per_call=34.90,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=3,usec_per_call=3.00,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23
+RUN OK (after-redis-perf)
+wall time 40s
+binary sha256=35ebbf651153 ok
+
+################ after-l1 count rep2  14:45:11
+requests=440969 throughput=14698/s
+latency p50=2.57 ms p95=6.70 ms p99=11.94 ms max=515.70 ms
+checks passed=440969 failed=0; failed requests=0
+db_commands_during_load=30 (EF 'Executed DbCommand' log lines)
+cache counters (after-l1-count; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 30
+  quotes.cache.l1.hits = 440819
+  quotes.cache.l1.misses = 150
+  quotes.cache.stampede.joins = 120
+RUN OK (after-l1-count)
+wall time 41s
+binary sha256=35ebbf651153 ok
+
+################ after-redis count rep2  14:45:52
+requests=427778 throughput=14258/s
+latency p50=2.64 ms p95=6.85 ms p99=12.23 ms max=739.99 ms
+checks passed=427778 failed=0; failed requests=0
+db_commands_during_load=10 (EF 'Executed DbCommand' log lines)
+cmdstat_expire:calls=10,usec=15,usec_per_call=1.50,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=113,usec_per_call=3.65,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=31,usec=50,usec_per_call=1.61,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=161,usec_per_call=16.10,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=3,usec_per_call=3.00,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23
+cache counters (after-redis-count; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 10
+  quotes.cache.l1.hits = 427628
+  quotes.cache.l1.misses = 150
+  quotes.cache.l2.hits = 20
+  quotes.cache.l2.misses = 10
+  quotes.cache.stampede.joins = 120
+RUN OK (after-redis-count)
+wall time 43s
+binary sha256=35ebbf651153 ok
+
+################ after-l1 stampede rep2  14:46:36
+requests=200 throughput=324/s
+latency p50=586.88 ms p95=597.18 ms p99=n/a max=602.58 ms
+checks passed=200 failed=0; failed requests=0
+db_commands_during_load=1 (EF 'Executed DbCommand' log lines)
+cache counters (after-l1-stampede; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 1
+  quotes.cache.l1.misses = 200
+  quotes.cache.stampede.joins = 199
+RUN OK (after-l1-stampede)
+wall time 11s
+binary sha256=35ebbf651153 ok
+
+################ after-redis stampede rep2  14:46:47
+requests=200 throughput=266/s
+latency p50=724.28 ms p95=735.68 ms p99=n/a max=738.93 ms
+checks passed=200 failed=0; failed requests=0
+db_commands_during_load=1 (EF 'Executed DbCommand' log lines)
+cmdstat_expire:calls=1,usec=11,usec_per_call=11.00,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=2,usec=2,usec_per_call=1.00,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=2,usec=7,usec_per_call=3.50,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=1,usec=53,usec_per_call=53.00,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=2,usec_per_call=2.00,rejected_calls=0,failed_calls=0
+keyspace_hits:0
+keyspace_misses:5
+cache counters (after-redis-stampede; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 1
+  quotes.cache.l1.misses = 200
+  quotes.cache.l2.misses = 1
+  quotes.cache.stampede.joins = 199
+RUN OK (after-redis-stampede)
+wall time 12s
+binary sha256=35ebbf651153 ok
+
+################ after-l1 perf rep3  14:47:01
+requests=438770 throughput=14624/s
+latency p50=2.59 ms p95=6.75 ms p99=12.68 ms max=565.26 ms
+checks passed=438770 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)
+RUN OK (after-l1-perf)
+wall time 38s
+binary sha256=35ebbf651153 ok
+
+################ after-redis perf rep3  14:47:39
+requests=448288 throughput=14942/s
+latency p50=2.04 ms p95=6.88 ms p99=13.69 ms max=846.41 ms
+checks passed=448288 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)
+cmdstat_expire:calls=10,usec=18,usec_per_call=1.80,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=80,usec_per_call=2.58,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=31,usec=50,usec_per_call=1.61,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=300,usec_per_call=30.00,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=2,usec_per_call=2.00,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23
+RUN OK (after-redis-perf)
+wall time 39s
+binary sha256=35ebbf651153 ok
+
+################ after-l1 count rep3  14:48:19
+requests=452842 throughput=15094/s
+latency p50=2.21 ms p95=6.57 ms p99=12.95 ms max=477.90 ms
+checks passed=452842 failed=0; failed requests=0
+db_commands_during_load=30 (EF 'Executed DbCommand' log lines)
+cache counters (after-l1-count; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 30
+  quotes.cache.l1.hits = 452646
+  quotes.cache.l1.misses = 196
+  quotes.cache.stampede.joins = 166
+RUN OK (after-l1-count)
+wall time 41s
+binary sha256=35ebbf651153 ok
+
+################ after-redis count rep3  14:49:00
+requests=430675 throughput=14354/s
+latency p50=2.25 ms p95=6.87 ms p99=13.86 ms max=663.50 ms
+checks passed=430675 failed=0; failed requests=0
+db_commands_during_load=10 (EF 'Executed DbCommand' log lines)
+cmdstat_expire:calls=10,usec=24,usec_per_call=2.40,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=147,usec_per_call=4.74,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=31,usec=69,usec_per_call=2.23,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=803,usec_per_call=80.30,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=2,usec_per_call=2.00,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23
+cache counters (after-redis-count; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 10
+  quotes.cache.l1.hits = 430525
+  quotes.cache.l1.misses = 150
+  quotes.cache.l2.hits = 20
+  quotes.cache.l2.misses = 10
+  quotes.cache.stampede.joins = 120
+RUN OK (after-redis-count)
+wall time 42s
+binary sha256=35ebbf651153 ok
+
+################ after-l1 stampede rep3  14:49:43
+requests=200 throughput=387/s
+latency p50=483.94 ms p95=493.94 ms p99=n/a max=496.94 ms
+checks passed=200 failed=0; failed requests=0
+db_commands_during_load=1 (EF 'Executed DbCommand' log lines)
+cache counters (after-l1-stampede; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 1
+  quotes.cache.l1.misses = 200
+  quotes.cache.stampede.joins = 199
+RUN OK (after-l1-stampede)
+wall time 10s
+binary sha256=35ebbf651153 ok
+
+################ after-redis stampede rep3  14:49:54
+requests=200 throughput=296/s
+latency p50=636.65 ms p95=648.85 ms p99=n/a max=653.12 ms
+checks passed=200 failed=0; failed requests=0
+db_commands_during_load=1 (EF 'Executed DbCommand' log lines)
+cmdstat_expire:calls=1,usec=19,usec_per_call=19.00,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=2,usec=3,usec_per_call=1.50,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=2,usec=6,usec_per_call=3.00,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=1,usec=19,usec_per_call=19.00,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=2,usec_per_call=2.00,rejected_calls=0,failed_calls=0
+keyspace_hits:0
+keyspace_misses:5
+cache counters (after-redis-stampede; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 1
+  quotes.cache.l1.misses = 200
+  quotes.cache.l2.misses = 1
+  quotes.cache.stampede.joins = 199
+RUN OK (after-redis-stampede)
+wall time 12s
+binary sha256=35ebbf651153 ok
+
+CAMPAIGN COMPLETED
+CAMPAIGN_EXIT=0

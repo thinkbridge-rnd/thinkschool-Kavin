@@ -1,0 +1,10 @@
+before perf db_commands_during_load=0
+after-l1 perf db_commands_during_load=0
+after-redis perf db_commands_during_load=0
+cmdstat_hmget:calls=31,usec=74,usec_per_call=2.39,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=162,usec_per_call=5.23,rejected_calls=0,failed_calls=0
+cmdstat_expire:calls=10,usec=12,usec_per_call=1.20,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=2,usec_per_call=2.00,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=140,usec_per_call=14.00,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23

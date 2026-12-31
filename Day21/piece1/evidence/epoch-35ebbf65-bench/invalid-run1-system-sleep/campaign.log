@@ -1,0 +1,12 @@
+
+################ after-l1 perf rep1  14:28:39
+requests=398982 throughput=617/s
+latency p50=2.22 ms p95=6.24 ms p99=13.28 ms max=617887.33 ms
+checks passed=398982 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)
+RUN OK (after-l1-perf)
+binary sha256=35ebbf651153 ok
+
+################ after-redis perf rep1  14:39:39
+PRECHECK FAILED: port 5299 is in use
+CAMPAIGN_EXIT=1

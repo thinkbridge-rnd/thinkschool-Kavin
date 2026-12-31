@@ -1,0 +1,34 @@
+{
+  "UserConfig": {
+    "Namespaces": [{
+      "Name": "sbemulatorns",
+      "Queues": [],
+      "Topics": [{
+        "Name": "quote-events",
+        "Properties": {
+          "DefaultMessageTimeToLive": "PT1H",
+          "RequiresDuplicateDetection": false
+        },
+        "Subscriptions": [
+          {
+            "Name": "audit",
+            "Properties": {
+              "MaxDeliveryCount": 3,
+              "LockDuration": "PT1M"
+            }
+          },
+          {
+            "Name": "notify",
+            "Properties": {
+              "MaxDeliveryCount": 3,
+              "LockDuration": "PT1M"
+            }
+          }
+        ]
+      }]
+    }],
+    "Logging": {
+      "Type": "File"
+    }
+  }
+}

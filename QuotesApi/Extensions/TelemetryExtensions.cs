@@ -30,7 +30,10 @@ public static class TelemetryExtensions
             // opened/closed, timeout) and attempt durations. Without this line the meter is
             // emitted but no MeterProvider listens, so nothing would reach an exporter. The
             // Azure Monitor distro, when enabled, adds the exporter to this same provider.
-            .WithMetrics(metrics => metrics.AddMeter(HttpResilience.PollyMeterName))
+            .WithMetrics(metrics => metrics
+                .AddMeter(HttpResilience.PollyMeterName)
+                // Quote list cache counters (L1/L2 hits, misses, stampede joins, database loads).
+                .AddMeter(QuotesApi.Caching.QuoteCacheMetrics.MeterName))
             .WithTracing(tracing =>
             {
                 // Instrumentation defaults are kept on purpose: no request or response
