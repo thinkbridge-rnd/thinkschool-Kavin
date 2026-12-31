@@ -1,0 +1,25 @@
+1. read, write, read x 20 (real Redis):
+   PASS: fresh reads after a write (20)
+   Redis keys: quotes-api:quotes:list:v2:caf0c9dc0433c3d5ef495e0bab7a9fe0:g20:1:100 
+2. STOP Redis:
+   cold page 2 with Redis down: HTTP 200 in 1.134539s
+   write with Redis down: HTTP 201 in 0.273265s (invalidation is bounded at 250 ms)
+   PASS: write status (201)
+   PASS: write finished in under 0.6 s (yes)
+   PASS: quotes visible on page 1 right after that write (Redis still down) (21)
+3. START Redis, then read page 1 for ~70 s (L2 lifetime is 60 s); every read must show 21 quotes:
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   page 3 after recovery: HTTP 200 in 0.004053s
+   Redis keys: quotes-api:quotes:list:v2:caf0c9dc0433c3d5ef495e0bab7a9fe0:g21:3:10 quotes-api:quotes:list:v2:caf0c9dc0433c3d5ef495e0bab7a9fe0:g21:1:100 
+Cache-related log messages (count):
+      1 "@mt":"Cache backend read failure."
+      2 "@mt":"Cache backend write failure."
+      1 "@mt":"Quote list cache: distributed invalidation failed after a committed write ({Outcome}). Memory is cleared; L2 reads are skipped until {DistrustedUntil:O}.
+4. Two processes on one Redis, then a restart (each process lifetime has its own cache epoch):

@@ -10,6 +10,7 @@ builder.Services.AddSerilogLogging();
 builder.Services.AddOpenTelemetryTracing(builder.Configuration);
 builder.Services.AddAzureMonitorExport(builder.Configuration, builder.Environment);
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddQuoteCaching(builder.Configuration);
 builder.Services.AddQuotesHttpResilience(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddBackgroundJobs(builder.Configuration);

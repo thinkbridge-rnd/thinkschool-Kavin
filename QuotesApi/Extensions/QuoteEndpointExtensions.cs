@@ -2,6 +2,7 @@ using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using QuotesApi.Authorization;
+using QuotesApi.Caching;
 using QuotesApi.Features.Quotes;
 using QuotesApi.Middleware;
 using QuotesApi.Models;
@@ -18,7 +19,7 @@ public static class QuoteEndpointExtensions
         var group = app.MapGroup("/api/quotes");
 
         // GET all quotes with pagination
-        group.MapGet("/", ListQuotesAsync)
+        group.MapGet("/", ListCachedQuotesAsync)
         .MarkDatabaseRetrySafe(); // read only
 
         // GET read model for the quote summary screen. Query path: MediatR query, no domain
@@ -156,6 +157,23 @@ public static class QuoteEndpointExtensions
         var quotes = await repository.GetAllAsync(requestedPage, requestedSize, ct);
 
         return Results.Ok(quotes.Select(QuoteResponse.From).ToList());
+    }
+
+    // Anonymous list, served through the HybridCache. Validation runs first, so invalid
+    // input never reaches the cache. Same JSON as ListQuotesAsync (used by the service path).
+    private static async Task<IResult> ListCachedQuotesAsync(
+        QuoteListCache cache,
+        int? page,
+        int? size,
+        CancellationToken ct)
+    {
+        var requestedPage = page ?? 1;
+        var requestedSize = size ?? 10;
+
+        if (!IsValidPagination(requestedPage, requestedSize))
+            return InvalidPagination();
+
+        return Results.Ok(await cache.GetPageAsync(requestedPage, requestedSize, ct));
     }
 
     private static async Task<IResult> GetQuoteAsync(

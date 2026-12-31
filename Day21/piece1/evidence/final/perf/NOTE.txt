@@ -1,0 +1,5 @@
+day20-run1..3 and day21-fixed-run1 were produced by the validated harness (run.sh with checks, lock, sha256 in *.meta.txt).
+The *-preharness runs were produced by the earlier run.sh (same k6 script, same seed, one run at a time, same
+machine) before the harness recorded the binary hash: the binary is identified by directory name only
+(bin-fixed = the final build, bin-after = the first Day 21 build without counters). Their k6 output is valid
+(0 failed checks). Not used: the interleaved "final2" campaign (two benchmarks overlapped) and "new1" (incomplete counters file).

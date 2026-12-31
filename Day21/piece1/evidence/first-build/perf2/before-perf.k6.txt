@@ -1,0 +1,28 @@
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 238209  7939.469981/s
+    checks_succeeded...: 100.00% 238209 out of 238209
+    checks_failed......: 0.00%   0 out of 238209
+
+    ✓ status 200
+
+    HTTP
+    http_req_duration..............: avg=5.74ms med=4.77ms p(90)=9.98ms  p(95)=12.6ms  p(99)=22.82ms max=439.8ms 
+      { expected_response:true }...: avg=5.74ms med=4.77ms p(90)=9.98ms  p(95)=12.6ms  p(99)=22.82ms max=439.8ms 
+    http_req_failed................: 0.00%  0 out of 238209
+    http_reqs......................: 238209 7939.469981/s
+
+    EXECUTION
+    iteration_duration.............: avg=6.25ms med=5ms    p(90)=10.95ms p(95)=14.59ms p(99)=27.31ms max=444.37ms
+    iterations.....................: 238209 7939.469981/s
+    vus............................: 50     min=50          max=50
+    vus_max........................: 50     min=50          max=50
+
+    NETWORK
+    data_received..................: 3.0 GB 100 MB/s
+    data_sent......................: 23 MB  755 kB/s
+
+
+

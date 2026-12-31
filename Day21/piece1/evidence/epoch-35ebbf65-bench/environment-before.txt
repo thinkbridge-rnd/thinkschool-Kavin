@@ -1,0 +1,13 @@
+captured=2026-12-31 14:28:13 +0530
+QuotesApi.dll sha256=35ebbf651153ce3f7ccb504747ba0a5c7a020db9159084939a164fc8db5ae1c3
+git branch=day21-piece1-hybridcache HEAD=5fd61bd7c84a226f24b0caa406fbb3e8e4ca1540
+tracked diff vs HEAD (QuotesApi/, QuotesApi.slnx) sha256=a2678282373a652087ea8425c9918d536e7627f32bad60f0b77e6ab481d22c2e
+untracked files under QuotesApi/ (path+content) sha256=b6ad6ab092f40b3738c9c63f3e021abb622236194b74bedd9f7c8ec719f048d1
+untracked file count under QuotesApi/=12
+os=Microsoft Windows [Version 10.0.26300.10251]
+cpu=AMD Ryzen 5 7430U with Radeon Graphics         , 6 cores, 12 logical
+ram_gb=15.3
+dotnet=10.0.404
+k6=k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+redis image=redis:7.4-alpine status=running
+k6 script params: see benchmark/hot-list.js and stampede.js (50 VUs, 30 s for perf and count; 200 concurrent for stampede)

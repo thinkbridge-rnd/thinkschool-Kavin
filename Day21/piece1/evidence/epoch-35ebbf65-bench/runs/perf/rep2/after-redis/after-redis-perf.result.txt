@@ -1,0 +1,11 @@
+requests=427368 throughput=14244/s
+latency p50=2.59 ms p95=6.96 ms p99=13.20 ms max=688.45 ms
+checks passed=427368 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)
+cmdstat_expire:calls=10,usec=16,usec_per_call=1.60,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=133,usec_per_call=4.29,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=31,usec=53,usec_per_call=1.71,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=349,usec_per_call=34.90,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=3,usec_per_call=3.00,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23

@@ -1,0 +1,43 @@
+1. read, write, read x 20 (real Redis):
+   PASS: fresh reads after a write (20)
+   Redis keys: quotes-api:quotes:list:v2:65c22c7f93b296c817bc6b4224e79698:g20:1:100 
+2. STOP Redis:
+   cold page 2 with Redis down: HTTP 200 in 0.567965s
+   write with Redis down: HTTP 201 in 0.300361s (invalidation is bounded at 250 ms)
+   PASS: write status (201)
+   PASS: write finished in under 0.6 s (yes)
+   PASS: quotes visible on page 1 right after that write (Redis still down) (21)
+3. START Redis, then read page 1 for ~70 s (L2 lifetime is 60 s); every read must show 21 quotes:
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   read ok: 21 quotes (page 1)
+   page 3 after recovery: HTTP 200 in 0.007530s
+   Redis keys: quotes-api:quotes:list:v2:65c22c7f93b296c817bc6b4224e79698:g21:3:10 quotes-api:quotes:list:v2:65c22c7f93b296c817bc6b4224e79698:g21:1:100 
+Cache-related log messages (count):
+      1 "@mt":"Cache backend read failure."
+      2 "@mt":"Cache backend write failure."
+      1 "@mt":"Quote list cache: distributed invalidation failed after a committed write ({Outcome}). Memory is cleared; L2 reads are skipped until {DistrustedUntil:O}.
+4. Two processes on one Redis, then restarts (each process lifetime has its own cache epoch):
+   quotes before: 21. Process 2 (port 5298, generation 0) caches page 1: 21 quotes
+   PASS: write on process 1 (201)
+   PASS: process 1 sees its own write at once (22)
+   observation, not asserted: process 2 now returns 21 quotes (database holds 22; another process is not guaranteed to be fresh)
+   a) two processes at the SAME generation number: restart process 1 (generation back at 0), write once on each
+   PASS: restarted process 1 reads the current data (22)
+   PASS: write on restarted process 1 (generation 0 -> 1) (201)
+   PASS: restarted process 1 sees its own write (23)
+   PASS: write on process 2 (generation 0 -> 1, the same number process 1 just used) (201)
+   PASS: process 2 sees its own write (does not pick up process 1's generation-1 entry) (24)
+   b) restart reusing a generation number: process 2 has a generation-1 entry in Redis; restart it, write once
+   PASS: write on restarted process 2 (generation 0 -> 1, old lifetime's generation-1 entry still in Redis) (201)
+   PASS: restarted process 2 sees its own write and the earlier ones (25)
+   Redis keys: quotes-api:quotes:list:v2:2550a6d93dc6f39fff5940b462a4c381:g1:1:100 quotes-api:quotes:list:v2:65c22c7f93b296c817bc6b4224e79698:g22:1:100 quotes-api:quotes:list:v2:9e284ccc7ab96525e511deee3324a0e5:g1:1:100 quotes-api:quotes:list:v2:e3d126e64e256b3c9f7d9b821163cf32:g1:1:100 
+   PASS: at least three process lifetimes have their own key namespace (4)
+
+RESULT: ALL CHECKS PASSED
+VERIFY_EXIT=0

@@ -1,0 +1,10 @@
+before stampede db_commands_during_load=200
+after-l1 stampede db_commands_during_load=1
+after-redis stampede db_commands_during_load=1
+cmdstat_hmget:calls=2,usec=5,usec_per_call=2.50,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=2,usec=3,usec_per_call=1.50,rejected_calls=0,failed_calls=0
+cmdstat_expire:calls=1,usec=4,usec_per_call=4.00,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=3,usec_per_call=3.00,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=1,usec=22,usec_per_call=22.00,rejected_calls=0,failed_calls=0
+keyspace_hits:0
+keyspace_misses:5

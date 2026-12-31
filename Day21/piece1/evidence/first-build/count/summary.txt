@@ -1,0 +1,10 @@
+before count db_commands_during_load=185559
+after-l1 count db_commands_during_load=30
+after-redis count db_commands_during_load=10
+cmdstat_hmget:calls=31,usec=214,usec_per_call=6.90,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=218,usec_per_call=7.03,rejected_calls=0,failed_calls=0
+cmdstat_expire:calls=10,usec=21,usec_per_call=2.10,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=2,usec_per_call=2.00,rejected_calls=0,failed_calls=0
+cmdstat_hmset:calls=10,usec=156,usec_per_call=15.60,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23

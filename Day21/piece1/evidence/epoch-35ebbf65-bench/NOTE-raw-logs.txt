@@ -1,0 +1,5 @@
+The per-run application logs (*.log, ~200 MB each in count and stampede mode because EF command logging is on) and the per-run
+SQLite copies (*.db) were moved out of the repository after the campaign: they are bulky and *.db files must never be committed.
+Everything derived from them is kept in each run folder: *.result.txt (including the "Executed DbCommand" count taken from the log),
+*.k6.json, *.k6.txt, *.counters.csv, *.meta.txt. Moved to the session scratchpad:
+C:\Users\Kavin\AppData\Local\Temp\claude\s\668387846233\scratchpad\bench-raw-logs\  (temporary; may be cleared).

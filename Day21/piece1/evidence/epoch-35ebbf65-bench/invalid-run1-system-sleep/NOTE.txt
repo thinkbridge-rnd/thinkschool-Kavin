@@ -1,0 +1,5 @@
+INVALID, kept as evidence of why it was discarded. Not used in any README table.
+Windows logged Kernel-Power 506 (enter modern standby) at 14:26:13 and 507 (exit) at 14:39:27 while the first perf run was
+in progress. k6 reported max latency 617,887 ms and 398,982 requests at 617/s: one request waited out the sleep, which also
+stretched the run's wall time. The next run then failed its port precheck (the previous app was still shutting down) and the
+campaign stopped. The campaign was rerun with the machine kept awake and a wall-time guard per run.

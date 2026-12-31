@@ -1,0 +1,4 @@
+requests=453184 throughput=15105/s
+latency p50=2.25 ms p95=6.61 ms p99=12.30 ms max=448.07 ms
+checks passed=453184 failed=0; failed requests=0
+db_commands_during_load=n/a (not measured in perf mode: EF command logging is off)

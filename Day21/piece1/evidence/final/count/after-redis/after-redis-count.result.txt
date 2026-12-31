@@ -1,0 +1,18 @@
+requests=428581 throughput=14284/s
+latency p50=2.17 ms p95=6.86 ms p99=13.01 ms max=538.64 ms
+checks passed=428581 failed=0; failed requests=0
+db_commands_during_load=10 (EF 'Executed DbCommand' log lines)
+cmdstat_hmset:calls=10,usec=1199,usec_per_call=119.90,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=1,usec=158,usec_per_call=158.00,rejected_calls=0,failed_calls=0
+cmdstat_expire:calls=10,usec=172,usec_per_call=17.20,rejected_calls=0,failed_calls=0
+cmdstat_hget:calls=31,usec=491,usec_per_call=15.84,rejected_calls=0,failed_calls=0
+cmdstat_hmget:calls=31,usec=258,usec_per_call=8.32,rejected_calls=0,failed_calls=0
+keyspace_hits:40
+keyspace_misses:23
+cache counters (after-redis-count; each request is exactly one l1.hit or one l1.miss):
+  quotes.cache.factory.executions = 10
+  quotes.cache.l1.hits = 428403
+  quotes.cache.l1.misses = 178
+  quotes.cache.l2.hits = 20
+  quotes.cache.l2.misses = 10
+  quotes.cache.stampede.joins = 148
