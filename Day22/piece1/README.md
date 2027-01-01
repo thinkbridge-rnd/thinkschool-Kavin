@@ -61,7 +61,7 @@ Reasoning for 10 / 0 (a starting point, **not measured**):
 - **Queue 0:** a queue only adds latency to calls that are already slow. Failing fast gives the
   caller an immediate, actionable error and frees the request. Raise it only with a measured need.
 
-## Actual test evidence (all local, none from CI)
+## Actual test evidence (local runs, then GitHub CI)
 
 Commands (from repo root):
 
@@ -89,6 +89,38 @@ Unit tests added: 8 in `BulkheadTests`, 4 in `ResilienceEvidenceTests`, 3 new op
 theory cases, plus bulkhead assertions added to the two existing defaults/binding tests. Unit total
 before = 503 - 15 = 488 (derived, not re-run on the old commit).
 
+### GitHub CI for commit `7991d37`
+
+Two workflow runs exist for `7991d37103072093e86b486c3098f4def55285dc`. Both succeeded. The figures
+below were read from the downloaded run logs.
+
+| Run | Trigger | Result |
+|---|---|---|
+| [53100729656](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/53100729656) | push | success |
+| [53101142585](https://github.com/thinkbridge-rnd/thinkschool-Kavin/actions/runs/53101142585) | pull_request | success |
+
+Each run's log reports the same test totals:
+
+| Project | Passed | Failed | Skipped |
+|---|---|---|---|
+| `Quotes.Tests.Unit` | 503 | 0 | 0 |
+| `Tests.Domain` | 29 | 0 | 0 |
+| `Quotes.Tests.Integration` | 593 | 0 | 0 |
+| `Quotes.Tests.SqlServer` (Testcontainers, SQL Server 2022) | 55 | 0 | 0 |
+| **Total** | **1180** | **0** | **0** |
+
+This equals the local total of 1180. **Coverage gate:** both runs report `QuotesApi line coverage:
+97.16% (5852 of 6023 lines); minimum 70%`, which passes.
+
+Limits of this evidence: the CI logs print per-project totals, not per-test names, so they do not
+show `BulkheadTests` or `ResilienceEvidenceTests` executing individually. That the new unit tests ran
+is inferred from the unit total (503 = 488 + 15); the individual results are in the local output under
+`evidence/`. These CI results are for `7991d37`; a later documentation-only commit on this branch
+(this README update) triggers its own runs, whose result is not recorded here.
+
+Pull request: [#74](https://github.com/thinkbridge-rnd/thinkschool-Kavin/pull/74), targeting
+`day21-piece1-hybridcache` so that it shows only the Day 22 change.
+
 Requirement-to-test map:
 
 | Required scenario | Test |
@@ -111,8 +143,19 @@ repository pipeline file is byte-identical to its pre-experiment state.
 
 ### Real log output
 
-Copied from `evidence/evidence-tests-output.txt`. Time is virtual (`FakeTimeProvider`), so
-"15 s" costs no wall-clock time. Log lines appear under the step that produced them.
+Copied from `evidence/evidence-tests-output.txt`. These logs come from **virtual-time tests**:
+`ResilienceEvidenceTests` runs the real pipeline, but over a scripted in-process handler and a
+`FakeTimeProvider`, so "15 s" costs no wall-clock time and no network is involved. Log lines appear
+under the step that produced them.
+
+**Real-network tests are separate and their output is not in this folder.** The existing
+`RealNetworkResilienceTests` (Day 5) run the same pipeline in real time over a loopback Kestrel/TLS/TCP
+server, including `PersistentFailure_FinalResponseReturned_CircuitOpens_ThenRejectsWithoutContactingTheServer`,
+`OpenCircuit_AfterTheBreakDurationAndRecovery_HalfOpensAndCloses`,
+`SlowResponse_AttemptTimeoutFires_AndTheRetrySucceeds` and
+`EveryAttemptHangs_TotalTimeoutEndsTheWholeOperation_AndTheFailureIsNotSwallowed`. They use shortened
+settings (for example an 800 ms break) and are part of the 593 passing integration tests, but this
+piece did not capture their log output, and there is no real-network test for the bulkhead.
 
 **Circuit breaker: Closed -> Open -> Half-Open -> Closed**
 
@@ -192,7 +235,7 @@ existing `Send_ThreeRetries_UsesJitteredDelaysThatGrowOnAverage`)
   That run's error message was not kept, so the **cause is unproven**. It passed 10 of 10 in
   isolation, in 3 of 3 integration-only runs and in the final solution run. Treat it as an
   unexplained, load-dependent flake unrelated to HTTP resilience.
-- **GitHub CI has not been run** for this change.
+- GitHub CI for `7991d37` passed (see "GitHub CI for commit `7991d37`" above).
 
 ## Limitations and failure scenarios
 
