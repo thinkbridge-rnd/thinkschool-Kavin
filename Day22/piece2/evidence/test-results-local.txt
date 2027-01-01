@@ -1,0 +1,31 @@
+LOCAL run, 2027-01-01. Not CI: no GitHub workflow builds or runs KeyGate.
+Command (run from Day22/piece2/KeyGate):
+  dotnet test KeyGate.slnx --configuration Release --no-build --logger "trx;LogFilePrefix=test-results" --results-directory <scratch> --blame-hang-timeout 5m --blame-hang-dump-type none
+
+=== Console summary ===
+Test run for <repo>\Day22\piece2\KeyGate\KeyGate.Tests.Integration\bin\Release\net10.0\KeyGate.Tests.Integration.dll (.NETCoreApp,Version=v10.0)
+Test run for <repo>\Day22\piece2\KeyGate\KeyGate.Tests.Unit\bin\Release\net10.0\KeyGate.Tests.Unit.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:    86, Skipped:     0, Total:    86, Duration: 579 ms - KeyGate.Tests.Unit.dll (net10.0)
+Data collector 'Blame' message: All tests finished running, Sequence file will not be generated.
+
+Passed!  - Failed:     0, Passed:    52, Skipped:     0, Total:    52, Duration: 3 s - KeyGate.Tests.Integration.dll (net10.0)
+
+=== Per test class, from the TRX files (passed counts) ===
+ 27 passed  Unit.Access.ApiClientTests
+  8 passed  Unit.Access.ApiKeySecretTests
+ 22 passed  Unit.Access.ApiKeyServiceTests
+  7 passed  Unit.Architecture.AssemblyReferenceRulesTests
+  8 passed  Unit.Architecture.DomainPurityTests
+ 13 passed  Unit.Architecture.ProjectReferenceRulesTests
+  1 passed  Unit.FakeClockTests
+ 13 passed  Integration.AccessAuthenticationTests
+  1 passed  Integration.AccessConcurrencyTests
+ 14 passed  Integration.AccessKeyManagementTests
+  7 passed  Integration.AccessKeyValidationTests
+  4 passed  Integration.AccessPersistenceTests
+ 12 passed  Integration.DevelopmentHeaderAuthenticationTests
+  1 passed  Integration.HealthEndpointTests

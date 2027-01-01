@@ -1,0 +1,122 @@
+LOCAL run, 2027-01-01: real requests against KeyGate started with 'dotnet run' (Part 1) and with ASPNETCORE_ENVIRONMENT=Production (Part 2).
+The database was a throwaway SQLite file outside the repository. Raw API keys are replaced by kg_<redacted>.
+
+## Part 1: Development environment (dotnet run, launchSettings.json profile)
+Server log (start-up):
+  Development header authentication is ON: any caller can act as any developer by sending X-Developer-Id. Never run this environment as a deployed service.
+  Now listening on: http://localhost:5281
+  Hosting environment: Development
+
+### 1. Health check (anonymous)
+$ curl http://localhost:5281/health
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Cache-Control: no-store, no-cache
+Healthy
+
+### 2. Register a client WITHOUT the header -> 401
+$ curl -X POST http://localhost:5281/clients -H Content-Type: application/json -d {"name":"Billing service"}
+HTTP/1.1 401 Unauthorized
+
+### 3. Register a client as a developer -> 201
+$ curl -X POST http://localhost:5281/clients -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01 -H Content-Type: application/json -d {"name":"Billing service","developerId":"00000000-0000-0000-0000-00000000dead"}
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Location: /clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217
+{"id":"c3bbaed0-73c8-4c55-af16-40f7dddb0217","name":"Billing service","version":0}
+
+(the body above also carried a developerId; it is ignored, the owner is the header identity)
+
+### 4. Create an API key -> 201 (the only time the raw key is shown)
+$ curl -X POST http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01 -H Content-Type: application/json -d {}
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+{"keyId":"56cf587c-c3d5-47c6-aee7-dd285fbd8b9e","apiKey":"kg_<redacted>","expiresAtUtc":null}
+
+### 5. Validate the key (no login, key in X-Api-Key) -> 200
+$ curl -X POST http://localhost:5281/keys/validate -H X-Api-Key: kg_<redacted>
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+{"clientId":"c3bbaed0-73c8-4c55-af16-40f7dddb0217","keyId":"56cf587c-c3d5-47c6-aee7-dd285fbd8b9e","expiresAtUtc":null}
+
+### 6. Validate an unknown key -> 401
+$ curl -X POST http://localhost:5281/keys/validate -H X-Api-Key: kg_not-a-real-key
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Cache-Control: no-store
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"The API key is not valid.","status":401,"traceId":"00-56df8a861a6b21dd444e4e153a882846-578cc2ba5c94d4c5-00"}
+
+### 7a. Create a second key -> 201
+$ curl -X POST http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01 -H Content-Type: application/json -d {"expiresAtUtc":"2099-01-01T00:00:00Z"}
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+{"keyId":"f9937e12-8d39-4816-8b22-af68d570c8db","apiKey":"kg_<redacted>","expiresAtUtc":"2099-01-01T00:00:00+00:00"}
+
+### 7b. Create a third key -> 201
+$ curl -X POST http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01 -H Content-Type: application/json -d {}
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+{"keyId":"f629dc58-7dd9-4b2f-996e-2560c0568329","apiKey":"kg_<redacted>","expiresAtUtc":null}
+
+### 8. Create a fourth active key -> 409 (limit is three)
+$ curl -X POST http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01 -H Content-Type: application/json -d {}
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"The client already has the maximum number of active API keys.","status":409,"traceId":"00-d4b1fa2d2160dbed08fea23bdfd9c214-4c1c9fd101b8a27a-00"}
+
+### 9. Another developer tries to create a key -> 404 (same as an unknown client)
+$ curl -X POST http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys -H X-Developer-Id: 9d1c4e7a-2b3f-4a5c-8e6d-7f0a1b2c3d4e -H Content-Type: application/json -d {}
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"The client or key was not found.","status":404,"traceId":"00-797d1b3b160ce218c7f7f9ff9084d311-3b7a1b021c8837b2-00"}
+
+### 10. Another developer tries to revoke the key -> 404
+$ curl -X DELETE http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys/56cf587c-c3d5-47c6-aee7-dd285fbd8b9e -H X-Developer-Id: 9d1c4e7a-2b3f-4a5c-8e6d-7f0a1b2c3d4e
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"The client or key was not found.","status":404,"traceId":"00-e03e64b14ae1cc0330dd93206958b6b4-5c49b4aa63d5495e-00"}
+
+### 11. Owner revokes the first key -> 204
+$ curl -X DELETE http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys/56cf587c-c3d5-47c6-aee7-dd285fbd8b9e -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01
+HTTP/1.1 204 No Content
+
+### 12. Revoke it again -> 204 (idempotent)
+$ curl -X DELETE http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys/56cf587c-c3d5-47c6-aee7-dd285fbd8b9e -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01
+HTTP/1.1 204 No Content
+
+### 13. Validate the revoked key -> 401 (nothing is cached)
+$ curl -X POST http://localhost:5281/keys/validate -H X-Api-Key: kg_<redacted>
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Cache-Control: no-store
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"The API key is not valid.","status":401,"traceId":"00-6b897290a4118d63d1aeb6e4815d61e1-daa42725ee78b1af-00"}
+
+### 14. Create a key again after the revocation freed a slot -> 201
+$ curl -X POST http://localhost:5281/clients/c3bbaed0-73c8-4c55-af16-40f7dddb0217/keys -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01 -H Content-Type: application/json -d {}
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+{"keyId":"998e45ca-418a-4e30-9e8e-d1fc4e880700","apiKey":"kg_<redacted>","expiresAtUtc":null}
+
+
+## Part 2: Production environment (ASPNETCORE_ENVIRONMENT=Production, no launch profile)
+Server log (start-up):
+  Now listening on: http://localhost:5281
+  Hosting environment: Production
+(no "Development header authentication is ON" warning in Production)
+
+### 15. The same header in Production -> 401 (fail-closed)
+$ curl -X POST http://localhost:5281/clients -H X-Developer-Id: 3f2b8c1e-6a4d-4b7e-9c10-5d2a7e8f9b01 -H Content-Type: application/json -d {"name":"Billing service"}
+HTTP/1.1 401 Unauthorized
+
+### 16. Health check is still anonymous -> 200
+$ curl http://localhost:5281/health
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Cache-Control: no-store, no-cache
+Healthy
+

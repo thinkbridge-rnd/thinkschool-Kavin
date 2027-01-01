@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/KeyGate/">
+    <Project Path="KeyGate.Api/KeyGate.Api.csproj" />
+    <Project Path="KeyGate.Access/KeyGate.Access.csproj" />
+    <Project Path="KeyGate.Usage/KeyGate.Usage.csproj" />
+    <Project Path="KeyGate.Notifications/KeyGate.Notifications.csproj" />
+    <Project Path="KeyGate.SharedKernel/KeyGate.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="KeyGate.Tests.Unit/KeyGate.Tests.Unit.csproj" />
+    <Project Path="KeyGate.Tests.Integration/KeyGate.Tests.Integration.csproj" />
+  </Folder>
+</Solution>
