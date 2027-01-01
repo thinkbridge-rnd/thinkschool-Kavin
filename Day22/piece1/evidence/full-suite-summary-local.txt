@@ -1,0 +1,4 @@
+Passed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 2 s - Tests.Domain.dll (net10.0)
+Passed!  - Failed:     0, Passed:   503, Skipped:     0, Total:   503, Duration: 15 s - Quotes.Tests.Unit.dll (net10.0)
+Passed!  - Failed:     0, Passed:   593, Skipped:     0, Total:   593, Duration: 1 m 8 s - Quotes.Tests.Integration.dll (net10.0)
+Passed!  - Failed:     0, Passed:    55, Skipped:     0, Total:    55, Duration: 1 m 18 s - Quotes.Tests.SqlServer.dll (net10.0)

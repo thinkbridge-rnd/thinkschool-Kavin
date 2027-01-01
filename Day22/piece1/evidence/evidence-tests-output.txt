@@ -1,0 +1,37 @@
+  Passed Quotes.Tests.Unit.Http.ResilienceEvidenceTests.Timeout_HangingDependency_AttemptTimeoutsThenTotalTimeout [833 ms]
+ [00:00:10.000] -- GET failed with TimeoutRejectedException after 3 attempts
+                log> Warning     HTTP attempt timeout of 3000 ms reached for client test-client
+                log> Warning     HTTP retry 1 of 3 for client test-client in 576.2812 ms after TimeoutRejectedException
+                log> Warning     HTTP attempt timeout of 3000 ms reached for client test-client
+                log> Warning     HTTP retry 2 of 3 for client test-client in 511.1175 ms after TimeoutRejectedException
+                log> Error       HTTP total timeout of 10000 ms reached for client test-client
+  Passed Quotes.Tests.Unit.Http.ResilienceEvidenceTests.Retry_TwoTransientFailuresThenSuccess_RetriesTwiceAndLogsEachJitteredDelay [94 ms]
+ [00:00:01.250] -- GET returned 200 after 3 attempts
+                log> Warning     HTTP retry 1 of 3 for client test-client in 57.5626 ms after HTTP 503
+                log> Warning     HTTP retry 2 of 3 for client test-client in 805.3934 ms after HTTP 503
+  Passed Quotes.Tests.Unit.Http.ResilienceEvidenceTests.Bulkhead_SlotsExhausted_ExtraCallsAreRejectedAndSlotsFreeAgain [24 ms]
+ [00:00:00.000] -- 3 of 3 slots in use, dependency contacted: 3 times
+ [00:00:00.000] -- extra call 1 rejected immediately with RateLimiterRejectedException, dependency contacted: 3 times
+                log> Warning     HTTP bulkhead rejected a call for client test-client: 3 concurrent calls already in flight
+ [00:00:00.000] -- extra call 2 rejected immediately with RateLimiterRejectedException, dependency contacted: 3 times
+                log> Warning     HTTP bulkhead rejected a call for client test-client: 3 concurrent calls already in flight
+ [00:00:00.000] -- in-flight calls completed, slots released
+ [00:00:00.000] -- a new call is accepted again
+  Passed Quotes.Tests.Unit.Http.ResilienceEvidenceTests.CircuitBreaker_SustainedFailures_OpenThenHalfOpenThenClosed [21 ms]
+ [00:00:00.000] -- CLOSED: healthy dependency, call returns 200
+ [00:00:00.000] -- failing call 1 of 3 returns 503 (dependency contacted: 2 times)
+ [00:00:00.000] -- failing call 2 of 3 returns 503 (dependency contacted: 3 times)
+ [00:00:00.000] -- failing call 3 of 3 returns 503 (dependency contacted: 4 times)
+                log> Error       HTTP circuit opened for client test-client for 15 s
+ [00:00:00.000] -- OPEN: call rejected with BrokenCircuitException, dependency contacted: 4 times
+ [00:00:00.000] -- OPEN: call rejected with BrokenCircuitException, dependency contacted: 4 times
+ [00:00:00.000] -- OPEN: call rejected with BrokenCircuitException, dependency contacted: 4 times
+ [00:00:15.001] -- break duration elapsed; dependency has recovered
+ [00:00:15.001] -- trial call returns 200
+                log> Warning     HTTP circuit half-open for client test-client: sending a trial request
+                log> Information HTTP circuit closed for client test-client
+ [00:00:15.001] -- CLOSED again: normal traffic resumes
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 2.9718 Seconds

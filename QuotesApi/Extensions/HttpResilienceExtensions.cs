@@ -7,9 +7,11 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Options;
+using System.Threading.RateLimiting;
 using Polly;
 using QuotesApi.Services;
 using Polly.CircuitBreaker;
+using Polly.RateLimiting;
 using Polly.Retry;
 using Polly.Timeout;
 
@@ -25,10 +27,14 @@ namespace QuotesApi.Extensions;
 //
 // Strategy order (outermost first). Order is behaviour, not style:
 //   1. total timeout   - one budget for the whole call, backoff waits included
-//   2. retry           - re-runs everything below it
-//   3. circuit breaker - inside the retry, so every attempt (not every call) is counted
+//   2. bulkhead        - one slot per CALL, held across its retries. Outside the retry and the
+//                        breaker on purpose: a rejection then never reaches either of them, so it
+//                        is neither retried (which would add load to a saturated client) nor
+//                        counted as a dependency failure. QueueLimit 0 rejects immediately.
+//   3. retry           - re-runs everything below it
+//   4. circuit breaker - inside the retry, so every attempt (not every call) is counted
 //                        and an open circuit makes the remaining retries fail fast
-//   4. attempt timeout - innermost, so one hung attempt fails (and is retried) early
+//   5. attempt timeout - innermost, so one hung attempt fails (and is retried) early
 //                        instead of consuming the whole budget
 public static class HttpResilience
 {
@@ -38,6 +44,12 @@ public static class HttpResilience
 
     public static readonly TimeSpan TotalTimeout = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(3);
+
+    // Bulkhead: at most 10 calls in flight per client, none waiting. 10 is well above this
+    // API's normal outbound concurrency yet far below what would exhaust sockets or memory;
+    // a queue would only add latency to calls that are already slow, so overflow fails fast.
+    public const int BulkheadPermitLimit = 10;
+    public const int BulkheadQueueLimit = 0;
 
     public const int MaxRetryAttempts = 3;
     public static readonly TimeSpan InitialRetryDelay = TimeSpan.FromMilliseconds(500);
@@ -133,6 +145,24 @@ public static class HttpResilienceExtensions
                     logger.LogError(
                         "HTTP total timeout of {TimeoutMs} ms reached for client {ClientName}",
                         settings.TotalTimeout.TotalMilliseconds, clientName);
+                    return default;
+                },
+            });
+
+            pipeline.AddRateLimiter(new RateLimiterStrategyOptions
+            {
+                // Polly owns and disposes this limiter with the pipeline.
+                DefaultRateLimiterOptions = new ConcurrencyLimiterOptions
+                {
+                    PermitLimit = settings.BulkheadPermitLimit,
+                    QueueLimit = settings.BulkheadQueueLimit,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                },
+                OnRejected = _ =>
+                {
+                    logger.LogWarning(
+                        "HTTP bulkhead rejected a call for client {ClientName}: {PermitLimit} concurrent calls already in flight",
+                        clientName, settings.BulkheadPermitLimit);
                     return default;
                 },
             });

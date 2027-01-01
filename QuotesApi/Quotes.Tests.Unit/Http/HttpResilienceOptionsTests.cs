@@ -18,6 +18,8 @@ public sealed class HttpResilienceOptionsTests
     {
         var o = new HttpResilienceOptions();
 
+        o.BulkheadPermitLimit.Should().Be(10);
+        o.BulkheadQueueLimit.Should().Be(0);
         o.MaxRetryAttempts.Should().Be(3);
         o.UseJitter.Should().BeTrue();
         o.InitialRetryDelay.Should().Be(TimeSpan.FromMilliseconds(500));
@@ -34,6 +36,8 @@ public sealed class HttpResilienceOptionsTests
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["HttpResilience:MaxRetryAttempts"] = "5",
+            ["HttpResilience:BulkheadPermitLimit"] = "25",
+            ["HttpResilience:BulkheadQueueLimit"] = "3",
             ["HttpResilience:InitialRetryDelay"] = "00:00:01.250",
             ["HttpResilience:BreakerFailureRatio"] = "0.8",
             ["HttpResilience:TotalTimeout"] = "00:00:20",
@@ -43,6 +47,8 @@ public sealed class HttpResilienceOptionsTests
         var o = Resolve(config);
 
         o.MaxRetryAttempts.Should().Be(5);
+        o.BulkheadPermitLimit.Should().Be(25);
+        o.BulkheadQueueLimit.Should().Be(3);
         o.InitialRetryDelay.Should().Be(TimeSpan.FromMilliseconds(1250));
         o.BreakerFailureRatio.Should().Be(0.8);
         o.TotalTimeout.Should().Be(TimeSpan.FromSeconds(20));
@@ -83,6 +89,9 @@ public sealed class HttpResilienceOptionsTests
     [InlineData(nameof(HttpResilienceOptions.MaxRetryAttempts), "-1", "MaxRetryAttempts")]
     [InlineData(nameof(HttpResilienceOptions.MaxRetryAttempts), "0", "MaxRetryAttempts")]
     [InlineData(nameof(HttpResilienceOptions.MaxRetryAttempts), "11", "MaxRetryAttempts")]
+    [InlineData(nameof(HttpResilienceOptions.BulkheadPermitLimit), "0", "BulkheadPermitLimit")]
+    [InlineData(nameof(HttpResilienceOptions.BulkheadPermitLimit), "-1", "BulkheadPermitLimit")]
+    [InlineData(nameof(HttpResilienceOptions.BulkheadQueueLimit), "-1", "BulkheadQueueLimit")]
     [InlineData(nameof(HttpResilienceOptions.InitialRetryDelay), "-00:00:01", "InitialRetryDelay")]
     [InlineData(nameof(HttpResilienceOptions.InitialRetryDelay), "00:00:00", "InitialRetryDelay")]
     [InlineData(nameof(HttpResilienceOptions.MaxRetryDelay), "00:00:00.100", "MaxRetryDelay")] // below the 500 ms initial delay

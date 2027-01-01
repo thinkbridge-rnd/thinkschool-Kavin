@@ -11,6 +11,10 @@ public sealed class HttpResilienceOptions
 {
     public const string SectionName = "HttpResilience";
 
+    // Bulkhead (concurrency limit): calls in flight per client, and how many may wait for a slot.
+    public int BulkheadPermitLimit { get; set; } = HttpResilience.BulkheadPermitLimit;
+    public int BulkheadQueueLimit { get; set; } = HttpResilience.BulkheadQueueLimit;
+
     // Retry.
     public int MaxRetryAttempts { get; set; } = HttpResilience.MaxRetryAttempts;
     public TimeSpan InitialRetryDelay { get; set; } = HttpResilience.InitialRetryDelay;
@@ -71,6 +75,11 @@ public sealed class HttpResilienceOptionsValidator : IValidateOptions<HttpResili
             errors.Add($"{section}:BreakerBreakDuration must be at least 500 ms.");
         if (o.BreakerMinimumThroughput < 2)
             errors.Add($"{section}:BreakerMinimumThroughput must be at least 2.");
+
+        if (o.BulkheadPermitLimit < 1)
+            errors.Add($"{section}:BulkheadPermitLimit must be at least 1.");
+        if (o.BulkheadQueueLimit < 0)
+            errors.Add($"{section}:BulkheadQueueLimit must not be negative.");
 
         if (o.AttemptTimeout <= TimeSpan.Zero)
             errors.Add($"{section}:AttemptTimeout must be greater than zero.");
