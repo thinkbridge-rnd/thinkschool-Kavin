@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Module shell. Types stay internal; only the AddUsageModule extension is public. No
+       reference to another module or to QuotesApi. The ASP.NET shared framework is referenced
+       for dependency injection and, later, endpoints. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../KeyGate.SharedKernel/KeyGate.SharedKernel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KeyGate.Tests.Unit" />
+  </ItemGroup>
+
+</Project>

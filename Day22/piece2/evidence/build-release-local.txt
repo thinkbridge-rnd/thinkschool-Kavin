@@ -1,0 +1,20 @@
+LOCAL run, 2027-01-01. Not CI.
+Commands (run from Day22/piece2/KeyGate):
+  dotnet restore KeyGate.slnx
+  dotnet build KeyGate.slnx --configuration Release --no-restore
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  KeyGate.SharedKernel -> <repo>\Day22\piece2\KeyGate\KeyGate.SharedKernel\bin\Release\net10.0\KeyGate.SharedKernel.dll
+  KeyGate.Usage -> <repo>\Day22\piece2\KeyGate\KeyGate.Usage\bin\Release\net10.0\KeyGate.Usage.dll
+  KeyGate.Notifications -> <repo>\Day22\piece2\KeyGate\KeyGate.Notifications\bin\Release\net10.0\KeyGate.Notifications.dll
+  KeyGate.Access -> <repo>\Day22\piece2\KeyGate\KeyGate.Access\bin\Release\net10.0\KeyGate.Access.dll
+  KeyGate.Api -> <repo>\Day22\piece2\KeyGate\KeyGate.Api\bin\Release\net10.0\KeyGate.Api.dll
+  KeyGate.Tests.Unit -> <repo>\Day22\piece2\KeyGate\KeyGate.Tests.Unit\bin\Release\net10.0\KeyGate.Tests.Unit.dll
+  KeyGate.Tests.Integration -> <repo>\Day22\piece2\KeyGate\KeyGate.Tests.Integration\bin\Release\net10.0\KeyGate.Tests.Integration.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.60
