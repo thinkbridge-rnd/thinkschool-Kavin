@@ -1,0 +1,1 @@
+Passed!  - Failed:     0, Passed:   503, Skipped:     0, Total:   503, Duration: 14 s - Quotes.Tests.Unit.dll (net10.0)
